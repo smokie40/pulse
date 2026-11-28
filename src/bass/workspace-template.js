@@ -15,6 +15,7 @@ export function mountBassWorkspace(){
  setup.querySelector('#setupMic').remove();setup.querySelector('#stageCue').remove();setup.querySelector('#stagePrep').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
  setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
+ setup.querySelector('#setupLegend').insertAdjacentHTML('afterend','<button id="previewBass" class="text-action" type="button" aria-pressed="false" hidden></button>');
  setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
  setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro p').id='exerciseHint';
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
