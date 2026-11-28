@@ -1,15 +1,24 @@
-import {makeClick} from '../click-wave';
-import {clickKind} from './catalog.js';
-// The audio clock is authoritative. Lookahead only schedules sound, not visual steps.
+import {PulseEngine} from '../audio';
+import {defaults} from '../training';
+// Bass uses the same audio scheduling, tempo changes and pause clock as drums.
+// A separate engine instance never opens the drum microphone.
 export function createClock(onFrame,onEnd,onError){
- let ctx=null,gain=null,timer=0,raf=0,run=null,generation=0;
- const buffers=new Map();
- function stop(){generation++;clearInterval(timer);cancelAnimationFrame(raf);timer=raf=0;run=null;const old=ctx;ctx=null;gain=null;buffers.clear();if(old)void old.close().catch(()=>{});}
- function buffer(kind){if(buffers.has(kind))return buffers.get(kind);const samples=makeClick(ctx.sampleRate,kind,'soft');const b=ctx.createBuffer(1,samples.length,ctx.sampleRate);b.getChannelData(0).set(samples);buffers.set(kind,b);return b;}
- function sound(kind,at){const source=ctx.createBufferSource();source.buffer=buffer(kind);source.connect(gain);source.start(at);}
- function schedule(){if(!run||!ctx)return;const r=run;while(r.next<ctx.currentTime+.1&&r.next<r.end){const i=r.index++;const count=i<r.countSteps;const step=(i-r.countSteps)%r.exercise.notes.length;if(r.next>=ctx.currentTime-.015&&(count?i%r.exercise.sub===0:r.subClick||step%r.exercise.sub===0))sound(count?(i===0?'accent':'beat'):clickKind(r.exercise,step),Math.max(r.next,ctx.currentTime));r.next=r.start+r.index*r.interval;}}
- function frame(){if(!run||!ctx)return;const r=run,now=ctx.currentTime,elapsed=Math.max(0,Math.min(r.seconds,now-r.practiceStart));if(now>=r.end){stop();onEnd(r.seconds,true);return;}const counting=now<r.practiceStart;const step=counting?-1:Math.floor(elapsed/r.interval)%r.exercise.notes.length;onFrame({counting,count:Math.min(r.exercise.beats,Math.max(1,Math.ceil((r.practiceStart-now)/(r.interval*r.exercise.sub)))),step,elapsed,remaining:Math.ceil(r.seconds-elapsed)});raf=requestAnimationFrame(frame);}
- async function start({exercise,bpm,seconds,volume,subClick}){stop();const token=generation;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('AudioContext unavailable');ctx=new Audio();await ctx.resume();if(token!==generation)return false;gain=ctx.createGain();gain.gain.value=volume;gain.connect(ctx.destination);const interval=60/bpm/exercise.sub,start=ctx.currentTime+.08,countSteps=exercise.beats*exercise.sub,practiceStart=start+countSteps*interval;run={exercise,seconds,interval,start,countSteps,practiceStart,end:practiceStart+seconds,next:start,index:0,subClick};schedule();timer=setInterval(schedule,25);frame();return true;}catch(error){if(token===generation){stop();onError(error);}return false;}}
- function finish(){if(!run||!ctx){stop();return;}const elapsed=Math.max(0,Math.min(run.seconds,ctx.currentTime-run.practiceStart));stop();onEnd(elapsed,false);}
- return {start,finish,stop};
+ let engine=null,raf=0,epoch=0,run=null;
+ function stop(){epoch++;cancelAnimationFrame(raf);raf=0;const old=engine;engine=null;run=null;if(old){old.stop();if(old.ctx)void old.ctx.close().catch(()=>{});}}
+ async function start({exercise,bpm,seconds,volume,subClick,mode='steady',sound=defaults.sound,countIn=1,audibleBars=2,silentBars=2,ladderStep=5,ladderMax=180}){
+  stop();const token=epoch,e=new PulseEngine();engine=e;run={exercise,bpm,seconds};try{
+   await e.start({...defaults,bpm,beats:exercise.beats,sub:exercise.sub,minutes:seconds/60,volume:Math.round(volume*100),clickSub:subClick,mode,sound,countIn,audibleBars,silentBars,ladderStep,ladderMax,accentSteps:exercise.beats===7?[0,2,4]:undefined});
+   if(token!==epoch){e.stop();if(e.ctx&&e.ctx.state!=='closed')void e.ctx.close().catch(()=>{});return false;}
+   function frame(){if(engine!==e||!run)return;const s=e.snapshot(),cur=s.current;
+    if(!s.active){const elapsed=Math.min(seconds||Infinity,s.elapsed);stop();onEnd(elapsed,seconds>0&&elapsed>=seconds-.01);return;}
+    onFrame({counting:s.counting,count:s.countBeat,step:s.counting||!cur?-1:cur.global%exercise.notes.length,elapsed:s.elapsed,remaining:seconds?Math.ceil(Math.max(0,seconds-s.elapsed)):Math.floor(s.elapsed),bpm:cur?.bpm??bpm,paused:s.paused,silent:!!cur?.silent,accent:!!cur?.accent});
+    if(engine===e)raf=requestAnimationFrame(frame);
+   }frame();return true;
+  }catch(error){if(token===epoch){stop();onError(error);}return false;}
+ }
+ function finish(){if(!engine||!run){stop();return;}const elapsed=engine.snapshot().elapsed;stop();onEnd(elapsed,false);}
+ function setTempo(bpm){return !!engine?.setLiveTempo(bpm);}
+ function setVolume(volume){if(engine?.cfg)engine.configureSound({...engine.cfg,volume});}
+ async function togglePause(){return engine?engine.togglePause():false;}
+ return {start,finish,stop,setTempo,setVolume,togglePause,get paused(){return !!engine?.paused;}};
 }
