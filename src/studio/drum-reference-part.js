@@ -7,7 +7,7 @@ export function drumReferencePart(cfg,bar,sub){
  const meter={numerator:cfg.beats,denominator:4,tempoUnit:4};
  const accent=cfg.mode==='accent'?barSpec(cfg,bar).accent:-1;
  return compileDrumGrid(meter,sub,1,Array.from({length:cfg.beats*sub},(_,slot)=>({
-  slot,voice:'snare',velocity:slot%sub===accent?112:76,accent:slot%sub===accent
+  slot,voice:cfg.referenceVoice==='kick'?'kick':'snare',velocity:slot%sub===accent?112:76,accent:slot%sub===accent
  })));
 }
 export function referenceConfig(cfg){
