@@ -9,14 +9,26 @@ export async function loadManifest(url:URL,signal?:AbortSignal){
  if(!response.ok)throw new Error('Soundbank manifest unavailable: '+response.status);
  return readManifest(await response.json());
 }
-async function loadSample(ctx:BaseAudioContext,base:URL,entry:SampleEntry,signal?:AbortSignal){
- signal?.throwIfAborted();
+export function sampleUrl(base:URL,entry:SampleEntry){
  const url=new URL(entry.path,base);
  if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw new Error('Invalid sample URL');
- const response=await fetch(url,{signal,cache:'force-cache'});
- if(!response.ok)throw new Error('Recording unavailable: '+entry.path);
- const bytes=await response.arrayBuffer();
- if(bytes.byteLength!==entry.bytes||hex(await crypto.subtle.digest('SHA-256',bytes))!==entry.sha256)throw new Error('Recording checksum mismatch: '+entry.path);
+ // Content-addressed HTTP cache key. A new manifest never reuses an obsolete recording.
+ url.searchParams.set('v',entry.sha256);
+ return url;
+}
+async function fetchVerifiedSample(base:URL,entry:SampleEntry,signal?:AbortSignal){
+ const url=sampleUrl(base,entry);
+ for(const cache of ['force-cache','reload'] as const){
+  signal?.throwIfAborted();
+  const response=await fetch(url,{signal,cache});
+  if(!response.ok)throw new Error('Recording unavailable: '+entry.path);
+  const bytes=await response.arrayBuffer();
+  if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha256)return bytes;
+ }
+ throw new Error('Recording checksum mismatch: '+entry.path);
+}
+async function loadSample(ctx:BaseAudioContext,base:URL,entry:SampleEntry,signal?:AbortSignal){
+ const bytes=await fetchVerifiedSample(base,entry,signal);
  signal?.throwIfAborted();
  const buffer=await ctx.decodeAudioData(bytes);
  signal?.throwIfAborted();

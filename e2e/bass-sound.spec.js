@@ -21,7 +21,7 @@ test.describe('real bass soundbank',()=>{
   await expect(page.locator('#previewBass')).toHaveText('Остановить образец',{timeout:60000});
   await expect(page.locator('#setupTab .active').first()).toBeVisible({timeout:5000});
   await expect.poll(()=>page.evaluate(()=>window.__recordingStarts.length)).toBeGreaterThan(0);
-  expect(downloaded.some(url=>url.includes('/bass-pick/')&&url.endsWith('.flac'))).toBe(true);
+  expect(downloaded.some(url=>url.includes('/bass-pick/')&&new URL(url).pathname.endsWith('.flac'))).toBe(true);
   await page.locator('#previewBass').click();
   await expect(page.locator('#previewBass')).toHaveText('Прослушать');
   await expect(page.locator('#setup')).toBeVisible();
