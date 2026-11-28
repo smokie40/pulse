@@ -27,7 +27,7 @@ test('bass backing remains audible when click volume is zero, without measuring 
  await page.locator('#setupCount').click();await page.locator('[data-count-in="0"]').click();
  const files=[];page.on('response',r=>{if(r.ok()&&r.url().includes('/bass-pick/'))files.push(r.url());});
  await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible({timeout:60000});await expect(page.locator('#liveStaff .note-current')).toHaveCount(1);
- expect(files.length).toBeGreaterThan(0);await expect(page.locator('#liveVolume')).toHaveValue('0');await page.waitForTimeout(1600);await page.locator('#stop').click();
+ expect(files.length).toBeGreaterThan(0);await expect(page.locator('#liveVolume')).toHaveValue('0');await expect(page.locator('#liveBackingMix')).toBeVisible();await expect(page.locator('#playing h1')).toHaveText('Свободная практика');await expect(page.locator('#beatLights')).toBeHidden();await page.locator('#liveBackingVolume').evaluate(el=>{el.value='22';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#liveBackingValue')).toHaveText('22%');await expect(page.locator('#liveVolumeValue')).toHaveText('0%');await page.waitForTimeout(1600);await page.locator('#stop').click();
  await expect(page.locator('#results')).toBeVisible();await expect(page.locator('#resultExercise')).toContainText('Свободная практика');await expect(page.locator('#resultExercise')).toContainText('Бас');
  await expect(page.locator('#libraryBtn')).toHaveAttribute('aria-current','page');await page.locator('#otherExercise').click();await expect(page.locator('#drumBassLevel')).toHaveValue('45');
 });
