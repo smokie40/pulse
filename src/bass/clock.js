@@ -8,10 +8,10 @@ export function createClock(onFrame,onEnd,onError){
  function stop(){epoch++;cancelAnimationFrame(raf);raf=0;const old=engine,previous=run;engine=null;run=null;previous?.abort.abort();if(old){old.stop();previous?.sound?.dispose();if(old.ctx&&old.ctx.state!=='closed')void old.ctx.close().catch(()=>{});}}
  async function start(options,onLoading=()=>{}){
   const {exercise,bpm,seconds,volume,subClick,mode='steady',sound=defaults.sound,countIn=1,audibleBars=2,silentBars=2,ladderStep=5,ladderMax=180}=options;
-  stop();const token=epoch,e=new PulseEngine();engine=e;const current={exercise,bpm,seconds,abort:new AbortController(),sound:null};run=current;try{
+  stop();const token=epoch,e=new PulseEngine();engine=e;const current={exercise,bpm,seconds,clickVolume:volume,abort:new AbortController(),sound:null};run=current;try{
    if(options.referenceVolume||options.drumVolume){onLoading(true);const prepared=await preparePracticeSound(e,{...options,mode},current.abort.signal);if(token!==epoch){prepared?.dispose();return false;}current.sound=prepared;}
    onLoading(false);
-   await e.start({...defaults,bpm,beats:exercise.beats,sub:exercise.sub,minutes:seconds/60,volume:Math.round(volume*100),clickSub:subClick,mode,sound,countIn,audibleBars,silentBars,ladderStep,ladderMax,accentSteps:exercise.beats===7?[0,2,4]:undefined},current.sound?.layer);
+   await e.start({...defaults,bpm,beats:exercise.beats,sub:exercise.sub,minutes:seconds/60,volume:Math.round(volume*(options.masterVolume??100)),clickSub:subClick,mode,sound,countIn,audibleBars,silentBars,ladderStep,ladderMax,accentSteps:exercise.beats===7?[0,2,4]:undefined},current.sound?.layer);
    if(token!==epoch){e.stop();if(e.ctx&&e.ctx.state!=='closed')void e.ctx.close().catch(()=>{});return false;}
    function frame(){if(engine!==e||!run)return;const s=e.snapshot(),cur=s.current;
     if(!s.active){if(e.layerError){const error=e.layerError;stop();onError(error);return;}const elapsed=Math.min(seconds||Infinity,s.elapsed);stop();onEnd(elapsed,seconds>0&&elapsed>=seconds-.01);return;}
@@ -23,6 +23,7 @@ export function createClock(onFrame,onEnd,onError){
  function finish(){if(!engine||!run){stop();return;}if(!engine.active){stop();onEnd(0,false);return;}const elapsed=engine.snapshot().elapsed;stop();onEnd(elapsed,false);}
  function setTempo(bpm){return !!engine?.setLiveTempo(bpm);}
  function setVolume(volume){if(engine?.cfg)engine.configureSound({...engine.cfg,volume});}
+ function setMaster(volume){if(engine?.cfg&&run){engine.configureSound({...engine.cfg,volume:Math.round(run.clickVolume*volume)});run.sound?.setMaster(volume);}}
  async function togglePause(){return engine?engine.togglePause():false;}
- return {start,finish,stop,setTempo,setVolume,togglePause,get paused(){return !!engine?.paused;}};
+ return {start,finish,stop,setTempo,setVolume,setMaster,togglePause,get paused(){return !!engine?.paused;}};
 }
