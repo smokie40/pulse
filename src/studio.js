@@ -22,7 +22,8 @@ import {translate} from './i18n';
 const $=id=>document.getElementById(id);
 const engine=new PulseEngine();
 const storage=createStudioStorage({getStorage:()=>localStorage,onStatus:()=>renderStorageNotice()});
-let lang=storage.readLanguage()==='en'?'en':'ru',verified=false;
+const incomingLanguage=new URLSearchParams(location.search).get('lang');
+let lang=['en','ru'].includes(incomingLanguage)?incomingLanguage:storage.readLanguage()==='en'?'en':'ru',verified=false;
 const tr=k=>translate(lang,k),t=k=>k===''?'':translations[lang][k]??tr(k),getLang=()=>lang;
 function renderStorageNotice(){const el=$('storageNotice');if(!el)return;const status=storage.status();el.hidden=!status;el.textContent=status?t(status):'';}
 
@@ -55,6 +56,7 @@ function render(){
  renderStorageNotice();
  if(!runtime.active)persist();
  document.documentElement.lang=lang;
+ for(const id of ['bassHomeLink','bassLibraryLink']){const link=$(id);link.textContent=lang==='ru'?'Бас-гитара ↗':'Bass guitar ↗';link.href='./bass.html?lang='+lang;}
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  ['ru','en'].forEach(l=>{$(l).classList.toggle('on',l===lang);$(l).setAttribute('aria-pressed',l===lang);});
  setup.renderFields();

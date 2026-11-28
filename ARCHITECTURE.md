@@ -31,3 +31,7 @@ The stylesheet entry preserves the existing ordered cascade. RC20 removes repeat
 ## Data compatibility
 
 The existing localStorage keys and backup schema remain unchanged. The old React page no longer writes to the same storage keys through its own implementation.
+
+## Bass practice
+
+`bass.html` is a separate Vite entry, linked from the drum training home and exercise library. `src/bass/catalog.js` defines tablature patterns and tempo suggestions; `clock.js` schedules audio with the shared click-wave generator and uses the audio clock for visual timing; `studio.js` owns selection, self-rating and display. Bass sessions use `pulse.bass.history.v1` and do not affect drum history, microphone calibration or recommendations. Bass ratings are subjective and not verified timing evidence. The catalog supports standard EADG and BEADG tuning, preserving pitches for common exercises and adding six low-B patterns for five-string instruments. Instrument selection is stored in `pulse.bass.strings.v1`; history entries without a string count are treated as four-string records, and tempo suggestions are instrument-specific. Multi-bar patterns use per-bar accents. No pitch detection.
