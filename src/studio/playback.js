@@ -23,6 +23,7 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
   if(!runtime.active||pauseBusy)return;const session=runtime.session;pauseBusy=true;pauseError=false;
   const pending=engine.togglePause();updatePause();try{const ok=await pending;if(runtime.active&&runtime.session===session)pauseError=!ok;}finally{pauseBusy=false;if(runtime.active)updatePause();}
  }
+ async function pauseForVisibility(){if(!runtime.active)return;cancelCountdown();if(engine.paused){updatePause();return;}if(pauseBusy){runtime.runVerified=false;engine.recognitionReady=false;stop();return;}await changePause();if(runtime.active&&!engine.paused){runtime.runVerified=false;engine.recognitionReady=false;stop();}}
  function togglePause(){
   if(!runtime.active||pauseBusy||restarting)return;
   if(resumeUntil){cancelCountdown();updatePause();return;}
@@ -88,5 +89,5 @@ async function start(){
  finally{runtime.starting=false;$('start').disabled=false;if(!runtime.active){const {micBusy,micConnecting}=getContext();for(const id of ['trainingBtn','progressBtn','libraryBtn','labBtn'])$(id).disabled=micBusy||micConnecting;render();}}
 }
 function stop(){if(!runtime.active)return;cancelCountdown();aids.stop();engine.stop();runtime.active=false;cancelAnimationFrame(raf);const session=runtime.session;const snap=engine.snapshot();$('soundBtn').disabled=false;$('settingsBtn').disabled=false;session.elapsed=snap.elapsed;session.last=snap.current?.bpm??session.last;if(session.last!==session.points.at(-1).bpm)session.points.push({time:session.elapsed,bpm:session.last});session.stats=snap.measured?snap.stats:null;session.timingDistribution=snap.measured?timingDistribution(engine.notes,engine.stoppedAt-.001):null;session.stages=snap.stages;session.paused=engine.hadPause;session.alignmentAmbiguity=engine.alignmentAmbiguity;session.verified=runtime.runVerified&&engine.mic&&!!engine.timingCalibration&&engine.alignmentAmbiguity<=Math.max(1,(session.stats?.hits??0)*.05);session.segments=snap.measured?periods(engine.notes,engine.extraTimes,engine.startTime,engine.stoppedAt):[];session.tempoWindows=snap.measured&&(session.cfg.mode==='adaptive'||session.cfg.mode==='ladder')?measuredWindows(engine.notes,engine.extraTimes,engine.stoppedAt,session.cfg.beats):[];if(session.elapsed>=1)saveSession();runtime.requestedBpm=null;if(session.elapsed<1&&getContext().planRun){loadPlanStep(false);return;}showPage(session.elapsed>=1?'results':'setup');}
-return {start,stop,togglePause,restart,fullscreen};
+return {start,stop,pauseForVisibility,togglePause,restart,fullscreen};
 }

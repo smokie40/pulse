@@ -1,6 +1,6 @@
 import {loadHistory,writeStorage,parseBackup,mergeHistory} from '../storage.js';
 
-const keys={settings:'pulse-settings',language:'pulse-language',focus:'pulse-training-focus',checkpoint:'pulse-pending-plan',history:'pulse-history'};
+const keys={settings:'pulse-settings',language:'pulse-language',focus:'pulse-training-focus',checkpoint:'pulse-pending-plan',history:'pulse-history',calibration:'pulse-calibration-v1',micWanted:'pulse-mic-wanted'};
 
 // Persistence boundary for the studio. Storage access itself may throw in restricted browsers.
 export function createStudioStorage({getStorage,onStatus=()=>{}}){
@@ -30,6 +30,8 @@ export function createStudioStorage({getStorage,onStatus=()=>{}}){
  function exportBackup(now=new Date()){return JSON.stringify({schema:1,exportedAt:now.toISOString(),history},null,2);}
  return {
   readSettings:()=>read(keys.settings,{}),readLanguage:()=>read(keys.language,'ru'),
+  readCalibration:()=>read(keys.calibration,null),readMicWanted:()=>read(keys.micWanted,false)===true,
+  saveCalibration:value=>write(keys.calibration,value),saveMicWanted:value=>write(keys.micWanted,!!value),
   readFocus:()=>read(keys.focus,{}),readCheckpoint:()=>read(keys.checkpoint,null),
   saveSettings:value=>write(keys.settings,value),saveLanguage:value=>write(keys.language,value),
   saveFocus:value=>write(keys.focus,value),saveCheckpoint:value=>write(keys.checkpoint,value),

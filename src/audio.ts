@@ -11,7 +11,9 @@ export class PulseEngine{
  recognitionReady=false;
  private micRevision=0;
  private latency:LatencyEstimate|null=null;private latencyTask:AbortController|null=null;private latencyModule:Promise<void>|null=null;
- get timingCalibration(){return this.mic?this.latency:null;}
+ get micMuted(){return !!this.stream?.getAudioTracks().some(t=>t.muted||t.readyState!=='live');}
+ get timingCalibration(){return this.mic&&!this.micMuted?this.latency:null;}
+ get calibrationDevice(){const s=this.stream?.getAudioTracks()[0]?.getSettings?.();if(!s?.deviceId||!this.ctx)return null;const ctx=this.ctx as AudioContext&{sinkId?:string};return {input:s.deviceId,rate:this.ctx.sampleRate,output:typeof ctx.sinkId==='string'?ctx.sinkId:'',processing:JSON.stringify([s.sampleRate,s.channelCount,s.echoCancellation,s.noiseSuppression,s.autoGainControl])};}
  invalidateLatency(){this.latency=null;this.latencyTask?.abort();}
  effectiveOffset(manual:number){return this.timingCalibration?.offsetMs??manual;}
  private pausedAt:number|null=null;
@@ -30,8 +32,8 @@ export class PulseEngine{
   if(revision!==this.micRevision)throw new Error('Microphone request cancelled');
   this.source=this.ctx!.createMediaStreamSource(stream);this.detector=new AudioWorkletNode(this.ctx!,'pulse-detector');this.sink=this.ctx!.createGain();this.sink.gain.value=0;
   this.detector.port.postMessage({sensitivity,frequencies:[...frequencies(this.sound)]});this.source.connect(this.detector);this.detector.connect(this.sink);this.sink.connect(this.ctx!.destination);
-  this.detector.port.onmessage=(e:MessageEvent<{kind:string;time:number;peak:number;rms:number;frames:Frame[];captured?:boolean}>)=>{if(e.data.kind==='capture-end'){this.captureDone?.();return;}if(e.data.kind==='meter'){this.meterRms=e.data.rms;this.meterPeak=e.data.peak;return;}if(e.data.kind==='frames'){this.captureFrames?.push(...e.data.frames);return;}if(e.data.kind!=='hit')return;this.micEvents++;if(e.data.captured&&this.captureFrames!==null){this.captureHits++;this.diagnosticLiveCount=this.captureHits;}if(this.testing){this.testEvents++;return;}if(!this.active||this.paused||!this.cfg)return;const t=e.data.time-this.cfg.offset/1000;if(t<this.startTime-Math.min(.18,(this.notes[0]?.interval??60/this.cfg.bpm/this.cfg.sub)*.6)||t>=this.endTime)return;const stamp=e.data.time;if(Number.isFinite(stamp)&&stamp>=(this.rawHits.at(-1)??-Infinity))this.rawHits.push(stamp);};
-  this.stream=stream;this.mic=true;const track=stream.getAudioTracks()[0];track?.addEventListener('mute',()=>{if(this.stream===stream)this.invalidateLatency();});navigator.mediaDevices?.addEventListener?.('devicechange',this.onDeviceChange);}catch(e){stream.getTracks().forEach(t=>t.stop());if(revision===this.micRevision)this.disableMic();throw e;}
+  this.detector.port.onmessage=(e:MessageEvent<{kind:string;time:number;peak:number;rms:number;frames:Frame[];captured?:boolean}>)=>{if(e.data.kind==='capture-end'){this.captureDone?.();return;}if(e.data.kind==='meter'){this.meterRms=e.data.rms;this.meterPeak=e.data.peak;return;}if(e.data.kind==='frames'){this.captureFrames?.push(...e.data.frames);return;}if(e.data.kind!=='hit')return;this.micEvents++;if(e.data.captured&&this.captureFrames!==null){this.captureHits++;this.diagnosticLiveCount=this.captureHits;}if(this.testing){this.testEvents++;return;}if(!this.active||this.paused||!this.cfg||this.micMuted)return;const t=e.data.time-this.cfg.offset/1000;if(t<this.startTime-Math.min(.18,(this.notes[0]?.interval??60/this.cfg.bpm/this.cfg.sub)*.6)||t>=this.endTime)return;const stamp=e.data.time;if(Number.isFinite(stamp)&&stamp>=(this.rawHits.at(-1)??-Infinity))this.rawHits.push(stamp);};
+  this.stream=stream;this.mic=true;const track=stream.getAudioTracks()[0];track?.addEventListener('mute',()=>{if(this.stream===stream){this.latencyTask?.abort();if(this.active&&!this.paused)this.recognitionReady=false;}});navigator.mediaDevices?.addEventListener?.('devicechange',this.onDeviceChange);}catch(e){stream.getTracks().forEach(t=>t.stop());if(revision===this.micRevision)this.disableMic();throw e;}
  }
  private onDeviceChange=()=>this.invalidateLatency();
  disableMic(){this.invalidateLatency();if(typeof navigator!=='undefined')navigator.mediaDevices?.removeEventListener?.('devicechange',this.onDeviceChange);this.micRevision++;this.stream?.getTracks().forEach(t=>t.stop());this.source?.disconnect();this.detector?.disconnect();this.sink?.disconnect();if(this.detector)this.detector.port.onmessage=null;this.stream=null;this.source=null;this.detector=null;this.sink=null;this.mic=false;this.testing=false;this.micEvents=0;this.meterRms=0;this.meterPeak=0;}
@@ -64,7 +66,7 @@ export class PulseEngine{
  }
  // A separate silent capture node receives the same microphone input as the detector.
  async measureLatency(c:Config):Promise<LatencyEstimate|null>{
-  if(!this.mic||this.active||this.testing||this.diagnostic||this.latencyTask||!c.volume)return null;
+  if(!this.mic||this.micMuted||this.active||this.testing||this.diagnostic||this.latencyTask||!c.volume)return null;
   this.invalidateLatency();const controller=new AbortController();this.latencyTask=controller;const signal=controller.signal;
   let node:AudioWorkletNode|null=null,source:MediaStreamAudioSourceNode|null=null,ctx:AudioContext|null=null,timeout:number|undefined;
   const voices:AudioBufferSourceNode[]=[];let probeGain:GainNode|null=null;
@@ -91,7 +93,7 @@ export class PulseEngine{
    probeGain=ctx.createGain();probeGain.gain.value=Math.min(.75,c.volume/100*.65);probeGain.connect(ctx.destination);
    for(const start of starts){const v=ctx.createBufferSource();v.buffer=buffer;v.connect(probeGain);voices.push(v);v.start(start/rate);}
    const samples=await capture;
-   if(signal.aborted||document.hidden||!this.mic||this.ctx!==ctx||this.source!==source||ctx.state!=='running'||!this.stream?.getAudioTracks().some(t=>t.readyState==='live'))return null;
+   if(signal.aborted||document.hidden||!this.mic||this.ctx!==ctx||this.source!==source||ctx.state!=='running'||!this.stream?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted))return null;
    const measured=estimateLatency(samples,probe,starts.map(s=>s-begin),rate);
    this.latency=measured;return measured;
   }catch{return null;}finally{
