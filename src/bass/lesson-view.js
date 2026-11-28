@@ -1,8 +1,7 @@
 import {routeStages,routeProgress} from './routes.js';
-import {lessonLengths,techniques,makeLesson,lessonCriterion} from './lesson.js';
-import {groups,getExercise,exercisesFor} from './catalog.js';
+import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions} from './lesson.js';
+import {groups,getExercise} from './catalog.js';
 import {bassMaterial} from './material.js';
-import {subdivisionTicks} from '../music/timing';
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 // Compact, real attack/hold/rest diagram. No decorative or invented notes.
@@ -15,7 +14,7 @@ export function lessonArt(exercise,strings,mode='steady'){
  return '<svg viewBox="0 0 240 32" aria-hidden="true">'+lines+notes+'</svg>';
 }
 export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,onBack}){
- const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=routeStages(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint;
+ const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
  $('planBack').textContent=l('← Направления','← Directions');$('planBack').onclick=onBack;
  $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
@@ -49,7 +48,7 @@ export function renderSkillProgress({$,strings,history,lang}){
   const progress=routeProgress(id,strings,history),row=document.createElement('div');row.className='bass-skill-progress';
   const name=document.createElement('strong');name.textContent=title[ru?0:1];
   const marks=document.createElement('span');marks.className='bass-route-steps';
-  for(let i=0;i<progress.stages.length;i++){const m=document.createElement('i');m.classList.toggle('done',i<progress.passed);marks.append(m);}
+  for(let i=0;i<progress.stages.length;i++){const m=document.createElement('i');m.classList.toggle('done',progress.done[i]);marks.append(m);}
   const score=document.createElement('span');score.textContent=progress.passed+' / '+progress.stages.length;row.append(name,marks,score);root.append(row);
  }
 }
