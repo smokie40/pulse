@@ -33,7 +33,7 @@ function buildDrumPart(meter,bars,sub,style,events){
  const part={meter,bars,length:beats*subdivisionTicks(meter,1)*bars,events};
  // Independent musical grids: in 7/8 the pulse is an eighth, not a quarter.
  const metal=style==='half-time'||style==='double-kick';
- const divisions=metal&&beats===4?4:2;
+ const divisions=metal&&beats!==7?4:2;
  const grid=sub*divisions/gcd(sub,divisions);
  const hits=[],step=subdivisionTicks(part.meter,grid),slots=part.length/step;
  const add=(slot,voice,velocity,accent=false)=>hits.push({slot,voice,velocity,accent});
@@ -42,7 +42,7 @@ function buildDrumPart(meter,bars,sub,style,events){
   const beat=(i/grid)%beats;
   const group=odd?[0,2,4].includes(beat):beat===0||beats===4&&beat===2||beats===6&&beat===3||beats===5&&beat===3;
   if(style==='groove'&&group)add(i,'kick',100,true);
-  if(style==='half-time'?beat===(odd?4:2):odd?beat===2||beat===4:beat===1||beat===3)add(i,'snare',110,true);
+  if(style==='half-time'?beat===(odd?4:Math.floor(beats/2)):odd?beat===2||beat===4:beat===1||beat===3)add(i,'snare',110,true);
   add(i,'closed-hat',80);
   add(i+grid/2,'closed-hat',60);
  }
