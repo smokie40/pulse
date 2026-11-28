@@ -16,18 +16,19 @@ export function bassPartProvider(exercise,strings,mode){
 }
 export function drumPartFor(exercise,strings,mode,bar,sub,style='groove'){
  const part=bassMaterial(exercise,strings,{mode,bar,sub}).part;
- const hits=[],step=subdivisionTicks(part.meter,sub),slots=part.length/step;
+ const grid=sub%2===0?sub:sub*2;
+ const hits=[],step=subdivisionTicks(part.meter,grid),slots=part.length/step;
  const add=(slot,voice,velocity,accent=false)=>hits.push({slot,voice,velocity,accent});
- for(let i=0;i<slots;i+=sub){
-  const beat=(i/sub)%exercise.beats;
+ for(let i=0;i<slots;i+=grid){
+  const beat=(i/grid)%exercise.beats;
   const group=exercise.beats===7?[0,2,4].includes(beat):beat===0||beat===2;
   if(style==='groove'&&group)add(i,'kick',100,true);
   if(exercise.beats===7?beat===2||beat===4:beat===1||beat===3)add(i,'snare',110,true);
   add(i,'closed-hat',80);
-  if(sub%2===0)add(i+sub/2,'closed-hat',60);
+  add(i+grid/2,'closed-hat',60);
  }
  if(style==='lock')for(const note of part.events)add(note.tick/step,'kick',note.accent?112:95,note.accent);
- return compileDrumGrid(part.meter,sub,part.bars,hits);
+ return compileDrumGrid(part.meter,grid,part.bars,hits);
 }
 export function practiceSubdivisions(exercise,mode){
  return mode==='burst'?[2,4]:mode==='morph'?[2,3,4,6]:[exercise.sub];
