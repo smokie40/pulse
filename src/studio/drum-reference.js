@@ -3,6 +3,7 @@ import {barSpec} from '../training';
 import {loadManifest,prepareBank} from '../audio/sample-loader';
 import {SamplePlayer} from '../audio/sample-player';
 import {ScorePlayback} from '../audio/score-playback';
+import {renderNotation} from '../studio-notation.js';
 import {referenceConfig,drumReferencePart} from './drum-reference-part.js';
 
 export function createDrumReference({button,staff,getConfig,getLang,canPreview,onError}){
@@ -13,16 +14,16 @@ export function createDrumReference({button,staff,getConfig,getLang,canPreview,o
   button.setAttribute('aria-pressed',String(state!=='idle'));
   button.textContent=state==='loading'?label('Загрузка · отменить','Loading · cancel'):state==='playing'?label('Остановить образец','Stop reference'):label('Прослушать','Listen');
  }
- function clearHighlight(){staff.querySelectorAll('[data-reference-active]').forEach(el=>el.removeAttribute('data-reference-active'));}
+ function restoreScore(old){if(old?.originalScore!==undefined)staff.innerHTML=old.originalScore;}
  function stop(){
   const old=current;current=null;state='idle';
   if(old){old.abort.abort();cancelAnimationFrame(old.raf);old.engine.stop();old.player?.dispose();if(old.engine.ctx&&old.engine.ctx.state!=='closed')void old.engine.ctx.close().catch(()=>{});}
-  clearHighlight();render();
+  restoreScore(old);render();
  }
  async function start(){
   if(current){stop();return;}
   const cfg=referenceConfig(getConfig());if(!cfg||!canPreview())return;
-  const engine=new PulseEngine(),abort=new AbortController(),run={engine,abort,player:null,raf:0};
+  const engine=new PulseEngine(),abort=new AbortController(),run={engine,abort,player:null,raf:0,originalScore:staff.innerHTML,lastNote:-1};
   current=run;state='loading';render();
   try{
    await engine.init();abort.signal.throwIfAborted();
@@ -40,9 +41,11 @@ export function createDrumReference({button,staff,getConfig,getLang,canPreview,o
     if(current!==run)return;
     const snap=engine.snapshot();
     if(!snap.active){const error=engine.layerError;stop();if(error)onError();return;}
-    // Only highlight the static score if the visible subdivision and accent bar match.
-    const note=snap.current;clearHighlight();
-    if(note&&note.sub===cfg.sub&&(cfg.mode!=='accent'||note.bar%cfg.sub===0))staff.querySelector('[data-note-index="'+note.step+'"]')?.setAttribute('data-reference-active','');
+    const note=snap.current;
+    if(note&&note.global!==run.lastNote){
+     run.lastNote=note.global;
+     staff.innerHTML=renderNotation({beats:cfg.beats,sticking:cfg.rudiment,mode:cfg.mode,width:innerWidth},note.sub,note.step,note.bar,note.global-note.step);
+    }
     run.raf=requestAnimationFrame(frame);
    }
    frame();
