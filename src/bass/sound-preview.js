@@ -5,9 +5,9 @@ import {loadManifest,prepareBank} from '../audio/sample-loader';
 import {SamplePlayer} from '../audio/sample-player';
 import {ScorePlayback} from '../audio/score-playback';
 
-// The initial real-recording bank covers the six reference tasks.
+// The verified real-recording bank covers all current catalog pitches.
 // Do not expose audition for a pattern with missing recorded pitches.
-const prototypePitches=new Set([23,26,28,30,31,33,35]);
+const prototypePitches=new Set(Array.from({length:26},(_,i)=>i+23));
 export function supportsPreview(exercise,strings){
  return bassMaterial(exercise,strings).part.events.every(e=>prototypePitches.has(e.midi));
 }
