@@ -2,13 +2,16 @@ const pages=['training','skills','progress','lab','library','setup','playing','r
 const navPages=[['trainingBtn','training'],['progressBtn','progress'],['libraryBtn','library'],['labBtn','lab']];
 
 // Screen/guide transitions are independent of DOM and audio implementation.
-export function createNavigation({plans,present,loadPlanStep}){
- let page='training',trainingDetail=false,guidePurpose=null;
+export function createNavigation({plans,present,loadPlanStep,restoreFree=()=>{}}){
+ let page='training',trainingDetail=false,guidePurpose=null,practiceOrigin='free';
+ function leaveExercise(){if(practiceOrigin==='exercise'){restoreFree();practiceOrigin='free';}}
+ function openFree(){plans.leave();leaveExercise();practiceOrigin='free';showPage('setup');}
+ function openExercise(prepare){plans.leave();leaveExercise();practiceOrigin='exercise';prepare();showPage('setup');}
  let guideReturnDetail=false,guideReturnSetup=false,guideReturnProgress=false,guideProbeContext=null;
  function clearGuide(){guidePurpose=null;}
  function showPage(p,detail=false){
-  if(p==='training'){clearGuide();plans.leave();trainingDetail=detail;if(detail&&plans.checkpoint)plans.resume();}
-  else if(['library','progress','skills'].includes(p))plans.leave();
+  if(p==='training'){clearGuide();plans.leave();leaveExercise();trainingDetail=detail;if(detail&&plans.checkpoint)plans.resume();}
+  else if(['library','progress','skills'].includes(p)){plans.leave();leaveExercise();}
   if(p!=='lab'&&p!=='training')clearGuide();
   page=p;present(p);
  }
@@ -28,13 +31,13 @@ export function createNavigation({plans,present,loadPlanStep}){
  function backFromPractice(fromResults=false){
   if(plans.active?.probe){const fromProgress=plans.active.fromProgress;plans.leave();showPage(fromProgress?'progress':'training');}
   else if(fromResults)showPage('training',true);
-  else showPage(plans.active?'training':'library',!!plans.active);
+  else if(plans.active)showPage('training',true);else if(practiceOrigin==='exercise')showPage('library');else showPage('training');
  }
  function showLab(){clearGuide();showPage('lab');}
- return {get page(){return page;},get trainingDetail(){return trainingDetail;},get guidePurpose(){return guidePurpose;},get guideReturnSetup(){return guideReturnSetup;},get guideReturnProgress(){return guideReturnProgress;},get guideProbeContext(){return guideProbeContext;},setGuideReturnProgress:value=>{guideReturnProgress=value;},clearGuide,showPage,openGuide,returnFromGuide,backFromPractice,showLab};
+ return {openFree,openExercise,get practiceOrigin(){return practiceOrigin;},get page(){return page;},get trainingDetail(){return trainingDetail;},get guidePurpose(){return guidePurpose;},get guideReturnSetup(){return guideReturnSetup;},get guideReturnProgress(){return guideReturnProgress;},get guideProbeContext(){return guideProbeContext;},setGuideReturnProgress:value=>{guideReturnProgress=value;},clearGuide,showPage,openGuide,returnFromGuide,backFromPractice,showLab};
 }
 
-export function createScreenPresenter({$,doc,scrollTo,getBusy,render}){
+export function createScreenPresenter({$,doc,scrollTo,getBusy,render,getPracticeTab=()=> 'library'}){
  return p=>{
   doc.body.classList.toggle('performing',p==='playing');
   for(const id of pages)$(id).hidden=id!==p;
@@ -42,7 +45,7 @@ export function createScreenPresenter({$,doc,scrollTo,getBusy,render}){
   const busy=getBusy();
   for(const [id,pg] of navPages){
    $(id).disabled=p==='playing'||busy;
-   $(id).setAttribute('aria-current',p===pg||pg==='training'&&p==='skills'?'page':'false');
+   $(id).setAttribute('aria-current',(p==='library'||p==='skills')?pg==='training':['setup','playing','results'].includes(p)?pg===getPracticeTab():p===pg?'page':'false');
   }
   scrollTo(0,0);render();
  };
