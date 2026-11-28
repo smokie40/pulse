@@ -25,3 +25,27 @@ test('bass self-rating does not require microphone',async({page})=>{
  await page.locator('[data-rating="clean"]').click();await expect(page.locator('#recommendation')).toContainText('250 BPM');
  await page.reload();await expect(page.locator('#historyRows')).toContainText('Чисто и уверенно');
 });
+test('five-string selection persists and exposes low-B patterns',async({page})=>{
+ await page.goto('/bass.html');await page.locator('[data-strings="5"]').click();
+ await expect(page.locator('#setupTab .string')).toHaveText(['G','D','A','E','B']);
+ await page.getByRole('button',{name:'Хроматика по пяти струнам',exact:true}).click();
+ await expect(page.locator('#setupTab .cell b')).toHaveCount(32);
+ await expect(page.locator('#meter')).toHaveText('4/4 × 2');
+ await page.reload();await expect(page.locator('[data-strings="5"]')).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Галоп на B',exact:true}).click();
+ await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(4);
+ await page.locator('[data-strings="4"]').click();
+ await expect(page.locator('#setupTab .string')).toHaveCount(4);
+ await expect(page.getByRole('button',{name:'Галоп на B',exact:true})).toHaveCount(0);
+});
+test('legacy four-string history stays separate from five-string history',async({page})=>{
+ await page.goto('/bass.html');
+ await page.evaluate(()=>localStorage.setItem('pulse.bass.history.v1',JSON.stringify([
+ {id:'old',exercise:'quarters',bpm:70,seconds:60,at:1,rating:'clean'},
+ {id:'new',exercise:'quarters',strings:5,bpm:100,seconds:60,at:2,rating:'hard'}
+ ])));
+ await page.reload();await expect(page.locator('#historyRows')).toContainText('70 BPM');
+ await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
+ await page.locator('[data-strings="5"]').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');
+ await expect(page.locator('#bpm')).toHaveValue('95');
+});
