@@ -9,32 +9,38 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 export function lessonArt(exercise,strings,mode='steady',backing=null){
  const sub=['burst','morph'].includes(mode)?2:exercise.sub;
  const {part,slots}=bassMaterial(exercise,strings,{mode,sub});
- const width=240,step=width/slots.length;
- const notes=slots.map((s,i)=>s.kind==='attack'?'<rect x="'+(i*step+2)+'" y="9" width="'+Math.max(1,step-4)+'" height="13" rx="1.5" fill="currentColor"/>':s.kind==='hold'?'<path d="M'+(i*step)+' 15h'+step+'" stroke="currentColor" stroke-width="2"/>':'').join('');
- const lines=slots.map((_,i)=>i%sub===0?'<path d="M'+(i*step)+' 3V28" stroke="currentColor" opacity=".25"/>':'').join('');
- const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick').map(e=>'<circle cx="'+(e.tick/part.length*width+2)+'" cy="36" r="2" fill="var(--accent)"/>').join(''):'';
- return '<svg viewBox="0 0 240 '+(backing?42:32)+'" aria-hidden="true">'+lines+notes+kicks+'</svg>';
+ const height= strings*12+12;
+ const lines=Array.from({length:strings},(_,i)=>'<path d="M14 '+(10+i*12)+'H240" stroke="currentColor" opacity=".22"/>').join('');
+ const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(13+i*12)+'" font-size="9" fill="currentColor" opacity=".65">'+n+'</text>').join('');
+ const dx=226/slots.length;
+ const notes=slots.map((slot,i)=>{
+  if(slot.kind==='attack'){const x=14+(i+.5)*dx,y=10+(strings-1-slot.event.string)*12;return '<text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="'+Math.min(11,dx*.9)+'" font-weight="600" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
+  return slot.kind==='hold'?'<path d="M'+(14+i*dx)+' '+(height-4)+'h'+dx+'" stroke="currentColor" opacity=".55"/>':'';
+ }).join('');
+ const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick').map(e=>'<circle cx="'+(14+e.tick/part.length*226+dx/2)+'" cy="'+(height+6)+'" r="2" fill="var(--accent)"/>').join(''):'';
+ return '<svg viewBox="0 0 242 '+(height+(backing?13:0))+'" aria-hidden="true">'+lines+names+notes+kicks+'</svg>';
 }
 export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,onBack}){
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
  $('planBack').textContent=l('← Направления','← Directions');$('planBack').onclick=onBack;
  $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
- $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери исходный уровень и продолжительность занятия.','Choose your starting point and lesson length.');
+ $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
  $('planLengthText').textContent=plan.minutes+' '+l('мин','min');$('planLength').disabled=locked;
  $('planLength').onclick=()=>onChange('minutes',lessonLengths);
+ const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):'');
  $('planPattern').previousElementSibling.textContent=l('Начать с','Start with');
- $('planPattern').replaceChildren(...stages.map((s,i)=>new Option(getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):''),String(i),false,i===draft.focus)));
- $('planPattern').disabled=locked;$('planPattern').onchange=e=>onChange('focus',Number(e.target.value));
+ $('planPattern').textContent=focusLabel(stages[draft.focus])+' ⌄';
+ $('planPattern').disabled=locked;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
  $('planSub').previousElementSibling.textContent=l('Техника','Technique');
- $('planSub').replaceChildren(...techniques.map((v,i)=>new Option(i?l('Медиатор','Pick'):l('Пальцы','Fingers'),v,false,v===draft.bank)));
- $('planSub').disabled=locked;$('planSub').onchange=e=>onChange('bank',e.target.value);
- $('starterTempo').hidden=false;$('starterTempo').disabled=locked;$('starterTempo').textContent=l('Исходный темп','Starting tempo')+' · '+plan.bpm+' BPM ↗';$('starterTempo').onclick=()=>onChange('bpm');
+ $('planSub').textContent=(draft.bank==='bass-finger'?l('Пальцы','Fingers'):l('Медиатор','Pick'))+' ⌄';
+ $('planSub').disabled=locked;$('planSub').onclick=()=>onChange('bank',techniques.map((v,i)=>({value:v,label:i?l('Медиатор','Pick'):l('Пальцы','Fingers')})));
+ $('starterTempo').hidden=false;$('starterTempo').disabled=locked;$('starterTempo').textContent=plan.bpm+' BPM ⌄';$('starterTempo').onclick=()=>onChange('bpm');
  $('dailySteps').innerHTML=plan.items.map((s,i)=>{
   const e=getExercise(s.exercise,plan.strings),state=locked&&i<plan.index?'done':locked&&i===plan.index?'current':'';
   const min=Math.floor(s.seconds/60),sec=s.seconds%60,duration=min+':'+String(sec).padStart(2,'0');
   const backing=s.accompaniment?{lock:l('Бочка с басом','Kick follows bass'),groove:l('Барабанный грув','Drum groove'),'double-kick':l('Двойная педаль','Double kick')}[s.accompaniment]:l('Метроном','Metronome');
-  return '<article class="route-card '+state+'" style="--weight:'+s.seconds+'"><div class="route-top"><span>'+String(i+1).padStart(2,'0')+'</span><span>'+duration+'</span></div>'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'<h2>'+esc(e[lang])+'</h2><div class="route-bpm">'+s.bpm+' BPM</div><div class="route-pattern">'+esc(backing)+'</div><p>'+esc(plan.results[i]?({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]:lessonCriterion(s,lang)||e[lang+'Hint'])+'</p></article>';
+  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(e[lang])+'</h2><p>'+esc(plan.results[i]?({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]:backing+(s.mode==='ghost'?l(' · клик с паузами',' · silent bars'):''))+'</p></div><div class="route-bpm">'+s.bpm+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
  }).join('');
  $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить занятие','Resume lesson'):l('Начать занятие','Start lesson');$('beginPlan').onclick=onStart;
  $('planBasis').textContent=done?plan.results.length+' / '+plan.items.length+' · '+l('Самооценки сохранены','Self-ratings saved'):l('После каждого этапа — самооценка.','Self-rate each stage.');
