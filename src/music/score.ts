@@ -45,7 +45,7 @@ export function bassSlots(part:Part<BassEvent>,sub:number):BassSlot[]{
 export function compileDrumGrid(meter:Meter,sub:number,bars:number,hits:readonly {slot:number;voice:DrumVoice;velocity:number;accent?:boolean}[]):Part<DrumEvent>{
  if(!Number.isInteger(bars)||bars<1)throw new RangeError('Invalid bar count');
  const step=subdivisionTicks(meter,sub),length=bars*barTicks(meter),seen=new Set<string>();
- const events:DrumEvent[]=hits.map(h=>{
+ const events:DrumEvent[]=hits.map<DrumEvent>(h=>{
   const tick=h.slot*step,key=h.voice+':'+tick;
   if(!Number.isInteger(h.slot)||tick<0||tick>=length||!Number.isInteger(h.velocity)||h.velocity<1||h.velocity>127||seen.has(key))throw new RangeError('Invalid or duplicate drum hit');
   seen.add(key);return {kind:'drum',tick,voice:h.voice,velocity:h.velocity,accent:!!h.accent,articulation:'normal'};
