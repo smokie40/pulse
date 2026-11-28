@@ -1,5 +1,9 @@
 # Studio architecture
 
+## Approved direction vs current implementation
+
+The sections below describe current architecture. New work follows [Product vision](docs/PRODUCT_VISION.md), [UX/UI standard](docs/UX_UI_STANDARD.md) and [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md). The target is one shared session lifecycle, musical event model and audio transport with independent metronome, bass and drum layers; preserve existing measured drum practice and migrate incrementally. The current separate bass controller is transitional, not a precedent for duplicating common behavior. The planned audio banks and guided bass programs are not yet shipped. Visual musical communication replaces unnecessary prose; settings use progressive disclosure and the canonical workspace.
+
 The maintained UI is `index.html`. `legacy.html` is a compatibility redirect, not a second application. Historical React source remains in Git history (RC19).
 
 ## Composition and ownership
