@@ -26,3 +26,10 @@
 .bass-workspace #error,#storageWarning{color:var(--accent)}
 
 .bass-tab .accent-mark{font-size:16px;color:var(--accent);font-weight:750;min-height:17px}.bass-tab .accent-mark.active{background:transparent;border:0}
+
+/* Compact route progress replaces decorative generic rhythm thumbnails. */
+.bass-route-steps{display:flex;align-items:center;gap:5px;min-width:48px}
+.bass-route-steps i{display:block;width:9px;height:9px;border:1px solid var(--line);border-radius:2px}
+.bass-route-steps i.done{background:var(--muted);border-color:var(--muted)}
+.bass-route-steps i.current{background:var(--accent);border-color:var(--accent)}
+.bass-workspace #homeArt{overflow:hidden}
