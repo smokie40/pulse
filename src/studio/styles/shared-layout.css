@@ -107,3 +107,5 @@
 
 /* Instrument actions share one compact row directly beneath the score. */
 .bass-score-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin:8px 0}.bass-score-actions .text-action[aria-pressed=true]{color:var(--accent)}
+
+.ensemble-library{margin-top:28px}.ensemble-library h2{font-size:18px;margin:0 0 12px}.ensemble-library .choice-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.ensemble-library .choice-tile::after{display:none}
