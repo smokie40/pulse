@@ -32,6 +32,6 @@ export function runRhythm(seed=19427){
   count++;notesTotal+=notes.length;eventsTotal+=events.length;
  }
  const summary=Object.fromEntries(Object.entries(results).map(([k,r])=>[k,{runs:r.runs,truth:r.truth,identityRecall:[r.v2Correct,r.v3Correct,r.wideCorrect].map(v=>+(100*v/r.truth).toFixed(2)),wrongMatches:[r.v2Wrong,r.v3Wrong,r.wideWrong],meanScore:[r.v2Score,r.sameAlignmentScore,r.v3Score].map(v=>+(v/r.runs).toFixed(2)),overlap:r.overlap}]));
- const n=[{time:1,interval:.1},{time:1.1,interval:.1},{time:1.2,interval:.1}],h=[1,1.141,1.2],tie=[1,1.15,1.2];
- return {seed,count,notesTotal,eventsTotal,summary,marginExample:{clearlyPreferred:margins(n,h),midpoint:margins(n,tie)}};
+ const n=[{time:1,interval:.1},{time:1.1,interval:.1}],h=[1.041],tie=[1.05];
+ return {seed,count,notesTotal,eventsTotal,summary,marginExample:{oneHitClearlyPreferred:margins(n,h),oneHitMidpointTie:margins(n,tie)}};
 }

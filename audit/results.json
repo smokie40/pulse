@@ -268,38 +268,18 @@
       }
     },
     "marginExample": {
-      "clearlyPreferred": [
+      "oneHitClearlyPreferred": [
         {
           "note": 0,
           "hit": 0,
-          "margin": 1.9999999999999996
-        },
-        {
-          "note": 1,
-          "hit": 1,
-          "margin": 1.393022314475509
-        },
-        {
-          "note": 2,
-          "hit": 2,
-          "margin": 1.9999999999999996
+          "margin": 0.24843748505835483
         }
       ],
-      "midpoint": [
+      "oneHitMidpointTie": [
         {
           "note": 0,
           "hit": 0,
-          "margin": 2
-        },
-        {
-          "note": 1,
-          "hit": 1,
-          "margin": 1.2493522087772977
-        },
-        {
-          "note": 2,
-          "hit": 2,
-          "margin": 2
+          "margin": 0
         }
       ]
     }
@@ -600,6 +580,63 @@
           "bias": 5.04,
           "p95": 7.38
         }
+      }
+    }
+  },
+  "realClickStress": {
+    "scenarios": 168,
+    "variants": {
+      "v2": {
+        "expected": 1440,
+        "matched": 993,
+        "recall": 68.96,
+        "precision": 95.39,
+        "extra": 48,
+        "negativeExtra": 48,
+        "negativeSeconds": 48,
+        "quietRecall": 43.96,
+        "mixedRecall": 69.44,
+        "bias": 3.03,
+        "p95": 5.61
+      },
+      "lowerFloor": {
+        "expected": 1440,
+        "matched": 1071,
+        "recall": 74.38,
+        "precision": 95.71,
+        "extra": 48,
+        "negativeExtra": 48,
+        "negativeSeconds": 48,
+        "quietRecall": 53.13,
+        "mixedRecall": 75.09,
+        "bias": 2.68,
+        "p95": 6.99
+      },
+      "relaxedRise": {
+        "expected": 1440,
+        "matched": 1193,
+        "recall": 82.85,
+        "precision": 95.67,
+        "extra": 54,
+        "negativeExtra": 48,
+        "negativeSeconds": 48,
+        "quietRecall": 48.75,
+        "mixedRecall": 82.87,
+        "bias": 3.38,
+        "p95": 8.51
+      },
+      "combined": {
+        "expected": 1440,
+        "matched": 1288,
+        "recall": 89.44,
+        "precision": 94.92,
+        "extra": 69,
+        "negativeExtra": 48,
+        "negativeSeconds": 48,
+        "quietRecall": 68.54,
+        "mixedRecall": 89.63,
+        "bias": 3.27,
+        "p95": 8.99
       }
     }
   }
