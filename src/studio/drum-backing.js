@@ -10,9 +10,10 @@ export function supportsDrumBacking(cfg,context){
  return cfg.beats===4&&[1,2,3,4,6].includes(cfg.sub)&&['steady','ghost','ladder','accent','burst','morph'].includes(cfg.mode)&&!context.planRun&&!context.mic;
 }
 export function createDrumBacking(){
- let enabled=false,feet=false;
+ let enabled=false,feet=false,volume=65;
  return {
   get enabled(){return enabled;},set enabled(value){enabled=!!value;if(!enabled)feet=false;},
+  get volume(){return volume;},set volume(v){volume=Math.max(1,Math.min(100,Number(v)||65));},
   get feet(){return feet;},set feet(value){feet=!!value;if(feet)enabled=true;},
   async prepare(engine,signal){
    await engine.init();signal.throwIfAborted();
@@ -22,7 +23,7 @@ export function createDrumBacking(){
    const part=bassMaterial(getExercise('pedal-riff'),4).part;
    const loaded=await prepareBank(ctx,base,bank,part.events,{signal});
    signal.throwIfAborted();
-   const player=new SamplePlayer(ctx,loaded,ctx.destination,.28);
+   const player=new SamplePlayer(ctx,loaded,ctx.destination,.28*volume/100);
    return {layer:new ScorePlayback(player,()=>part),dispose:()=>player.dispose(),setVolume:v=>player.setVolume(.28*v/100)};
   }
  };

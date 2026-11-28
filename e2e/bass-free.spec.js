@@ -1,0 +1,56 @@
+import {test,expect} from '@playwright/test';
+test('free practice opens directly without a prescribed exercise or skill assessment',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/bass.html?instrument=bass5&lang=ru');
+ await page.locator('#libraryBtn').click();
+ await expect(page.locator('#free')).toBeVisible();
+ await expect(page.locator('#setup')).toBeHidden();
+ await expect(page.locator('#freeStart')).toHaveText('Начать играть');
+ await expect(page.locator('#free [data-exercise]')).toHaveCount(0);
+ await page.locator('#freeBpm').fill('180');await page.locator('#freeBpm').press('Tab');
+ await page.locator('[data-free-param=beats]').selectOption('3');
+ await page.locator('[data-free-param=sub]').selectOption('2');
+ await page.locator('[data-free-param=countIn]').selectOption('0');
+ await page.locator('#freeStart').click();
+ await expect(page.locator('#playing')).toBeVisible();
+ await expect(page.locator('#liveSig')).toHaveText('3/4');
+ await expect(page.locator('#liveTab .free-live-grid i')).toHaveCount(6);
+ await expect(page.locator('#liveTab .bass-tab')).toHaveCount(0);
+ await expect.poll(async()=>Number((await page.locator('#liveTimer').textContent()).split(':')[1])).toBeGreaterThanOrEqual(2);
+ await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
+ await expect(page.locator('#resultAnalysis')).toBeHidden();
+ const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse.bass.history.v1'))[0]);
+ expect(record.kind).toBe('free');expect(record.exercise).toBeNull();expect(record.rating).toBeNull();expect(record.beats).toBe(3);
+ await page.locator('#back').click();await expect(page.locator('#free')).toBeVisible();
+ await page.locator('#trainingBtn').click();await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=metal]').click();await page.locator('[data-exercise=low-b-gallop]').click();
+ await expect(page.locator('#trainingBtn')).toHaveAttribute('aria-current','page');
+ await expect(page.locator('#setupTab .cell b')).toHaveCount(12);
+ await page.locator('[data-exercise-mode=ghost]').click();
+ await expect(page.locator('#patternText')).toHaveText('Галоп на B');
+ await page.locator('#libraryBtn').click();await expect(page.locator('#freeBpm')).toHaveValue('180');
+ expect(errors).toEqual([]);
+});
+test('free bass can play with drums and no target recording or click',async({page})=>{
+ test.skip(!process.env.PULSE_SOUND_BANKS,'Requires real recordings');
+ await page.goto('/bass.html?instrument=bass4&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('[data-free-backing=double-kick]').click();
+ await page.locator('#freeClickLevel').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.locator('[data-free-param=countIn]').selectOption('0');
+ const files=[];page.on('response',r=>{if(r.url().includes('/soundbanks/prototype/')&&r.ok())files.push(r.url());});
+ await page.locator('#freeStart').click();
+ await expect(page.locator('#liveTab [data-free-step].active')).toBeVisible({timeout:60000});
+ expect(files.some(u=>u.includes('/muldjord/'))).toBe(true);
+ expect(files.some(u=>u.includes('/bass-pick/')||u.includes('/bass-finger/'))).toBe(false);
+ await page.locator('#stop').click();
+});
+test('free setup and score catalog fit at phone and desktop widths',async({page})=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});await page.goto('/bass.html?instrument=bass4&lang=ru');await page.locator('#libraryBtn').click();
+  await expect(page.locator('[data-free-backing=groove]')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.screenshot({path:'test-results/free-bass-'+width+'.png',fullPage:true});
+  await page.locator('#trainingBtn').click();await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=hands]').click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.screenshot({path:'test-results/catalog-bass-'+width+'.png',fullPage:true});
+ }
+});

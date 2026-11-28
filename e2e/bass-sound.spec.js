@@ -12,7 +12,7 @@ test.describe('real bass soundbank',()=>{
    };
   });
   await page.goto('/bass.html?instrument=bass4&lang=ru');
-  await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+  await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
   await page.locator('#patternBtn').click();await page.locator('[data-pattern=gallop]').click();
   await page.locator('#bpm').fill('60');await page.locator('#bpm').press('Tab');
   const downloaded=[];
@@ -30,7 +30,7 @@ test.describe('real bass soundbank',()=>{
  });
  test('five-string low B and fingerstyle can be auditioned',async({page})=>{
   await page.goto('/bass.html?instrument=bass5&lang=ru');
-  await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+  await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
   await page.locator('#patternBtn').click();await page.locator('[data-pattern=low-b-gallop]').click();
   await page.locator('#soundBtn').click();await page.locator('[data-bass-bank=bass-finger]').click();
   const response=page.waitForResponse(r=>r.url().includes('/bass-finger/23-center-')&&r.ok());
@@ -43,7 +43,7 @@ test.describe('real bass soundbank',()=>{
  test('a missing bank does not break ordinary metronome practice',async({page})=>{
   await page.route('**/soundbanks/prototype/manifest.json',route=>route.fulfill({status:404}));
   await page.goto('/bass.html?instrument=bass4&lang=ru');
-  await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+  await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
   await page.locator('#previewBass').click();
   await expect(page.locator('#error')).toContainText('Звук образца недоступен');
   await expect(page.locator('#start')).toBeEnabled();
@@ -58,11 +58,11 @@ test.describe('real bass soundbank',()=>{
    };
   });
   await page.goto('/bass.html?instrument=bass4&lang=ru');
-  await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+  await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
   await page.locator('#patternBtn').click();await page.locator('[data-pattern=gallop]').click();
   await page.locator('#soundBtn').click();
   for(const id of ['referenceLevel','drumLevel'])await page.locator('#'+id).evaluate(el=>{el.value='60';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  await page.locator('#close').click();await page.locator('#bassAccompaniment').click();await page.locator('[data-backing=lock]').click();
+  await page.locator('#close').click();await page.locator('[data-backing=lock]').click();
   await page.locator('#bpm').fill('180');
   const files=[];page.on('response',r=>{if(r.url().includes('/soundbanks/prototype/')&&r.ok())files.push(r.url());});
   await page.locator('#start').click();

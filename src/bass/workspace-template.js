@@ -1,3 +1,4 @@
+import {mountFreeWorkspace} from './free-workspace.js';
 import source from '../../index.html?raw';
 // The drum document is the canonical visual template. Reuse its actual DOM,
 // not a second set of approximated layouts. Bass owns only instrument content.
@@ -8,6 +9,8 @@ export function mountBassWorkspace(){
  header.querySelector('#labBtn').remove();header.querySelector('#buildVersion').textContent=document.documentElement.dataset.version;
  header.querySelector('#buildVersion').title=document.documentElement.dataset.version;
  const training=clone('training');const plan=training.querySelector('#dailyPlan');
+ for(const id of ['planPattern','planSub']){const el=plan.querySelector('#'+id),button=doc.createElement('button');button.id=id;button.type='button';button.className='plan-choice';button.setAttribute('aria-haspopup','dialog');el.replaceWith(button);}
+ plan.querySelector('#starterTempo').className='plan-choice';
  for(const id of ['planMic','probeAction','autoFocus','recommendationReason','levelInfo','planNotice','routeLegend'])plan.querySelector('#'+id)?.remove();
  const home=training.querySelector('#welcomeTempo');home.hidden=false;
  home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
@@ -16,9 +19,10 @@ export function mountBassWorkspace(){
  setup.querySelector('#setupMic').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
  setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
- setup.querySelector('#setupLegend').insertAdjacentHTML('afterend','<div class="bass-score-actions"><button id="previewBass" class="text-action" type="button" aria-pressed="false" hidden></button><button id="bassAccompaniment" class="text-action" type="button"></button></div>');
+ setup.querySelector('.score').insertAdjacentHTML('beforebegin','<section class="ensemble-controls" aria-label="Сопровождение"><div class="ensemble-select"><span id="ensembleLabel"></span><div id="ensembleOptions" class="ensemble-options"></div></div><button id="previewBass" class="ensemble-preview" type="button" aria-pressed="false" hidden></button></section>');
  setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
- setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro [data-t="intro"]').id='exerciseHint';
+ setup.querySelector('.eyebrow').remove();setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro [data-t="intro"]').id='exerciseHint';
+ setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<div id="exerciseModes" class="ensemble-options exercise-modes"></div>');
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
  setup.querySelector('#modePreview').hidden=false;setup.querySelector('#modePreview').innerHTML='<p id="modeHint"></p>';
  playing.querySelector('h1').id='liveTitle';playing.querySelector('#liveBpm').id='liveTempo';
@@ -30,11 +34,12 @@ export function mountBassWorkspace(){
  results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
  results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;
  for(const id of ['progressRange','progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','activitySection','historyMore','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
- progress.querySelector('.analytics-filters').remove();progress.querySelector('[data-t="historyLimit"]').remove();
+ progress.querySelector('.analytics-filters').remove();
+ progress.querySelector('#practiceTotals').insertAdjacentHTML('beforeend','<p id="bassActivitySplit" class="analytics-hint"></p>');progress.querySelector('[data-t="historyLimit"]').remove();
  progress.querySelector('.history-tools').remove();progress.querySelector('.history-section').insertAdjacentHTML('beforeend','<p id="storageWarning" role="status"></p>');
  progress.querySelector('.page-intro p').id='progressIntro';
  const overlay=clone('overlay');
- shell.replaceChildren(header,training,library,setup,playing,results,progress);
+ shell.replaceChildren(header,training,library,mountFreeWorkspace(doc),setup,playing,results,progress);
  document.body.append(overlay);
  document.querySelectorAll('[data-t]').forEach(el=>el.removeAttribute('data-t'));
  document.body.classList.add('bass-workspace');

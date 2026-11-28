@@ -43,7 +43,7 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
   try{await start();}finally{restarting=false;if(!runtime.active)aids.stop();else updatePause();}
  }
  function volumeChanged(value){if(!runtime.active||$('liveVolume').disabled)return;const volume=Math.max(0,Math.min(100,Math.round(Number(value))));if(!Number.isFinite(volume)||volume===runtime.session.cfg.volume)return;
-  runtime.session.cfg.volume=volume;runtime.session.volumeChanged=true;engine.configureSound({...engine.cfg,volume});backing?.setVolume(volume);setVolume(volume);runtime.runVerified=false;engine.recognitionReady=false;setText('liveVolumeValue',volume+'%');
+  runtime.session.cfg.volume=volume;runtime.session.volumeChanged=true;engine.configureSound({...engine.cfg,volume});setVolume(volume);runtime.runVerified=false;engine.recognitionReady=false;setText('liveVolumeValue',volume+'%');
  }
  async function fullscreen(){if(runtime.active)await aids.toggleFullscreen();}
  $('liveVolume').addEventListener('input',e=>volumeChanged(e.target.value));
@@ -52,7 +52,7 @@ async function start(){
  const before=getContext();if(runtime.active||runtime.starting||before.micBusy||before.micConnecting||before.page!=='setup'||document.hidden)return;
  runtime.starting=true;for(const id of ['trainingBtn','progressBtn','libraryBtn','labBtn','soundBtn','settingsBtn'])$(id).disabled=true;setBpm($('bpm').value);$('start').disabled=true;$('practiceError').textContent='';
  try{
-  const {planRun,verified}=getContext();if(planRun?.probe&&(!verified||!engine.mic||!engine.timingCalibration)){const context={rudiment:planRun.diagnostic.rudiment,sub:planRun.diagnostic.sub};const fromProgress=planRun.fromProgress;openGuide('probe',context);setGuideReturnProgress(fromProgress);return;}
+  const {planRun,verified,origin,showSticking}=getContext();if(planRun?.probe&&(!verified||!engine.mic||!engine.timingCalibration)){const context={rudiment:planRun.diagnostic.rudiment,sub:planRun.diagnostic.sub};const fromProgress=planRun.fromProgress;openGuide('probe',context);setGuideReturnProgress(fromProgress);return;}
   if(planRun&&!planRun.probe&&config().mode==='adaptive'&&!(verified&&engine.mic&&engine.timingCalibration)){loadPlanStep(false);}
   const cfg=config();
   if(planRun&&!planMatches(planRun.items[planRun.index],cfg))throw new Error(t('planMismatch'));
@@ -63,15 +63,15 @@ async function start(){
   if(drumBacking&&!planRun&&!compatibleBacking)drumBacking.enabled=false;
   if(wantBacking){
    $('practiceError').textContent=getLang()==='ru'?'Загрузка баса…':'Loading bass…';
-   backing=await drumBacking.prepare(engine,AbortSignal.timeout(90000));backing.setVolume(cfg.volume);
+   backing=await drumBacking.prepare(engine,AbortSignal.timeout(90000));backing.setVolume(drumBacking.volume);
    if(document.hidden){releaseBacking();return;}
    $('practiceError').textContent='';
   }
   await engine.start(cfg,backing?.layer);
   runtime.runVerified=verified&&engine.mic&&!!engine.timingCalibration;
   if(document.hidden){engine.stop();releaseBacking();return;}
-  runtime.active=true;runtime.requestedBpm=null;const {bpm,beats,minutes,mode,rudiment}=cfg;const session=runtime.session={initial:bpm,last:bpm,elapsed:0,points:[{time:0,bpm}],cfg,accompaniment:backing?'pedal-riff':null,footTask:!!(backing&&drumBacking.feet),stats:null,verified:runtime.runVerified,timingCalibration:engine.timingCalibration,effectiveOffset:engine.effectiveOffset(cfg.offset),planRef:planRun,planIndex:planRun?.index};
-  showPage('playing');pauseError=false;cancelCountdown();$('liveVolume').value=cfg.volume;$('liveVolume').disabled=cfg.mode==='adaptive'||!!planRun?.probe;$('liveVolume').title=$('liveVolume').disabled?t('liveVolumeLocked'):t('volume');setText('liveVolumeValue',cfg.volume+'%');$('restartPlay').title=t('restartDiscard');aids.start();renderAids();updatePause();$('liveSig').textContent=beats+'/4';$('soundBtn').disabled=true;$('settingsBtn').disabled=true;
+  runtime.active=true;runtime.requestedBpm=null;const {bpm,beats,minutes,mode,rudiment}=cfg;const session=runtime.session={initial:bpm,last:bpm,elapsed:0,points:[{time:0,bpm}],cfg,origin:planRun?'plan':origin??'free',showSticking:!!showSticking,accompaniment:backing?'pedal-riff':null,footTask:!!(backing&&drumBacking.feet),stats:null,verified:runtime.runVerified,timingCalibration:engine.timingCalibration,effectiveOffset:engine.effectiveOffset(cfg.offset),planRef:planRun,planIndex:planRun?.index};
+  showPage('playing');pauseError=false;cancelCountdown();$('liveVolume').value=cfg.volume;$('liveVolume').disabled=cfg.mode==='adaptive'||!!planRun?.probe;$('liveVolume').title=$('liveVolume').disabled?t('liveVolumeLocked'):t('volume');setText('liveVolumeValue',cfg.volume+'%');$('playing').querySelector('.live-volume span').textContent=backing?(getLang()==='ru'?'Метроном':'Metronome'):t('volume');$('restartPlay').title=t('restartDiscard');aids.start();renderAids();updatePause();$('liveSig').textContent=beats+'/4';$('soundBtn').disabled=true;$('settingsBtn').disabled=true;
   $('beatLights').innerHTML=Array.from({length:beats},(_,i)=>'<i>'+(i+1)+'</i>').join('');
   $('timerLabel').dataset.t=minutes?'remaining':'elapsed';$('timerLabel').textContent=t(minutes?'remaining':'elapsed');$('liveProgress').hidden=!minutes;
   const liveNotation=createLiveNotation($('liveStaff'));let lastVisual=-1,lastCompact=null;
@@ -91,7 +91,7 @@ async function start(){
    const target=runtime.requestedBpm??actual;if(Number($('liveTempoRange').value)!==target)$('liveTempoRange').value=target;$('liveTempoRange').style.setProperty('--fill',((target-30)/270*100)+'%');
    Array.from($('beatLights').children).forEach((el,i)=>el.classList.toggle('on',!silent&&(counting?snap.countBeat>0&&i===(snap.countBeat-1)%beats:!!cur&&i===Math.floor(cur.step/cur.sub))));
    if(counting)$('countdown').textContent=snap.countBeat>0?(snap.countBeat-1)%beats+1:'—';
-   else if(cur&&(cur.global!==lastVisual||lastCompact!==(innerWidth<=800))){if(!silent){$('barLabel').textContent=t('bar')+' '+(cur.bar+1);liveNotation.update({beats,sticking:rudiment,mode,width:innerWidth},cur.sub,cur.step,cur.bar,cur.global-cur.step);}lastVisual=cur.global;lastCompact=innerWidth<=800;}
+   else if(cur&&(cur.global!==lastVisual||lastCompact!==(innerWidth<=800))){if(!silent){$('barLabel').textContent=t('bar')+' '+(cur.bar+1);liveNotation.update({beats,sticking:session.origin==='free'&&!session.showSticking?' ':rudiment,mode,width:innerWidth},cur.sub,cur.step,cur.bar,cur.global-cur.step);}lastVisual=cur.global;lastCompact=innerWidth<=800;}
    if(cur&&actual!==session.last){session.last=actual;session.points.push({time:Math.max(0,cur.time-engine.startTime),bpm:actual});}
    $('remaining').textContent=minutes?fmt(minutes*60-snap.elapsed):fmtElapsed(snap.elapsed);$('progressBar').style.width=minutes?Math.min(100,100*snap.elapsed/(minutes*60))+'%':'0%';
    const feedback=liveFeedback(snap,runtime.runVerified);$('liveAccuracy').hidden=silent||counting||snap.paused;$('liveHitCount').hidden=silent||counting||snap.paused||feedback.count===null;setText('liveAccuracy',feedback.accuracy===null?t(feedback.key):feedback.accuracy+'% · '+t(feedback.key));setText('liveHitCount',feedback.count===null?'':t('liveDetected')+' '+feedback.count);

@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test';
-async function openBass(page,strings=4){await page.goto('/bass.html?instrument=bass'+strings);await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();}
+async function openBass(page,strings=4){await page.goto('/bass.html?instrument=bass'+strings);await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();}
 async function pattern(page,id){await page.locator('#patternBtn').click();await page.locator('[data-pattern="'+id+'"]').click();}
 test('bass shares Pulse navigation and setup composition',async({page})=>{
  await page.goto('/');await page.locator('#instrumentSelect').selectOption('bass4');
  await expect(page).toHaveURL(/bass\.html/);await expect(page.locator('#training')).toBeVisible();
- await page.locator('#libraryBtn').click();await expect(page.locator('#library')).toBeVisible();
- await expect(page.locator('.choice-tile[data-mode]')).toHaveCount(6);
- await page.locator('[data-mode=steady]').click();await pattern(page,'chromatic');
+ await page.locator('#libraryBtn').click();await expect(page.locator('#free')).toBeVisible();
+ await expect(page.locator('[data-free-mode]')).toHaveCount(6);
+ await page.locator('#trainingBtn').click();await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();await pattern(page,'chromatic');
  await expect(page.locator('#patternText')).toHaveText('Хроматика 1–2–3–4');
  await expect(page.locator('#setupTab .cell b')).toHaveCount(16);
  await page.locator('#plus').click();await expect(page.locator('#bpm')).toHaveValue('61');
@@ -15,7 +15,7 @@ test('bass shares Pulse navigation and setup composition',async({page})=>{
 });
 test('desktop setup keeps start visible without sidebar',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await openBass(page,5);
- await expect(page.locator('#start')).toBeInViewport();
+ await expect(page.locator('#start')).toBeVisible();await expect(page.locator('[data-backing=groove]')).toBeInViewport();
  await expect(page.locator('.bass-layout,.bass-library,.bass-settings')).toHaveCount(0);
  await expect(page.locator('#setup .setup-parameters')).toBeVisible();
  await expect(page.locator('#setup .setup-parameter-strip')).toBeVisible();
@@ -44,9 +44,9 @@ test('five strings and instrument preference persist',async({page})=>{
  await openBass(page,5);await expect(page.locator('#setupTab .string')).toHaveText(['G','D','A','E','B']);
  await pattern(page,'five-chromatic');await expect(page.locator('#setupTab .cell b')).toHaveCount(32);
  await page.goto('/');await expect(page.locator('#instrumentSelect')).toHaveValue('bass5');
- await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
  await pattern(page,'low-b-gallop');await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(4);
- await page.locator('#instrumentSelect').selectOption('bass4');await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await page.locator('#instrumentSelect').selectOption('bass4');await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
  await expect(page.locator('#setupTab .string')).toHaveCount(4);await page.locator('#patternBtn').click();
  await expect(page.locator('[data-pattern=low-b-gallop]')).toHaveCount(0);
 });
@@ -56,11 +56,11 @@ test('legacy history stays separate',async({page})=>{
  await page.locator('#instrumentSelect').selectOption('bass5');await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');
 });
 test('mode settings reuse shared modal',async({page})=>{
- await openBass(page);await page.locator('#stageBack').click();await page.locator('[data-mode=ghost]').click();await page.locator('#setupModeSettings').click();
- await expect(page.locator('#setting-audibleBars')).toBeVisible();await page.locator('#close').click();await page.locator('#stageBack').click();await page.locator('[data-mode=ladder]').click();await page.locator('#setupModeSettings').click();await expect(page.locator('#setting-ladderMax')).toBeVisible();
+ await openBass(page);await page.locator('[data-exercise-mode=ghost]').click();await page.locator('#setupModeSettings').click();
+ await expect(page.locator('#setting-audibleBars')).toBeVisible();await page.locator('#close').click();await page.locator('[data-exercise-mode=ladder]').click();await page.locator('#setupModeSettings').click();await expect(page.locator('#setting-ladderMax')).toBeVisible();
 });
 test('moving accents require subdivisions and change on the second bar',async({page})=>{
- await openBass(page);await page.locator('#stageBack').click();await page.locator('[data-mode=accent]').click();
+ await openBass(page);await pattern(page,'sixteenths');await page.locator('[data-exercise-mode=accent]').click();
  await expect(page.locator('#patternText')).toHaveText('Шестнадцатые');
  await expect(page.locator('#setupTab .accent-mark').filter({hasText:'>'})).toHaveCount(4);
  await page.locator('#patternBtn').click();await expect(page.locator('[data-pattern=quarters]')).toHaveCount(0);

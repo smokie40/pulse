@@ -20,7 +20,7 @@ test('probe context from progress and back navigation preserve the pending plan'
  const {nav,plans}=fixture({index:1});const context={rudiment:'LR',sub:3};nav.showPage('progress');nav.openGuide('probe',context);
  expect(nav.guideProbeContext).toBe(context);expect(nav.guideReturnProgress).toBe(true);nav.returnFromGuide();expect(nav.page).toBe('progress');expect(nav.guideProbeContext).toBeNull();
  plans.active={probe:true,fromProgress:true};nav.showPage('results');nav.backFromPractice(true);expect(nav.page).toBe('progress');expect(plans.checkpoint).toEqual({index:1});
- nav.showPage('setup');nav.backFromPractice();expect(nav.page).toBe('library');nav.openGuide('plan');nav.showLab();expect(nav.guidePurpose).toBeNull();
+ nav.showPage('setup');nav.backFromPractice();expect(nav.page).toBe('training');nav.openGuide('plan');nav.showLab();expect(nav.guidePurpose).toBeNull();
 });
 test('screen presenter controls visibility, navigation lock and selected tab',()=>{
  const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{hidden:false,disabled:false,setAttribute(k,v){this[k]=v;}});return elements.get(id);};
@@ -29,3 +29,5 @@ test('screen presenter controls visibility, navigation lock and selected tab',()
  present('skills');expect($('skills').hidden).toBe(false);expect($('training').hidden).toBe(true);expect($('trainingBtn')['aria-current']).toBe('page');expect($('libraryBtn').disabled).toBe(false);
  present('playing');expect(performing).toBe(true);expect($('progressBtn').disabled).toBe(true);busy=true;present('lab');expect(performing).toBe(false);expect($('labBtn').disabled).toBe(true);expect($('labBtn')['aria-current']).toBe('page');expect(renders).toBe(3);expect(scrolls).toBe(3);
 });
+
+test('individual exercise is isolated and returns to the training catalog',()=>{const {nav,events}=fixture();nav.openExercise(()=>events.push('prepare'));expect(nav.practiceOrigin).toBe('exercise');expect(nav.page).toBe('setup');nav.backFromPractice();expect(nav.page).toBe('library');nav.openFree();expect(nav.practiceOrigin).toBe('free');expect(nav.page).toBe('setup');});

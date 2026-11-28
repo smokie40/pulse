@@ -1,3 +1,4 @@
+import {COMMON_TIME,SEVEN_EIGHT} from '../music/timing';
 import {bassMaterial} from './material.js';
 import {compileDrumGrid} from '../music/score';
 import {subdivisionTicks} from '../music/timing';
@@ -19,28 +20,39 @@ const gcd=(a,b)=>b?gcd(b,a%b):a;
 export function drumPartFor(exercise,strings,mode,bar,sub,style='groove'){
  if(!accompanimentStyles.includes(style))throw new RangeError('Unknown accompaniment');
  const part=bassMaterial(exercise,strings,{mode,bar,sub}).part;
+ return buildDrumPart(part.meter,part.bars,sub,style,part.events);
+}
+export function freeDrumPart(beats,sub,style){
+ if(![2,3,4,5,6,7].includes(beats)||style==='lock')throw new RangeError('Invalid free accompaniment');
+ const meter=beats===7?SEVEN_EIGHT:{...COMMON_TIME,numerator:beats};
+ return buildDrumPart(meter,1,sub,style,[]);
+}
+function buildDrumPart(meter,bars,sub,style,events){
+ if(!accompanimentStyles.includes(style))throw new RangeError('Unknown accompaniment');
+ const beats=meter.numerator;
+ const part={meter,bars,length:beats*subdivisionTicks(meter,1)*bars,events};
  // Independent musical grids: in 7/8 the pulse is an eighth, not a quarter.
  const metal=style==='half-time'||style==='double-kick';
- const divisions=metal&&exercise.beats===4?4:2;
+ const divisions=metal&&beats!==7?4:2;
  const grid=sub*divisions/gcd(sub,divisions);
  const hits=[],step=subdivisionTicks(part.meter,grid),slots=part.length/step;
  const add=(slot,voice,velocity,accent=false)=>hits.push({slot,voice,velocity,accent});
- const odd=exercise.beats===7;
+ const odd=beats===7;
  for(let i=0;i<slots;i+=grid){
-  const beat=(i/grid)%exercise.beats;
-  const group=odd?[0,2,4].includes(beat):beat===0||beat===2;
+  const beat=(i/grid)%beats;
+  const group=odd?[0,2,4].includes(beat):beat===0||beats===4&&beat===2||beats===6&&beat===3||beats===5&&beat===3;
   if(style==='groove'&&group)add(i,'kick',100,true);
-  if(style==='half-time'?beat===(odd?4:2):odd?beat===2||beat===4:beat===1||beat===3)add(i,'snare',110,true);
+  if(style==='half-time'?beat===(odd?4:Math.floor(beats/2)):odd?beat===2||beat===4:beat===1||beat===3)add(i,'snare',110,true);
   add(i,'closed-hat',80);
   add(i+grid/2,'closed-hat',60);
  }
  if(style==='lock')for(const note of part.events)add(note.tick/step,'kick',note.accent?112:95,note.accent);
  if(metal){
-  const pulses=exercise.beats*divisions;
-  const kicks=style==='double-kick'?Array.from({length:pulses},(_,i)=>i):odd?[0,3,4,8,12]:[0,3,6,10,14];
+  const pulses=beats*divisions;
+  const kicks=style==='double-kick'?Array.from({length:pulses},(_,i)=>i):odd?[0,3,4,8,12]:beats===4?[0,3,6,10,14]:Array.from({length:beats},(_,i)=>i*divisions).filter((_,i)=>i%2===0);
   for(let b=0;b<part.bars;b++)for(const k of kicks){
    const accent=k%divisions===0;
-   add(b*exercise.beats*grid+k*grid/divisions,'kick',accent?112:82,accent);
+   add(b*beats*grid+k*grid/divisions,'kick',accent?112:82,accent);
   }
  }
  return compileDrumGrid(part.meter,grid,part.bars,hits);
@@ -58,6 +70,7 @@ export function practiceSubdivisions(exercise,mode){
 }
 export async function preparePracticeSound(engine,options,signal,onProgress){
  const {exercise,strings,mode,bassBank,referenceVolume=0,drumVolume=0,accompaniment='groove'}=options;
+ if(!exercise&&referenceVolume)throw new Error('Free practice has no target recording');
  if(!referenceVolume&&!drumVolume)return null;
  await engine.init();signal.throwIfAborted();
  const ctx=engine.ctx,base=new URL('soundbanks/prototype/',document.baseURI);
@@ -68,7 +81,7 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
   const cache=new Map();
   providers.push({id:'muldjord',volume:drumVolume,provider:(bar,sub)=>{
    const key=mode==='accent'?sub+':'+bar%sub:String(sub);
-   if(!cache.has(key))cache.set(key,drumPartFor(exercise,strings,mode,bar,sub,accompaniment));
+   if(!cache.has(key))cache.set(key,exercise?drumPartFor(exercise,strings,mode,bar,sub,accompaniment):freeDrumPart(options.beats,sub,accompaniment));
    return cache.get(key);
   }});
  }
@@ -79,7 +92,7 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
  try{
   for(const entry of providers){
    const bank=manifest.banks.find(b=>b.id===entry.id);if(!bank)throw new Error('Missing instrument bank');
-   const events=practiceSubdivisions(exercise,mode).flatMap(sub=>Array.from({length:mode==='accent'?sub:1},(_,bar)=>entry.provider(bar,sub).events).flat());
+   const events=practiceSubdivisions(exercise??{sub:options.sub},mode).flatMap(sub=>Array.from({length:mode==='accent'?sub:1},(_,bar)=>entry.provider(bar,sub).events).flat());
    const loaded=await prepareBank(ctx,base,bank,events,{signal,maxBytes:remaining,onProgress});
    remaining-=loaded.decodedBytes;signal.throwIfAborted();
    const player=new SamplePlayer(ctx,loaded,master,entry.volume/100);
