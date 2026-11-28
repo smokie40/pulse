@@ -123,3 +123,5 @@
 .ensemble-option[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#ff784014}.ensemble-option[aria-pressed=true]:disabled{opacity:1}.ensemble-preview{border-color:#7a7c7f;font-weight:600}.ensemble-preview[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 @media(max-width:800px){.music-choice{padding:12px 10px}.music-choice-copy strong{font-size:15px}.music-choice-copy small{font-size:12px}.music-choice-art svg{height:62px}.ensemble-controls{flex-wrap:wrap;align-items:center}.ensemble-select{flex-basis:100%}}
 @media(max-width:460px){.music-choices{grid-template-columns:1fr}.music-choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,42%);align-items:center;border-right:0;border-bottom:1px solid var(--line)}.music-choice:last-child{border-bottom:0}.music-choice-art svg{height:54px}.ensemble-option{min-height:40px;padding:8px 10px}.ensemble-preview{min-height:40px}}
+
+.ensemble-select>span{text-align:left}@media(max-width:460px){.music-choices:has(>:only-child)>.music-choice{grid-template-columns:minmax(0,1fr);gap:8px}.music-choices:has(>:only-child) .music-choice-art svg{height:64px;max-width:100%}}
