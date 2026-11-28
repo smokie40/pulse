@@ -10,7 +10,7 @@ export function backingArt(part){
  const w=256,span=barTicks(part.meter),voices=['closed-hat','snare','kick'];
  const names=['HH','SD','BD'];
  return '<svg viewBox="0 0 280 60" aria-hidden="true">'+voices.map((v,i)=>{
- const y=11+i*20;return '<text x="0" y="'+(y+3)+'" fill="currentColor" font-size="9">'+names[i]+'</text><path d="M22 '+y+'H278" stroke="currentColor" opacity=".18"/>'+part.events.filter(e=>e.voice===v).map(e=>'<circle cx="'+(22+(e.tick+span/64)/span*w)+'" cy="'+y+'" r="3" fill="currentColor"/>').join('');
+ const y=11+i*20;return '<text x="0" y="'+(y+3)+'" fill="currentColor" font-size="9">'+names[i]+'</text><path d="M22 '+y+'H278" stroke="currentColor" opacity=".18"/>'+part.events.filter(e=>e.voice===v&&e.tick<span).map(e=>'<circle cx="'+(22+(e.tick+span/64)/span*w)+'" cy="'+y+'" r="3" fill="currentColor"/>').join('');
  }).join('')+'</svg>';
 }
 export function mountFreeWorkspace(doc){
@@ -26,7 +26,7 @@ export function renderFreeWorkspace({$,cfg,exercise,strings,lang,t,onMaterial,on
  $('freeBpm').onchange=e=>set('bpm',Number(e.target.value));$('freeRange').oninput=e=>{onAdjust();cfg.bpm=Number(e.target.value);$('freeBpm').value=cfg.bpm;$('freeRange').style.setProperty('--fill',(cfg.bpm-30)/270*100+'%');};
  $('freeMinus').onclick=()=>set('bpm',cfg.bpm-1);$('freePlus').onclick=()=>set('bpm',cfg.bpm+1);
  const params={};const variable=['burst','morph'].includes(cfg.mode);const param=(key,title,choices)=>{params[key]={title,choices};const locked=key==='sub'&&(variable||!!exercise)||key==='beats'&&!!exercise;return '<div class="free-param"><span id="free-label-'+key+'">'+title+'</span><button type="button" data-free-param="'+key+'" '+(locked?'disabled':'')+' aria-haspopup="dialog" aria-labelledby="free-label-'+key+' free-value-'+key+'"><span id="free-value-'+key+'">'+(key==='sub'&&variable?l('Меняется автоматически','Changes automatically'):choices.find(([v])=>v===cfg[key])?.[1])+'</span><span aria-hidden="true" class="choice-chevron">⌄</span></button></div>';};
- $('freeParams').innerHTML=param('beats',l('Размер','Meter'),[2,3,4,5,6,7].map(n=>[n,n+'/'+(n===7?8:4)]))+param('sub',l('Сетка','Grid'),[1,2,3,4,6].map(n=>[n,noteLabel(n,lang)]))+param('seconds',t('duration'),[[0,l('Без ограничения','Unlimited')],[60,'1:00'],[120,'2:00'],[300,'5:00'],[600,'10:00'],[1200,'20:00'],[1800,'30:00']])+param('countIn',t('countIn'),[0,1,2].map(v=>[v,String(v)]));
+ $('freeParams').innerHTML=param('beats',l('Размер','Meter'),[2,3,4,5,6,7].map(n=>[n,n+'/'+(n===7?8:4)]))+param('sub',l('Сетка','Grid'),[1,2,3,4,6].map(n=>[n,noteLabel(n,lang,cfg.beats)]))+param('seconds',t('duration'),[[0,l('Без ограничения','Unlimited')],[60,'1:00'],[120,'2:00'],[300,'5:00'],[600,'10:00'],[1200,'20:00'],[1800,'30:00']])+param('countIn',t('countIn'),[0,1,2].map(v=>[v,String(v)]));
  $('freeParams').querySelectorAll('[data-free-param]').forEach(el=>el.onclick=()=>{const key=el.dataset.freeParam;onChoose(key,params[key].title,params[key].choices);});
  $('freeModes').replaceChildren();
  for(const mode of freeModeOptions(cfg.sub).filter(m=>!exercise||supportsMode(exercise,m))){
