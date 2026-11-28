@@ -19,7 +19,7 @@ export function mountBassWorkspace(){
  setup.querySelector('#setupMic').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
  setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
- setup.querySelector('.score').insertAdjacentHTML('beforebegin','<section class="ensemble-controls" aria-label="Сопровождение"><div class="ensemble-select"><span id="ensembleLabel"></span><div id="ensembleOptions" class="ensemble-options"></div></div><button id="previewBass" class="ensemble-preview" type="button" aria-pressed="false" hidden></button></section>');
+ setup.querySelector('.score').insertAdjacentHTML('beforebegin','<div id="exerciseModes" class="ensemble-options exercise-modes"></div><section class="ensemble-controls" aria-label="Сопровождение"><div class="ensemble-select"><span id="ensembleLabel"></span><div id="ensembleOptions" class="ensemble-options"></div></div><button id="previewBass" class="ensemble-preview" type="button" aria-pressed="false" hidden></button></section>');
  setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
  setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro [data-t="intro"]').id='exerciseHint';
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
