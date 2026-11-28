@@ -20,3 +20,12 @@
 - Test navigation, plan choice, progression, resume, discoverability, audio and regression on both instruments. Subjective sound quality, pedagogy and rendered visual quality still require manual checks.
 
 Implementation does not introduce another audio transport, app, or design system. Finger/pick cues and samples differ, but full separate technique curricula remain future work. No microphone assessment with accompaniment.
+
+## Revised architecture and acceptance (RC30)
+
+Training and free practice are distinct intents, not two catalogs of the same exercises.
+- Bass and drums open independent free workspaces directly from the Free practice tab. No mandatory musical material or plan. Drum sticking notation is an optional rhythm guide; if mic analysis is enabled, timing is evaluated against the configured grid, not inferred hand technique.
+- Training exposes a program of related drills and a separate single-exercise catalog. Catalog, setup, playing and results retain the Training tab. Single exercise settings must not overwrite free settings or a pending guided checkpoint.
+- Backing belongs to the musical setup. Drum backing is independent of click volume. Bass backing remains available only with a supported meter/subdivision and without microphone analysis. Double pedal is a concrete task in the drum training catalog, not a free mode.
+- Record actual session origin and accompaniment, preserving legacy records without inventing provenance. A free session manually stopped by the user is finished, not a failed exercise.
+- Visual audit: capture training, plan, catalog, selectors, setup, free mode, sound/settings, performance, results, progress and drum calibration at 390 and 1440 px. Retain screenshots in CI artifact. Test document overflow, unique DOM IDs, uncaught errors and real sample loading. Manually review rendered screenshots and separately verify subjective audio and live hardware recognition.
