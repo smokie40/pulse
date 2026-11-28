@@ -1,3 +1,4 @@
+import {movingAccent} from './music/timing';
 import {summarizeAligned,type RhythmMetrics} from './rhythm-model-v3.js';
 import type {ClickSound} from './click-wave';
 export type Mode = 'steady'|'ghost'|'burst'|'morph'|'ladder'|'accent'|'adaptive';
@@ -18,7 +19,7 @@ export function barSpec(c:Config,bar:number){
  const sub=c.mode==='burst'?(Math.floor(bar/2)%2?4:2):c.mode==='morph'?seq[Math.floor(bar/2)%seq.length]:c.sub;
  const bpm=c.mode==='ladder'?Math.min(Math.max(c.bpm,c.ladderMax),c.bpm+Math.floor(bar/4)*c.ladderStep):c.bpm;
  const silent=c.mode==='ghost'&&bar%(c.audibleBars+c.silentBars)>=c.audibleBars;
- return {sub,bpm,silent,accent:c.mode==='accent'?bar%sub:0};
+ return {sub,bpm,silent,accent:c.mode==='accent'?movingAccent(bar,sub):0};
 }
 export type Note={time:number;interval:number;bar:number;step:number;global:number;sub:number;bpm:number;silent:boolean;accent:boolean;matched?:number;matchedHit?:number;modelInterval?:number};
 export function summarizeLegacy(notes:Note[],extra:number,until:number){
