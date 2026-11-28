@@ -48,16 +48,16 @@ test('completed self-assessed stage is restored after reload; next stage is diff
 test('choose advanced material immediately, change duration and technique, resume the plan',async({page})=>{
  await page.goto('/bass.html?instrument=bass5&lang=ru');
  await page.locator('[data-route=metal]').click();
- await page.locator('#planPattern').selectOption({label:'Обратный галоп'});
+ await page.locator('#planPattern').click();await page.locator('[data-plan-option]').filter({hasText:'Обратный галоп'}).click();
  await expect(page.locator('#dailySteps .route-card')).toHaveCount(2);
  await page.locator('#planLength').click();await page.locator('[data-plan-length="5"]').click();
- await page.locator('#planSub').selectOption('bass-finger');
+ await page.locator('#planSub').click();await page.locator('[data-plan-option=bass-finger]').click();
  await page.locator('#starterTempo').click();await page.locator('#lessonBpm').fill('90');await page.locator('#applyLessonBpm').click();
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#bpm')).toHaveValue('90');
  await page.locator('#stageBack').click();await expect(page.locator('#dailyPlan')).toBeVisible();
  await page.reload();await expect(page.locator('#welcomeStart')).toHaveText('Продолжить занятие');
- await page.locator('#welcomeStart').click();await expect(page.locator('#planSub')).toHaveValue('bass-finger');
+ await page.locator('#welcomeStart').click();await expect(page.locator('#planSub')).toContainText('Пальцы');
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#trainingBtn')).toHaveAttribute('aria-current','page');
 });
