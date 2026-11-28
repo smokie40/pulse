@@ -27,6 +27,8 @@ import {translate} from './i18n';
 
 const $=id=>document.getElementById(id);
 const engine=new PulseEngine(),drumBacking=createDrumBacking();
+const freeBacking={enabled:false,volume:65};
+function restoreFree(){practice.restoreFree();drumBacking.enabled=freeBacking.enabled;drumBacking.volume=freeBacking.volume;drumBacking.feet=false;}
 const storage=createStudioStorage({getStorage:()=>localStorage,onStatus:()=>renderStorageNotice()});
 const query=new URLSearchParams(location.search);
 const incomingLanguage=query.get('lang');
@@ -46,7 +48,7 @@ const focus=createTrainingFocus({initial:storage.readFocus(),initialBpm:practice
 const {open:dialog,close:closeDialog}=createDialog($);
 const patternNames=()=>rudiments.map(r=>tr(r.name));
 const musicArt=(kind,opts={})=>renderMusicArt(t,kind,opts),routeArt=(x,pending=false)=>renderRouteArt(t,x,pending);
-const navigation=createNavigation({plans,present:createScreenPresenter({$,doc:document,scrollTo:(x,y)=>window.scrollTo(x,y),getBusy:()=>microphone.busy||runtime.starting||microphone.connecting,render,getPracticeTab:()=>plans.active||navigation.practiceOrigin==='exercise'?'training':'library'}),loadPlanStep,restoreFree:practice.restoreFree});
+const navigation=createNavigation({plans,present:createScreenPresenter({$,doc:document,scrollTo:(x,y)=>window.scrollTo(x,y),getBusy:()=>microphone.busy||runtime.starting||microphone.connecting,render,getPracticeTab:()=>plans.active||navigation.practiceOrigin==='exercise'?'training':'library'}),loadPlanStep,restoreFree});
 const {showPage,openGuide}=navigation;
 const micContext=()=>({verified:verified&&!!engine.timingCalibration,engine,micBusy:microphone.busy,calBusy:microphone.busy,micConnecting:microphone.connecting});
 const setup=createSetupController({$,doc:document,t,getLang,getWidth:()=>innerWidth,practice,plans,navigation,runtime,engine,getContext:micContext,config,persist,render,patternNames,musicArt,routeArt,dialog,closeDialog});
@@ -65,24 +67,27 @@ const referenceButton=document.createElement('button');referenceButton.id='previ
 const scoreActions=document.createElement('section');scoreActions.className='ensemble-controls';
 const backingGroup=document.createElement('div');backingGroup.className='ensemble-select';const backingLabel=document.createElement('span');backingLabel.textContent='Сопровождение';const backingChoices=document.createElement('div');backingChoices.className='ensemble-options';const backingOff=document.createElement('button');backingOff.type='button';backingOff.className='ensemble-option';referenceButton.className='ensemble-preview';
 const backingButton=document.createElement('button');backingButton.id='drumBacking';backingButton.type='button';backingButton.className='ensemble-option';
-backingChoices.append(backingOff,backingButton);backingGroup.append(backingLabel,backingChoices);scoreActions.append(backingGroup,referenceButton);$('setup').querySelector('.score').insertAdjacentElement('beforebegin',scoreActions);
+const bassMix=document.createElement('label');bassMix.className='drum-bass-mix';bassMix.innerHTML='<span id="bassMixLabel"></span><input id="drumBassLevel" type="range" min="1" max="100" aria-label="Bass volume"><output id="drumBassValue"></output>';backingChoices.append(backingOff,backingButton,bassMix);backingGroup.append(backingLabel,backingChoices);scoreActions.append(backingGroup,referenceButton);$('setup').querySelector('.score').insertAdjacentElement('beforebegin',scoreActions);
 const footTask=()=>drumBacking.feet&&drumBacking.enabled&&config().mode==='steady'&&config().beats===4&&config().sub===4&&config().rudiment==='RL';
 function renderBacking(){
  const available=supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic});
  backingGroup.hidden=!available;backingButton.hidden=!available;backingButton.disabled=backingOff.disabled=runtime.starting||runtime.active;
  backingLabel.textContent=lang==='ru'?'Басовое сопровождение':'Bass accompaniment';backingOff.textContent=lang==='ru'?'Без баса':'No bass';
- if(!available&&!plans.active)drumBacking.enabled=false;
+ if(!available&&!plans.active&&navigation.page==='setup'){drumBacking.enabled=false;if(navigation.practiceOrigin==='free')freeBacking.enabled=false;}
  backingOff.setAttribute('aria-pressed',String(!drumBacking.enabled));
  if(drumBacking.feet&&!footTask())drumBacking.feet=false;
  backingButton.textContent=lang==='ru'?'Басовый рифф E':'E bass riff';
  backingButton.setAttribute('aria-pressed',String(drumBacking.enabled));
+ const foot=footTask();backingOff.hidden=foot;backingButton.disabled=backingButton.disabled||foot;bassMix.hidden=!available||!drumBacking.enabled;$('bassMixLabel').textContent=lang==='ru'?'Бас':'Bass';$('drumBassLevel').value=drumBacking.volume;$('drumBassValue').textContent=drumBacking.volume+'%';
+ $('drumBassLevel').disabled=runtime.starting||runtime.active;
+ if(navigation.page==='setup'&&available&&foot){for(const id of ['timeSignature','prevPattern','nextPattern','patternBtn'])$(id).disabled=true;$('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
  if(navigation.page==='setup'&&footTask()){
   $('setup').querySelector('h1').textContent=lang==='ru'?'Двойная педаль под басовый рифф':'Double kick over bass riff';
   $('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'Играй шестнадцатые ногами R/L. Сохраняй ровную атаку независимо от риффа.':'Alternate R/L feet on sixteenths; keep the attacks even independently of the riff.';
  }
 }
-backingButton.onclick=()=>{if(backingButton.hidden||backingButton.disabled)return;drumBacking.enabled=true;render();};backingOff.onclick=()=>{drumBacking.enabled=false;render();};
-const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:()=>({...config(),referenceVoice:footTask()?'kick':'snare'}),drumBacking,canUseBacking:()=>supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic}),getLang,canPreview:()=>navigation.page==='setup'&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
+backingButton.onclick=()=>{if(backingButton.hidden||backingButton.disabled)return;drumBacking.enabled=true;if(navigation.practiceOrigin==='free')freeBacking.enabled=true;render();};backingOff.onclick=()=>{drumBacking.enabled=false;if(navigation.practiceOrigin==='free')freeBacking.enabled=false;render();};$('drumBassLevel').oninput=e=>{drumReference.stop();drumBacking.volume=Number(e.target.value);if(navigation.practiceOrigin==='free')freeBacking.volume=drumBacking.volume;$('drumBassValue').textContent=drumBacking.volume+'%';};
+const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:()=>({...config(),referenceVoice:footTask()?'kick':'snare'}),drumBacking,canUseBacking:()=>supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic}),getLang,canPreview:()=>navigation.page==='setup'&&(navigation.practiceOrigin==='exercise'||!!plans.active||runtime.showSticking)&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
 document.addEventListener('pointerdown',e=>{if(drumReference.active&&!referenceButton.contains(e.target))drumReference.stop();},true);
 document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==referenceButton)drumReference.stop();},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
@@ -91,13 +96,14 @@ window.addEventListener('pagehide',()=>drumReference.stop());
 const freeModes=document.createElement('section');freeModes.id='drumFreeModes';freeModes.className='drum-free-modes';$('setup').querySelector('.setup-parameters').after(freeModes);
 const stickingGuide=document.createElement('button');stickingGuide.type='button';stickingGuide.id='stickingGuide';stickingGuide.className='ensemble-option';$('setup').querySelector('.pattern-nav').before(stickingGuide);
 stickingGuide.onclick=()=>{runtime.showSticking=!runtime.showSticking;render();};
-const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview';$('skillPath').after(browse);browse.onclick=()=>{drumBacking.enabled=false;showPage('library');};
+const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
 function renderFreeControls(){
  const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';freeModes.hidden=!free;stickingGuide.hidden=!free;
  $('setup').querySelector('.pattern-nav').hidden=free&&!runtime.showSticking;
  stickingGuide.textContent=lang==='ru'?'Аппликатура рук':'Sticking guide';stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
  browse.textContent=lang==='ru'?'Отдельное упражнение':'Single exercise';
  if(!free||!setupVisible)return;
+ $('setup').querySelector('.legend').textContent=runtime.showSticking?t('legend'):(lang==='ru'?'Ритмическая сетка · играй свой рисунок':'Rhythm grid · play your own pattern');
  const cfg=config();$('setup').querySelector('h1').textContent=lang==='ru'?'Свободная практика':'Free practice';$('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'':' ';
  $('setup').querySelector('[data-t=intro]').hidden=true;
  $('start').querySelector('span').textContent=cfg.mode==='adaptive'&&!(verified&&engine.mic)?t('checkMicToStart'):lang==='ru'?'Начать играть':'Start playing';
@@ -105,13 +111,14 @@ function renderFreeControls(){
  freeModes.querySelectorAll('button').forEach(b=>{b.disabled=runtime.starting;b.onclick=()=>{practice.patch({mode:b.dataset.freeMode});render();};});
  if(engine.mic){$('setupMic').textContent+=lang==='ru'?' · анализ по ритмической сетке':' · rhythm-grid analysis';}
 }
+function openFree(){if(runtime.active||runtime.starting||microphone.busy||microphone.connecting)return;drumBacking.enabled=freeBacking.enabled;drumBacking.volume=freeBacking.volume;drumBacking.feet=false;navigation.openFree();}
 function renderDrumLibrary(){
  renderLibrary({$,t,lang,musicArt});$('library').querySelector('h1').textContent=lang==='ru'?'Упражнения':'Exercises';
  let section=$('ensembleLibrary');if(!section){section=document.createElement('section');section.id='ensembleLibrary';section.className='music-library';$('exerciseLibrary').before(section);}
  section.innerHTML='<h2>'+(lang==='ru'?'Играть с басом':'Play with bass')+'</h2><div class="music-choices"><button class="music-choice" data-ensemble="double-kick"><span class="music-choice-copy"><strong>'+(lang==='ru'?'Двойная педаль под бас':'Double kick over bass')+'</strong><small>'+(lang==='ru'?'16-е · оригинальный рифф E':'16ths · original E riff')+'</small></span><span class="music-choice-art">'+lessonArt(getBassExercise('pedal-riff',4),4)+'</span></button></div>';
  const tile=section.querySelector('button');tile.disabled=!!engine.mic;
  let modeHeading=$('drumModeHeading');if(!modeHeading){modeHeading=document.createElement('h2');modeHeading.id='drumModeHeading';modeHeading.className='music-mode-heading';$('exerciseLibrary').before(modeHeading);}modeHeading.textContent=lang==='ru'?'Ритмические режимы':'Rhythm modes';
- tile.onclick=()=>{if(tile.disabled||engine.mic)return;navigation.openExercise(()=>{practice.patch({mode:'steady',beats:4,sub:4,pattern:0});drumBacking.feet=true;});};
+ tile.onclick=()=>{if(tile.disabled||engine.mic)return;navigation.openExercise(()=>{practice.patch({mode:'steady',beats:4,sub:4,pattern:0});drumBacking.volume=65;drumBacking.feet=true;});};
  if(engine.mic){const p=document.createElement('p');p.className='subtle';p.textContent=lang==='ru'?'Для игры с басом отключи анализ в разделе звука.':'Disable microphone analysis to play with bass.';section.append(p);}
 }
 const views={library:renderDrumLibrary,results:results.render,training:training.render,progress:progress.render,lab:microphone.render};
@@ -132,10 +139,10 @@ function render(){
  setup.renderGuided();renderFreeControls();renderBacking();drumReference.render();
 }
 
-$('libraryBtn').onclick=()=>{if(!runtime.active&&!runtime.starting&&!microphone.busy)navigation.openFree()};
+$('libraryBtn').onclick=openFree;
 $('exerciseLibrary').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;navigation.openExercise(()=>{drumBacking.enabled=false;practice.patch({mode:b.dataset.mode});})};
-$('repeatPractice').onclick=()=>{if(!runtime.session)return;if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');};$('otherExercise').onclick=()=>{if(runtime.session?.origin==='free')navigation.openFree();else showPage('library');};$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
-$('trainingBtn').onclick=()=>{drumBacking.feet=false;showPage('training');};$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('progressPractice').onclick=()=>navigation.openFree();
+$('repeatPractice').onclick=()=>{if(!runtime.session)return;if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');};$('otherExercise').onclick=()=>{if(runtime.session?.origin==='free')openFree();else showPage('library');};$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
+$('trainingBtn').onclick=()=>showPage('training');$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('progressPractice').onclick=openFree;
 $('stageBack').onclick=()=>navigation.backFromPractice();
 $('start').onclick=start;$('stop').onclick=playback.finish;$('pause').onclick=playback.togglePause;
 ['ru','en'].forEach(l=>$(l).onclick=()=>{lang=l;render();});
