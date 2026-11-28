@@ -1,5 +1,4 @@
-import {drumPartFor} from './practice-sound.js';
-import {subdivisionTicks} from '../music/timing';
+import {drumPartFor,kickPositions} from './practice-sound.js';
 import {routeProgress} from './routes.js';
 import {createBassPreview,supportsPreview} from './sound-preview.js';
 import {bassMaterial} from './material.js';
@@ -56,9 +55,15 @@ function renderTab(id,view=exercise,bar=0,sub=view.sub,mode=config.mode){
  if(mode==='accent'){cell(grid,'','count');slots.forEach((slot,i)=>cell(grid,slot.kind==='attack'&&slot.event.accent?'>':'','accent-mark',i));}
  if(id!=='homeArt'&&config.drumVolume>0){
   const kick=drumPartFor(view,strings,mode,bar,sub,config.accompaniment);
-  const positions=new Set(kick.events.filter(e=>e.voice==='kick').map(e=>e.tick/subdivisionTicks(part.meter,sub)));
+  const positions=kickPositions(kick,sub);
   cell(grid,'BD','string');grid.lastElementChild.setAttribute('aria-label',labels('Бочка','Kick'));
-  slots.forEach((_,i)=>cell(grid,positions.has(i)?'●':'','kick-mark',i));
+  slots.forEach((_,i)=>{
+   cell(grid,positions[i].includes(0)?'●':'','kick-mark',i);
+   const mark=grid.lastElementChild;
+   for(const offset of positions[i])if(offset>0){
+    const hit=document.createElement('i');hit.className='kick-between';hit.textContent='●';hit.style.left=(50+offset*100)+'%';mark.append(hit);
+   }
+  });
  }
  $(id).replaceChildren(grid);
 }
@@ -94,7 +99,7 @@ function soundDialog(){
  options(['bass-finger','bass-pick'],config.bassBank,'data-bass-bank',v=>v==='bass-finger'?labels('Black · пальцы','Black · fingerstyle'):labels('Blue · медиатор','Blue · pick'))+
  (!guided&&referenceAvailable?level('referenceLevel',labels('Образец при игре','Reference while playing'),config.referenceVolume):'')+
  (!guided||config.drumVolume?'<p class="bass-dialog-group">'+labels('Барабаны','Drums')+'</p>'+level('drumLevel',labels('Сопровождение','Accompaniment'),config.drumVolume):'')+
- (!guided?options(['groove','lock'],config.accompaniment,'data-accomp',v=>v==='lock'?labels('Бочка с басом','Kick follows bass'):labels('Основной грув','Basic groove')):''));
+ (!guided?options(['groove','lock','half-time','double-kick'],config.accompaniment,'data-accomp',v=>({groove:labels('Основной грув','Basic groove'),lock:labels('Бочка с басом','Kick follows bass'),'half-time':labels('Брейкдаун','Half-time breakdown'),'double-kick':labels('Двойная педаль','Double kick')})[v]):''));
  const bind=(id,key)=>{const el=$(id);if(el)el.oninput=()=>{config[key]=Number(el.value);$(id+'Value').textContent=el.value+'%';};};
  bind('clickLevel','volume');bind('referenceLevel','referenceVolume');bind('drumLevel','drumVolume');
  if($('drumLevel'))$('drumLevel').addEventListener('input',()=>{if(screen==='setup')renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);});
