@@ -8,9 +8,9 @@ test('free practice opens directly without a prescribed exercise or skill assess
  await expect(page.locator('#freeStart')).toHaveText('Начать играть');
  await expect(page.locator('#free [data-exercise]')).toHaveCount(0);
  await page.locator('#freeBpm').fill('180');await page.locator('#freeBpm').press('Tab');
- await page.locator('[data-free-param=beats]').selectOption('3');
- await page.locator('[data-free-param=sub]').selectOption('2');
- await page.locator('[data-free-param=countIn]').selectOption('0');
+ await page.locator('[data-free-param=beats]').click();await page.locator('[data-free-value="3"]').click();
+ await page.locator('[data-free-param=sub]').click();await page.locator('[data-free-value="2"]').click();
+ await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
  await page.locator('#freeStart').click();
  await expect(page.locator('#playing')).toBeVisible();
  await expect(page.locator('#liveSig')).toHaveText('3/4');
@@ -35,7 +35,7 @@ test('free bass can play with drums and no target recording or click',async({pag
  await page.goto('/bass.html?instrument=bass4&lang=ru');await page.locator('#libraryBtn').click();
  await page.locator('[data-free-backing=double-kick]').click();
  await page.locator('#freeClickLevel').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
- await page.locator('[data-free-param=countIn]').selectOption('0');
+ await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
  const files=[];page.on('response',r=>{if(r.url().includes('/soundbanks/prototype/')&&r.ok())files.push(r.url());});
  await page.locator('#freeStart').click();
  await expect(page.locator('#liveTab [data-free-step].active')).toBeVisible({timeout:60000});
@@ -53,4 +53,24 @@ test('free setup and score catalog fit at phone and desktop widths',async({page}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
   await page.screenshot({path:'test-results/catalog-bass-'+width+'.png',fullPage:true});
  }
+});
+
+test('preview plays the selected drum recording without starting or saving a session',async({page})=>{
+ test.skip(!process.env.PULSE_SOUND_BANKS,'Requires real recordings');
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await expect(page.locator('#freePreview')).toBeDisabled();
+ await page.locator('[data-free-backing=groove]').click();await expect(page.locator('#freePreview')).toBeEnabled();
+ const files=[];page.on('response',r=>{if(r.ok()&&r.url().includes('/muldjord/'))files.push(r.url());});
+ await page.locator('#freePreview').click();await expect(page.locator('#freePreview')).toContainText('Остановить',{timeout:60000});
+ expect(files.length).toBeGreaterThan(0);await expect(page.locator('#free')).toBeVisible();await expect(page.locator('#playing')).toBeHidden();
+ await page.locator('[data-free-backing=double-kick]').click();await expect(page.locator('#freePreview')).toHaveAttribute('aria-pressed','false');
+ await page.locator('#freePreview').click();await page.locator('#trainingBtn').click();await expect(page.locator('#training')).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('pulse.bass.history.v1'))).toBeNull();
+});
+test('consistent parameter dialogs, readable mode grid and visible start',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await expect(page.locator('#freeParams select')).toHaveCount(0);await page.locator('[data-free-param=beats]').click();await expect(page.locator('#overlay')).toBeVisible();await page.locator('[data-free-value="7"]').click();await expect(page.locator('[data-free-param=beats]')).toContainText('7/8');
+ await expect(page.locator('#freeStart')).toBeInViewport();
+ await page.locator('#trainingBtn').click();await page.locator('[data-route=groove]').click();await page.locator('#planPattern').click();
+ const selected=page.locator('.catalog-picker.selected');await expect(selected).toHaveCount(1);const svg=selected.locator('svg');await expect(svg).toHaveCSS('color','rgb(241, 240, 237)');expect((await svg.boundingBox()).width).toBeGreaterThan(300);
 });
