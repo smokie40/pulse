@@ -1,3 +1,6 @@
+import {supportsDrumBacking} from './studio/drum-backing.js';
+import {lessonArt} from './bass/lesson-view.js';
+import {getExercise as getBassExercise} from './bass/catalog.js';
 import {createDrumReference} from './studio/drum-reference.js';
 import {createDrumBacking} from './studio/drum-backing.js';
 import {readInstrument,rememberInstrument,instrumentUrl,renderInstrument} from './studio/instrument-nav.js';
@@ -59,14 +62,30 @@ function stop(){playback.stop();}
 bindSettingsDialogs({$,t,tr,dialog,drumBacking,getLang,closeDialog,config,patchPractice:practice.patch,getContext:()=>({active:runtime.active,starting:runtime.starting,planRun:plans.active,micBusy:microphone.busy}),engine,persist,render,resetCal:microphone.reset,previewError:microphone.previewError});
 
 const referenceButton=document.createElement('button');referenceButton.id='previewDrum';referenceButton.type='button';referenceButton.className='text-action';referenceButton.hidden=true;
-$('setup').querySelector('.legend').insertAdjacentElement('afterend',referenceButton);
-const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:config,getLang,canPreview:()=>navigation.page==='setup'&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
+const scoreActions=document.createElement('div');scoreActions.className='bass-score-actions';
+const backingButton=document.createElement('button');backingButton.id='drumBacking';backingButton.type='button';backingButton.className='text-action';
+scoreActions.append(referenceButton,backingButton);$('setup').querySelector('.legend').insertAdjacentElement('afterend',scoreActions);
+const footTask=()=>drumBacking.feet&&drumBacking.enabled&&config().mode==='steady'&&config().beats===4&&config().sub===4&&config().rudiment==='RL';
+function renderBacking(){
+ const available=supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic});
+ backingButton.hidden=!available;backingButton.disabled=runtime.starting||runtime.active;
+ if(!available&&!plans.active)drumBacking.enabled=false;
+ if(drumBacking.feet&&!footTask())drumBacking.feet=false;
+ backingButton.textContent=(lang==='ru'?'Бас · ':'Bass · ')+(drumBacking.enabled?(lang==='ru'?'Рифф E':'E riff'):(lang==='ru'?'выкл.':'off'));
+ backingButton.setAttribute('aria-pressed',String(drumBacking.enabled));
+ if(navigation.page==='setup'&&footTask()){
+  $('setup').querySelector('h1').textContent=lang==='ru'?'Двойная педаль под басовый рифф':'Double kick over bass riff';
+  $('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'Играй шестнадцатые ногами R/L. Сохраняй ровную атаку независимо от риффа.':'Alternate R/L feet on sixteenths; keep the attacks even independently of the riff.';
+ }
+}
+backingButton.onclick=()=>{if(backingButton.hidden||backingButton.disabled)return;drumBacking.enabled=!drumBacking.enabled;render();};
+const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:()=>({...config(),referenceVoice:footTask()?'kick':'snare'}),drumBacking,getLang,canPreview:()=>navigation.page==='setup'&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
 document.addEventListener('pointerdown',e=>{if(drumReference.active&&!referenceButton.contains(e.target))drumReference.stop();},true);
 document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==referenceButton)drumReference.stop();},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
 window.addEventListener('pagehide',()=>drumReference.stop());
 
-const views={library:()=>renderLibrary({$,t,lang,musicArt}),results:results.render,training:training.render,progress:progress.render,lab:microphone.render};
+const views={library:()=>{renderLibrary({$,t,lang,musicArt});const tile=document.createElement('button');tile.className='exercise-tile choice-tile';tile.dataset.ensemble='double-kick';tile.innerHTML='<span class="exercise-copy choice-copy"><strong>'+(lang==='ru'?'Двойная педаль под бас':'Double kick over bass')+'</strong><span class="choice-caption">'+(lang==='ru'?'16-е · оригинальный рифф E':'16ths · original E riff')+'</span><span class="tile-arrow choice-arrow">›</span></span>'+lessonArt(getBassExercise('pedal-riff',4),4);tile.disabled=!!engine.mic;$('exerciseLibrary').append(tile);},results:results.render,training:training.render,progress:progress.render,lab:microphone.render};
 function render(){
  drumReference.stop();
  renderStorageNotice();
@@ -81,11 +100,11 @@ function render(){
  setBpm(practice.values.bpm,false);
  $('soundBtn').title=$('soundBtn').ariaLabel=t('sound');$('labBtn').title=$('labBtn').ariaLabel=t('micToolLabel');
  $('settingsBtn').title=$('settingsBtn').ariaLabel=t('settings');
- setup.renderGuided();drumReference.render();
+ setup.renderGuided();renderBacking();drumReference.render();
 }
 
 $('libraryBtn').onclick=()=>{if(!runtime.active&&!runtime.starting&&!microphone.busy)showPage('library')};
-$('exerciseLibrary').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;plans.leave();practice.patch({mode:b.dataset.mode});showPage('setup')};
+$('exerciseLibrary').onclick=e=>{const task=e.target.closest('[data-ensemble]');if(task&&!task.disabled&&!engine.mic){plans.leave();practice.patch({mode:'steady',beats:4,sub:4,pattern:0});drumBacking.feet=true;showPage('setup');return;}const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;plans.leave();drumBacking.feet=false;practice.patch({mode:b.dataset.mode});showPage('setup')};
 $('repeatPractice').onclick=()=>{if(!runtime.session)return;if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');};$('otherExercise').onclick=()=>showPage('library');$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
 $('trainingBtn').onclick=()=>showPage('training');$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('progressPractice').onclick=()=>showPage('library');
 $('stageBack').onclick=()=>navigation.backFromPractice();
