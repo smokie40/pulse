@@ -111,12 +111,13 @@ function soundDialog(){
  const referenceAvailable=supportsPreview(exercise,strings);
  dialog(labels('Звук','Sound'),level('clickLevel',labels('Метроном','Metronome'),config.volume)+options(sounds,config.sound,'data-click',soundName)+
  '<p class="bass-dialog-group">'+labels('Бас','Bass')+'</p>'+
- options(['bass-finger','bass-pick'],config.bassBank,'data-bass-bank',v=>v==='bass-finger'?labels('Black · пальцы','Black · fingerstyle'):labels('Blue · медиатор','Blue · pick'))+
+ (!guided?options(['bass-finger','bass-pick'],config.bassBank,'data-bass-bank',v=>v==='bass-finger'?labels('Black · пальцы','Black · fingerstyle'):labels('Blue · медиатор','Blue · pick')):'<p>'+ (config.bassBank==='bass-finger'?labels('Пальцы','Fingerstyle'):labels('Медиатор','Pick'))+'</p>')+
  (!guided&&referenceAvailable?level('referenceLevel',labels('Образец при игре','Reference while playing'),config.referenceVolume):'')+
  (!guided||config.drumVolume?'<p class="bass-dialog-group">'+labels('Барабаны','Drums')+'</p>'+level('drumLevel',labels('Сопровождение','Accompaniment'),config.drumVolume):'')+
  '');
  const bind=(id,key)=>{const el=$(id);if(el)el.oninput=()=>{config[key]=Number(el.value);$(id+'Value').textContent=el.value+'%';};};
  bind('clickLevel','volume');bind('referenceLevel','referenceVolume');bind('drumLevel','drumVolume');
+ if(guided&&$('drumLevel'))$('drumLevel').min=10;
  if($('drumLevel'))$('drumLevel').addEventListener('input',()=>{renderAccompaniment();if(screen==='setup')renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);});
  for(const [attr,key] of [['data-click','sound'],['data-bass-bank','bassBank']])$('dialogContent').querySelectorAll('['+attr+']').forEach(b=>b.onclick=()=>{config[key]=b.getAttribute(attr);b.parentElement.querySelectorAll('['+attr+']').forEach(el=>el.classList.toggle('selected',el===b));if(attr==='data-accomp'&&screen==='setup')renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);if(attr==='data-bass-bank'||attr==='data-click')closeDialog();});
 }
