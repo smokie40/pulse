@@ -5,12 +5,12 @@
 <header class="top"><div class="logo">PULSE<span>.</span><small>PRACTICE STUDIO</small></div><nav class="bass-nav" aria-label="Instrument"><a href="./index.html" id="drumLink">Барабаны</a><span aria-current="page" data-b="bass">Бас-гитара</span></nav><div class="lang"><button id="ru" class="on" aria-pressed="true">RU</button><button id="en" aria-pressed="false">EN</button></div></header>
 <main class="bass-main">
 <section id="bassSetup">
-<header class="bass-intro"><h1 data-b="title">Упражнения для баса</h1><p data-b="intro">Выбери навык, настрой темп и играй под метроном.</p></header>
+<header class="bass-intro"><h1 data-b="title">Упражнения для баса</h1><p data-b="intro">Выбери навык, настрой темп и играй под метроном.</p><fieldset class="bass-instrument"><legend data-b="strings">Инструмент</legend><div><button type="button" data-strings="4" aria-pressed="true" data-b="four">4 струны</button><button type="button" data-strings="5" aria-pressed="false" data-b="five">5 струн</button></div></fieldset></header>
 <label class="bass-mobile-select"><span data-b="choose">Выбрать упражнение</span><select id="exerciseSelect"></select></label><div class="bass-layout"><aside class="bass-library"><h2 data-b="library">Упражнения</h2><div id="bassCatalog"></div></aside>
 <section class="bass-practice" aria-labelledby="exerciseTitle"><div class="bass-heading"><div><div class="eyebrow" id="exerciseGroup"></div><h2 id="exerciseTitle"></h2></div><span class="tag" id="meter"></span></div><p id="exerciseHint"></p>
 <div class="bass-tempo"><button class="round" id="minus" aria-label="− BPM">−</button><div class="bpm-box"><input type="number" min="30" max="250" value="80" id="bpm" aria-label="BPM"><span class="unit">BPM</span></div><button class="round" id="plus" aria-label="+ BPM">+</button></div>
 <input type="range" id="bpmRange" min="30" max="250" value="80" aria-label="BPM">
-<div class="bass-tab-wrap"><div id="setupTab"></div></div><p class="bass-legend" data-b="legend"></p>
+<div class="bass-tab-wrap"><div id="setupTab"></div></div><p class="bass-legend" id="setupLegend"></p>
 <div class="bass-settings"><label><span data-b="duration">Длительность</span><select id="duration"><option value="30">0:30</option><option value="60" selected>1:00</option><option value="120">2:00</option><option value="300">5:00</option></select></label><label><span data-b="volume">Громкость</span><input type="range" min="0" max="100" value="55" id="volume" aria-label="Volume"></label><label class="bass-check"><input type="checkbox" id="subClick"><span data-b="subClick">Клик подразделений</span></label></div>
 <button class="primary" id="start" data-b="start">Начать упражнение</button><p id="error" role="alert"></p></section></div></section>
 <section id="bassPlaying" hidden><header class="bass-heading"><div><div class="eyebrow" data-b="practice">Практика</div><h1 id="liveTitle"></h1></div><button id="stop" class="stop" data-b="stop">Завершить</button></header>
