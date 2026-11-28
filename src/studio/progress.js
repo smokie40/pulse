@@ -36,7 +36,7 @@ function renderObservations(records){
 function renderProgress(){
  const {historyData,lang,active,starting,calBusy}=getState();
  const data=progressOverview(currentModelHistory(historyData),progressRudiment,progressSub,localDay(),progressDays),p=practiceSummary(historyData,localDay(),progressDays);
- $('totalTime').textContent=(p.seconds/60).toFixed(1);$('totalSessions').textContent=p.exercises;$('activeDays').textContent=p.days;
+ $('totalTime').textContent=p.seconds>0&&p.seconds<60?'<1':(p.seconds/60).toFixed(1);$('totalSessions').textContent=p.exercises;$('totalSessions').nextElementSibling.textContent=lang==='ru'?'сессий':'sessions';$('activeDays').textContent=p.days;
  $('progressRange').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===progressDays)));
  $('activityGraph').innerHTML=activityChart(p.activity);
  const rows=periodHistory(historyData,localDay(),progressDays);renderObservations(rows);
