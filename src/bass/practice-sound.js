@@ -85,7 +85,7 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
    return cache.get(key);
   }});
  }
- const players=[],layers=[];
+ const players=[],layers=[],byBank=new Map();
  // Reserve headroom at the output; reference and drums remain independent.
  const master=ctx.createGain();master.gain.value=.48*(options.masterVolume??100)/100;master.connect(ctx.destination);
  let remaining=DEFAULT_MEMORY_LIMIT;
@@ -96,8 +96,8 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
    const loaded=await prepareBank(ctx,base,bank,events,{signal,maxBytes:remaining,onProgress});
    remaining-=loaded.decodedBytes;signal.throwIfAborted();
    const player=new SamplePlayer(ctx,loaded,master,entry.volume/100);
-   players.push(player);layers.push(new ScorePlayback(player,entry.provider));
+   players.push(player);byBank.set(entry.id,player);layers.push(new ScorePlayback(player,entry.provider));
   }
-  return {layer:new LayerGroup(ctx,layers),setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){for(const p of players)p.dispose();master.disconnect();}};
+  return {layer:new LayerGroup(ctx,layers),setDrums(value){byBank.get('muldjord')?.setVolume(Math.max(0,Math.min(100,value))/100);},setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){for(const p of players)p.dispose();master.disconnect();}};
  }catch(error){for(const p of players)p.dispose();master.disconnect();throw error;}
 }
