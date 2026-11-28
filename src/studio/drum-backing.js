@@ -1,0 +1,28 @@
+import {getExercise} from '../bass/catalog.js';
+import {bassMaterial} from '../bass/material.js';
+import {loadManifest,prepareBank} from '../audio/sample-loader';
+import {SamplePlayer} from '../audio/sample-player';
+import {ScorePlayback} from '../audio/score-playback';
+
+// Start with the original E pedal riff. This is deliberately a free-practice
+// feature, not a measured or guided drill, until microphone leakage is validated.
+export function supportsDrumBacking(cfg,context){
+ return cfg.beats===4&&cfg.sub===4&&cfg.mode==='steady'&&!context.planRun&&!context.mic;
+}
+export function createDrumBacking(){
+ let enabled=false;
+ return {
+  get enabled(){return enabled;},set enabled(value){enabled=!!value;},
+  async prepare(engine,signal){
+   await engine.init();signal.throwIfAborted();
+   const ctx=engine.ctx,base=new URL('soundbanks/prototype/',document.baseURI);
+   const manifest=await loadManifest(new URL('manifest.json',base),signal);
+   const bank=manifest.banks.find(b=>b.id==='bass-pick');if(!bank)throw new Error('Missing bass bank');
+   const part=bassMaterial(getExercise('pedal-riff'),4).part;
+   const loaded=await prepareBank(ctx,base,bank,part.events,{signal});
+   signal.throwIfAborted();
+   const player=new SamplePlayer(ctx,loaded,ctx.destination,.28);
+   return {layer:new ScorePlayback(player,()=>part),dispose:()=>player.dispose(),setVolume:v=>player.setVolume(.28*v/100)};
+  }
+ };
+}
