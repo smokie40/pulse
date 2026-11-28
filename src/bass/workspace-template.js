@@ -8,6 +8,8 @@ export function mountBassWorkspace(){
  header.querySelector('#labBtn').remove();header.querySelector('#buildVersion').textContent=document.documentElement.dataset.version;
  header.querySelector('#buildVersion').title=document.documentElement.dataset.version;
  const training=clone('training');const plan=training.querySelector('#dailyPlan');
+ for(const id of ['planPattern','planSub']){const el=plan.querySelector('#'+id),button=doc.createElement('button');button.id=id;button.type='button';button.className='plan-choice';button.setAttribute('aria-haspopup','dialog');el.replaceWith(button);}
+ plan.querySelector('#starterTempo').className='plan-choice';
  for(const id of ['planMic','probeAction','autoFocus','recommendationReason','levelInfo','planNotice','routeLegend'])plan.querySelector('#'+id)?.remove();
  const home=training.querySelector('#welcomeTempo');home.hidden=false;
  home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
@@ -16,7 +18,7 @@ export function mountBassWorkspace(){
  setup.querySelector('#setupMic').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
  setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
- setup.querySelector('#setupLegend').insertAdjacentHTML('afterend','<div class="bass-score-actions"><button id="previewBass" class="text-action" type="button" aria-pressed="false" hidden></button><button id="bassAccompaniment" class="text-action" type="button"></button></div>');
+ setup.querySelector('.score').insertAdjacentHTML('beforebegin','<section class="ensemble-controls" aria-label="Сопровождение"><div class="ensemble-select"><span id="ensembleLabel"></span><div id="ensembleOptions" class="ensemble-options"></div></div><button id="previewBass" class="ensemble-preview" type="button" aria-pressed="false" hidden></button></section>');
  setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
  setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro [data-t="intro"]').id='exerciseHint';
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
