@@ -28,9 +28,7 @@ test('guided routes choose pedagogical material and leave free practice unchange
  await page.locator('#soundBtn').click();
  await expect(page.locator('#referenceLevel')).toHaveCount(0);
  await page.locator('#close').click();
- await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
- await expect(page.locator('#patternBtn')).toBeEnabled();
- await expect(page.locator('#durationBtn')).toBeEnabled();
+ await page.locator('#libraryBtn').click();await expect(page.locator('#free')).toBeVisible();await expect(page.locator('#freeStart')).toBeEnabled();await expect(page.locator('#setup')).toBeHidden();
 });
 test('completed self-assessed stage is restored after reload; next stage is different material',async({page})=>{
  await page.goto('/bass.html?instrument=bass4&lang=ru');
