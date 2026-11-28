@@ -1,0 +1,56 @@
+// Pedagogical constraints are independent of the visual and audio engines.
+export const repeatedNote=e=>e.beats===4&&e.notes.every(n=>n&&n.string===e.notes[0]?.string&&n.fret===e.notes[0]?.fret);
+export function supportsMode(e,mode){
+ if(mode==='accent')return repeatedNote(e)&&e.sub>=2;
+ if(mode==='burst'||mode==='morph')return repeatedNote(e);
+ if(mode==='ladder')return !['note-length','low-b-muting','open-muting','offbeats','tied-syncopation'].includes(e.id);
+ if(mode==='ghost')return e.notes.length===e.beats*e.sub;
+ return mode==='steady';
+}
+export function preferredPattern(list,mode,current){
+ const available=list.filter(e=>supportsMode(e,mode));
+ if(mode==='accent'&&!supportsMode(current,mode))return available.find(e=>e.id==='sixteenths')??available[0];
+ return available.find(e=>e.id===current.id)??available[0];
+}
+export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===bar%e.sub?[i]:[]):[];}
+const criteria={
+ quarters:['Каждая атака совпадала с долей; звук ровный.','Every attack landed on the beat with consistent tone.'],
+ eighths:['Восьмые равны, атаки пальцев или штрихов одинаковы.','Eighths and finger or pick attacks were even.'],
+ sixteenths:['Все четыре ноты в доле равны; рука свободна.','All four notes per beat were even; hand relaxed.'],
+ triplets:['Три равных интервала в доле, без превращения в галоп.','Three equal intervals per beat, without galloping.'],
+ chromatic:['Ноты чистые, без дребезга; нет чрезмерной растяжки и призвуков.','Notes clear, no buzzing, forced stretch or unwanted ringing.'],
+ reverse:['Ноты чистые, пальцы не взлетают, соседние струны молчат.','Clear notes, economical finger lifts, unused strings silent.'],
+ crossing:['Перед переходом нет ускорения; громкость и глушение стабильны.','No rushing before crossings; consistent volume and muting.'],
+ positions:['Смена позиции не прерывала пульс, все лады звучали чисто.','Position shifts preserved the pulse and clear fretted notes.'],
+ staccato:['На каждом «и» полная тишина, атаки на доле.','Complete silence on every offbeat, attacks on the beat.'],
+ syncopation:['Все атаки на указанных шестнадцатых, паузы чистые.','All attacks on the indicated sixteenths, rests silent.'],
+ octaves:['Октавы равны по громкости; пропущенная струна не звенит.','Octaves match in volume; skipped strings stay silent.'],
+ gallop:['Длинная нота вдвое длиннее короткой, без лишней атаки.','Long note twice the short length, no extra attack.'],
+ 'reverse-gallop':['Две короткие ноты равны, третья удерживается вдвое дольше.','Two short notes equal, third held twice as long.'],
+ bursts:['Четыре ровные атаки, затем полная тишина; рука успевает расслабиться.','Four even attacks, then silence; the hand relaxes during rests.'],
+ 'odd-seven':['Группы 2+2+3 сохраняются, начало следующего такта точно.','2+2+3 grouping and precise return to the next bar.'],
+ 'five-chromatic':['Все пять струн чистые; низкая B не резонирует при переходах.','All five strings clear; low B does not ring across crossings.'],
+ 'low-b-crossing':['Переходы B–E–A без задержек и лишнего резонанса B.','B–E–A crossings without delays or unwanted B resonance.'],
+ 'low-b-muting':['На паузах тишина; B не звучит при игре на других струнах.','Rests silent; B does not ring when other strings are played.'],
+ 'low-b-sixteenths':['Ровные атаки на B без чрезмерного усилия.','Even attacks on B without excess force.'],
+ 'low-b-gallop':['Точное соотношение длинной и коротких нот; B под контролем.','Accurate long/short ratio; B string under control.'],
+ 'low-b-riff':['Ритм и паузы точные, B глушится при переходах.','Accurate rhythm and rests; B muted during crossings.'],
+ 'open-muting':['Звучала только нужная струна; в последнем слоте тишина.','Only the intended string sounded; final slot silent.'],
+ 'note-length':['Первые две ноты длинные, последние две короткие; паузы без звука.','First two notes long, final two short; silent rests.'],
+ offbeats:['Атаки только на «и», основной пульс не смещался.','Attacks only on offbeats; underlying pulse unchanged.'],
+ 'tied-syncopation':['Удержания через долю без повторной атаки.','Notes held across beats without reattacking.'],
+ 'root-fifth-octave':['Все три высоты чистые; переходы не меняют громкость и пульс.','All three pitches clear; crossings preserve volume and pulse.'],
+ 'minor-pentatonic':['Правильные ноты, ровный ритм, чистые переходы.','Correct notes, even rhythm, clean crossings.'],
+ 'groove-qa':['Второй такт не ускорялся, первая доля цикла точна.','Second bar did not rush; loop returned precisely to beat one.'],
+ 'pedal-riff':['Педальная E чистая; паузы и переходы точны.','Clear pedal E, accurate rests and crossings.'],
+ 'low-b-position':['Обе позиции E звучат чисто и равномерно; лишнего резонанса нет.','Both E positions sound clean and even, without unwanted ringing.']
+};
+const modeCriteria={
+ accent:['Акцент переходил на следующую ноту каждой доли через такт, остальные ноты тише; интервалы не менялись.','Accent moved to the next subdivision each bar; other notes softer, timing unchanged.'],
+ ghost:['После тишины вернулся к клику без смещения и потери счёта.','Returned to the click after silence without drifting or losing count.'],
+ burst:['При переходе с восьмых на шестнадцатые пульс сохранялся, рука не зажималась.','Pulse stayed constant between eighths and sixteenths; hand relaxed.'],
+ morph:['Все смены длительностей прошли без изменения пульса.','All subdivision changes preserved the beat.'],
+ ladder:['Темп рос без потери чистоты; на первом признаке напряжения остановись.','Tempo rose without loss of clarity; stop at the first sign of tension.']
+};
+export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],criteria[e.id]?.[i]].filter(Boolean).join(' ');}
+export function nextTempo(record,rating){const start=record.initialBpm??record.bpm;const stable=start===record.bpm&&!(record.points?.some(p=>p.bpm!==start));return Math.max(30,Math.min(300,start+(rating==='hard'?-5:rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&record.mode!=='ladder'?5:0)));}
