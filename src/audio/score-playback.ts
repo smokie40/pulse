@@ -1,6 +1,6 @@
 import type {Note} from '../training';
 import {subdivisionTicks,barTicks} from '../music/timing';
-import type {Part,BassEvent,DrumEvent} from '../music/score';
+import type {Part,BassEvent} from '../music/score';
 import {SamplePlayer} from './sample-player';
 
 // The engine owns time. A part never creates its own timer.
@@ -8,6 +8,7 @@ import {SamplePlayer} from './sample-player';
 // snapshot at attack time; tempo changes therefore cannot lengthen holds incorrectly.
 export type PartProvider=(bar:number,sub:number)=>Part;
 export class ScorePlayback{
+ get context(){return this.player.context;}
  private heldUntil=-1;
  private silent=false;
  private lastBar=-1;
