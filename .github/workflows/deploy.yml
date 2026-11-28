@@ -20,9 +20,23 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - name: Cache prepared reference soundbanks
+        id: soundbank-cache
+        uses: actions/cache@v4
+        with:
+          path: public/soundbanks/prototype
+          key: pulse-soundbanks-v1-${{ hashFiles('scripts/soundbanks/sources.json', 'scripts/soundbanks/prepare.py') }}
+      - name: Prepare licensed real instrument recordings
+        if: steps.soundbank-cache.outputs.cache-hit != 'true'
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 scripts/soundbanks/prepare.py --out public/soundbanks/prototype --format flac
+      - run: test -s public/soundbanks/prototype/manifest.json
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+        env:
+          PULSE_SOUND_BANKS: '1'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
