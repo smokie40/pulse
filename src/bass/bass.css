@@ -78,3 +78,5 @@
 
 .free-mode-note{flex-basis:100%;color:var(--muted);font-size:12px}.free-mix input:disabled{opacity:.35}.free-modes{grid-template-columns:repeat(6,minmax(0,1fr))}.free-mode{padding:8px}.free-mode span{font-size:12px}.free-backing-choice{border-radius:0;border:0;border-bottom:2px solid var(--line)}.free-backing-choice[aria-pressed=true]{border-color:var(--accent);background:#ff78400a}.free-backing-choice:hover,.free-mode:hover{background:#191b1d}
 @media(max-width:900px){.free-modes{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:460px){.free-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.free-live-grid i.accent{outline:1px solid var(--accent);outline-offset:2px}.route-notation{min-width:0;display:block}.route-notation svg{display:block;width:100%;height:52px}.bass-workspace #skillPath .home-skill{grid-template-columns:minmax(0,1fr) minmax(100px,40%);align-items:center;gap:10px}.bass-workspace #skillPath .bass-route-steps{grid-column:1/-1}.free-result #adjustPractice{display:none}#bassActivitySplit{white-space:pre-wrap;margin-top:14px}
