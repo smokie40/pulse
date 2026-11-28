@@ -104,3 +104,6 @@
 @media(max-width:460px){.home-diagnostic #homeProbe{min-width:0;padding:7px 9px;max-width:48%;font-size:12px}.home-skill .home-arrow{display:none}}
 
 
+
+/* Instrument actions share one compact row directly beneath the score. */
+.bass-score-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin:8px 0}.bass-score-actions .text-action[aria-pressed=true]{color:var(--accent)}
