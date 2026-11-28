@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {drumPartFor,practiceSubdivisions,bassPartProvider,kickPositions,accompanimentStyles} from './practice-sound.js';
+import {freeDrumPart,drumPartFor,practiceSubdivisions,bassPartProvider,kickPositions,accompanimentStyles} from './practice-sound.js';
 import {getExercise,exercisesFor} from './catalog.js';
 import {supportsMode} from './pedagogy.js';
 import {subdivisionTicks} from '../music/timing';
@@ -43,4 +43,11 @@ describe('purposeful bass accompaniment',()=>{
    }
   }
  });
+});
+it('free accompaniment never needs a bass exercise and stays in its meter',()=>{
+ for(const beats of [2,3,4,5,6,7])for(const sub of [1,2,3,4,6])for(const style of ['groove','half-time','double-kick']){
+  const part=freeDrumPart(beats,sub,style);expect(part.bars).toBe(1);expect(part.events.every(e=>e.kind==='drum'&&e.tick>=0&&e.tick<part.length)).toBe(true);
+ }
+ expect(freeDrumPart(3,3,'double-kick').events.filter(e=>e.voice==='kick')).toHaveLength(12);
+ expect(()=>freeDrumPart(4,4,'lock')).toThrow();
 });
