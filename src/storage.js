@@ -1,3 +1,4 @@
+import {MODEL_VERSION} from './rhythm-model-v2.js';
 // Backups contain local exercise history, not microphone recordings.
 const modes=['steady','ghost','burst','morph','ladder','adaptive','accent'];
 const skills=['timing','pulse','speed','flexibility','dynamics','endurance'];
@@ -9,12 +10,22 @@ const date=x=>typeof x==='string'&&x.length<=40&&/^\d{4}-\d{2}-\d{2}(T|$)/.test(
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function stats(x){
  if(!object(x)||!['expected','hits','missed','extra'].every(k=>Number.isInteger(x[k])&&finite(x[k],0,10000000))||x.hits+x.missed!==x.expected||!finite(x.accuracy,0,100)||!(x.deviation===null||finite(x.deviation,0,10000))||!(x.bias===null||finite(x.bias,-10000,10000)))throw Error('invalidStats');
- return Object.fromEntries(['expected','hits','missed','extra','accuracy','deviation','bias'].map(k=>[k,x[k]]));
+ const s=Object.fromEntries(['expected','hits','missed','extra','accuracy','deviation','bias'].map(k=>[k,x[k]]));
+ if(x.rhythm!==undefined){
+  const r=x.rhythm;
+  if(!object(r)||r.version!==MODEL_VERSION||!Number.isInteger(r.adjacentPairs)||!finite(r.adjacentPairs,0,Math.max(0,x.hits-1)))throw Error('invalidRhythm');
+  const ranges={coverage:[0,100],timing:[0,100],strict30:[0,100],centeredSdMs:[0,10000],maeMs:[0,10000],p90AbsMs:[0,10000],phaseRmsPct:[0,10000],intervalRmseMs:[0,10000],intervalRmsPct:[0,10000],pairCoverage:[0,100],drift:[-10000,10000]};
+  const clean={version:MODEL_VERSION,adjacentPairs:r.adjacentPairs};
+  for(const [key,[lo,hi]] of Object.entries(ranges)){if(r[key]!==null&&!finite(r[key],lo,hi))throw Error('invalidRhythm');clean[key]=r[key];}
+  s.rhythm=clean;
+ }
+ return s;
 }
 export function cleanRecord(x){
  if(!object(x)||!date(x.date)||!modes.includes(x.mode)||!finite(x.bpm,30,300)||!finite(x.seconds,0,86400))throw Error('invalidRecord');
  const r={date:x.date,mode:x.mode,bpm:x.bpm,seconds:x.seconds,stats:x.stats==null?null:stats(x.stats)};
  for(const k of ['recognitionVerified','timingCalibrated','paused','volumeChanged','manualTempoChanged','tempoProbe','diagnosticResult','completed','controlTest','clickSub','skillSelfCheck'])if(typeof x[k]==='boolean')r[k]=x[k];
+ if(x.modelVersion===MODEL_VERSION&&r.stats?.rhythm?.version===MODEL_VERSION)r.modelVersion=MODEL_VERSION;
  if(finite(x.timingOffset,-200,500))r.timingOffset=x.timingOffset;
  if(day(x.practiceDay))r.practiceDay=x.practiceDay;
  for(const k of ['rudiment','skillBaseRudiment'])if(patterns.includes(x[k]))r[k]=x[k];
@@ -38,12 +49,14 @@ export function cleanRecord(x){
   if(Array.isArray(x.skillEvidence.bySub)){if(x.skillEvidence.bySub.length>8)throw Error('invalidEvidence');e.bySub=x.skillEvidence.bySub.map(stats);}
   if(e.overall)r.skillEvidence=e;
  }
+ if(r.modelVersion===MODEL_VERSION&&r.timingCalibrated!==true)r.recognitionVerified=false;
  if(r.timingCalibrated===false){r.recognitionVerified=false;if(r.diagnosticResult!==undefined)r.diagnosticResult=false;}
  if(r.paused||r.volumeChanged){r.recognitionVerified=false;if(r.diagnosticResult!==undefined)r.diagnosticResult=false;if(r.controlTest||r.skillId||r.tempoProbe)r.completed=false;}
  // A legacy record can be retained as practice without being treated as verified control evidence.
  if(r.skillOutcome&&(!r.skillId||!r.skillLevel||!r.skillBaseRudiment||!r.skillBaseSub||!r.skillEvidence||!r.completed||!r.recognitionVerified||r.manualTempoChanged))delete r.skillOutcome;
  return r;
 }
+export const currentModelHistory=history=>history.filter(s=>s.modelVersion===MODEL_VERSION&&s.stats?.rhythm?.version===MODEL_VERSION);
 export function loadHistory(raw){
  if(!Array.isArray(raw))return {history:[],invalid:raw!=null};
  let invalid=false;const history=[];

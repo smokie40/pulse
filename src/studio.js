@@ -1,3 +1,4 @@
+import {currentModelHistory} from './storage.js';
 import {createNavigation,createScreenPresenter} from './studio/navigation.js';
 import {createPlayback} from './studio/playback.js';
 import {createDialog} from './studio/dialog.js';
@@ -30,17 +31,17 @@ const plans=createPlanJourney({initialCheckpoint:storage.readCheckpoint(),saveCh
 const runtime={active:false,starting:false,runVerified:false,requestedBpm:null,session:null};
 const config=()=>practice.config(plans.active?.items[plans.active.index]?.morphSequence);
 function persist(){storage.saveSettings(practice.persistedConfig(!!plans.active,plans.active?.items[plans.active.index]?.morphSequence));storage.saveLanguage(lang);if(!plans.active)practice.rememberFree();}
-const focus=createTrainingFocus({initial:storage.readFocus(),initialBpm:practice.values.bpm,getHistory:()=>storage.history,save:storage.saveFocus});
+const focus=createTrainingFocus({initial:storage.readFocus(),initialBpm:practice.values.bpm,getHistory:()=>currentModelHistory(storage.history),save:storage.saveFocus});
 const {open:dialog,close:closeDialog}=createDialog($);
 const patternNames=()=>rudiments.map(r=>tr(r.name));
 const musicArt=(kind,opts={})=>renderMusicArt(t,kind,opts),routeArt=(x,pending=false)=>renderRouteArt(t,x,pending);
 const navigation=createNavigation({plans,present:createScreenPresenter({$,doc:document,scrollTo:(x,y)=>window.scrollTo(x,y),getBusy:()=>microphone.busy||runtime.starting||microphone.connecting,render}),loadPlanStep});
 const {showPage,openGuide}=navigation;
-const micContext=()=>({verified,engine,micBusy:microphone.busy,calBusy:microphone.busy,micConnecting:microphone.connecting});
+const micContext=()=>({verified:verified&&!!engine.timingCalibration,engine,micBusy:microphone.busy,calBusy:microphone.busy,micConnecting:microphone.connecting});
 const setup=createSetupController({$,doc:document,t,getLang,getWidth:()=>innerWidth,practice,plans,navigation,runtime,engine,getContext:micContext,config,persist,render,patternNames,musicArt,routeArt,dialog,closeDialog});
 const setBpm=setup.setBpm;
-function loadPlanStep(auto=false){const x=plans.prepare(!!(verified&&engine.mic));practice.prepareDrill(x);setBpm(x.bpm);showPage('setup');if(auto)void start();}
-const training=createTrainingController({$,t,focus,plans,navigation,dialog,closeDialog,getHistory:()=>storage.history,getFreeBpm:()=>practice.free.bpm,getContext:micContext,patternNames,routeArt,skillArt:musicArt,loadPlanStep});
+function loadPlanStep(auto=false){const x=plans.prepare(!!(verified&&engine.mic&&engine.timingCalibration));practice.prepareDrill(x);setBpm(x.bpm);showPage('setup');if(auto)void start();}
+const training=createTrainingController({$,t,focus,plans,navigation,dialog,closeDialog,getHistory:()=>currentModelHistory(storage.history),getFreeBpm:()=>practice.free.bpm,getContext:micContext,patternNames,routeArt,skillArt:musicArt,loadPlanStep});
 const progress=createProgress({$,t,getState:()=>({historyData:storage.history,lang,active:runtime.active,starting:runtime.starting,calBusy:microphone.busy}),initialRudiment:focus.values.rudiment,initialSub:focus.values.sub,stickings,subdivisions,patternNames,exercises,importBackup:storage.importBackup,exportBackup:storage.exportBackup,renderStorageNotice,startProbe:training.startProbe});
 const results=createSessionResults({$,doc:document,t,tr,engine,runtime,plans,storage,getLang,exercises,patternNames,stickings,subdivisions,routeArt,suggestion:training.suggestion,navigation,loadPlanStep});
 const microphone=createMicrophone({$,t,tr,engine,getState:()=>({page:navigation.page,active:runtime.active,guidePurpose:navigation.guidePurpose,guideReturnSetup:navigation.guideReturnSetup,verified,...practice.values,planRun:plans.active}),setSensitivity:v=>practice.patch({sensitivity:v}),setVolume:v=>practice.patch({volume:v}),setVerified:v=>{verified=v;},setRunVerified:v=>{runtime.runVerified=v;},config,persist,render,stop,openGuide});

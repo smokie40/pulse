@@ -33,5 +33,5 @@ export function liveFeedback(snap,verified){
  if(s.expected<12)return {key:'liveCollecting',count,accuracy:null};
  if(count===0)return {key:'liveNoHits',count,accuracy:null};
  if(s.hits<s.expected*.5)return {key:'livePoorMatch',count,accuracy:null};
- return {key:verified?'accuracy':'uncheckedAccuracy',count,accuracy:s.accuracy};
+ return {key:s.rhythm?(verified?'rhythmLive':'rhythmLiveUnchecked'):(verified?'accuracy':'uncheckedAccuracy'),count,accuracy:s.accuracy};
 }

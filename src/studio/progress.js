@@ -1,3 +1,4 @@
+import {currentModelHistory} from '../storage.js';
 import {progressOverview,periodHistory} from '../analytics';
 import {renderTempoChart,renderActivityChart,renderComparisonChart} from '../studio-charts.js';
 import {localDay,fmt} from '../studio-state.js';
@@ -12,7 +13,7 @@ function activityChart(data){return renderActivityChart(t,shortDay,data);}
 function comparisonChart(points){return renderComparisonChart(t,shortDay,points);}
 function renderProgress(){
  const {historyData,lang,active,starting,calBusy}=getState();
- const data=progressOverview(historyData,progressRudiment,progressSub,localDay(),progressDays),p=data.practice;
+ const data=progressOverview(currentModelHistory(historyData),progressRudiment,progressSub,localDay(),progressDays),p=progressOverview(historyData,progressRudiment,progressSub,localDay(),progressDays).practice;
  $('totalTime').textContent=(p.seconds/60).toFixed(1);$('totalSessions').textContent=p.exercises;$('activeDays').textContent=p.days;
  $('progressRange').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===progressDays)));
  $('activityGraph').innerHTML=activityChart(p.activity);
@@ -25,7 +26,7 @@ function renderProgress(){
  $('timingComparison').innerHTML=choice?'<div class="analytics-metrics"><div><span>'+t('accuracy')+'</span><strong>'+choice.points.at(-1).accuracy+'%</strong><small>'+delta(choice.accuracyDelta,' '+t('percentagePoints'))+'</small></div><div><span>'+t('timingDeviation')+'</span><strong>'+choice.points.at(-1).rms+' <small>ms</small></strong><small>'+delta(choice.rmsDelta,' ms')+'</small></div></div>'+(choice.points.length>=2?comparisonChart(choice.points):'<p class="analytics-empty">'+t('analyticsNeedTwoDays')+'</p>'):'<p class="analytics-empty">'+t('analyticsNoCompare')+'</p>';
  const assessed=data.skills.filter(x=>x.assessed);$('progressSkillSection').hidden=!assessed.length;$('progressEmpty').hidden=hasTempo||hasTimeline||!!choice||assessed.length>0;$('progressSkills').innerHTML=assessed.map(x=>'<div class="skill-progress-row"><div><strong>'+t('skill_'+x.skill)+'</strong><small>'+t(x.assessed?x.key:'analyticsUnassessed')+'</small></div><div class="skill-milestones">'+[1,2,3].map(n=>'<i class="'+(x.assessed&&(n<x.level||x.mastered)?'passed':x.assessed&&n===x.level?'current':'')+'"></i>').join('')+'<small>'+(x.assessed?(x.mastered?t('levelMastered'):t('level')+' '+x.level+' / 3'):'—')+'</small></div></div>').join('');
  const rows=periodHistory(historyData,localDay(),progressDays);$('activitySection').hidden=!p.exercises;
- $('historyRows').innerHTML=rows.length?rows.slice(0,20).map(x=>{const e=exercises.find(y=>y.id===x.mode),measured=x.stats&&x.stats.hits>=12&&x.stats.hits>=x.stats.expected*.5;return '<div class="history-row"><div><strong>'+(e?.[lang][0]||'PULSE')+'</strong><p>'+new Date(x.date).toLocaleDateString(locale())+(measured?' · '+Number(x.stats.accuracy)+'%'+(x.recognitionVerified?'':' · '+t('unchecked')):'')+'</p></div><span>'+fmt(x.seconds||0)+'</span><span>'+(x.bpm===(x.last??x.bpm)?String(x.bpm):x.bpm+' → '+x.last)+' BPM</span></div>'}).join(''):'<p class="history-empty">'+t('emptyHistory')+'</p>';
+ $('historyRows').innerHTML=rows.length?rows.slice(0,20).map(x=>{const e=exercises.find(y=>y.id===x.mode),measured=x.stats&&x.stats.hits>=12&&x.stats.hits>=x.stats.expected*.5;return '<div class="history-row"><div><strong>'+(e?.[lang][0]||'PULSE')+'</strong><p>'+new Date(x.date).toLocaleDateString(locale())+(measured?' · '+Number(x.stats.accuracy)+'% · '+t(x.modelVersion?'rhythmVersion':'legacyVersion')+(x.recognitionVerified?'':' · '+t('unchecked')):'')+'</p></div><span>'+fmt(x.seconds||0)+'</span><span>'+(x.bpm===(x.last??x.bpm)?String(x.bpm):x.bpm+' → '+x.last)+' BPM</span></div>'}).join(''):'<p class="history-empty">'+t('emptyHistory')+'</p>';
  $('exportHistory').disabled=!historyData.length;$('importHistory').disabled=!!active||starting||calBusy;renderStorageNotice();
 }
 $('progressDiagnostic').onclick=()=>startProbe({rudiment:progressRudiment,sub:progressSub});

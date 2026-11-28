@@ -48,11 +48,11 @@ async function start(){
  const before=getContext();if(runtime.active||runtime.starting||before.micBusy||before.micConnecting||before.page!=='setup'||document.hidden)return;
  runtime.starting=true;for(const id of ['trainingBtn','progressBtn','libraryBtn','labBtn','soundBtn','settingsBtn'])$(id).disabled=true;setBpm($('bpm').value);$('start').disabled=true;$('practiceError').textContent='';
  try{
-  const {planRun,verified}=getContext();if(planRun?.probe&&(!verified||!engine.mic)){const context={rudiment:planRun.diagnostic.rudiment,sub:planRun.diagnostic.sub};const fromProgress=planRun.fromProgress;openGuide('probe',context);setGuideReturnProgress(fromProgress);return;}
-  if(planRun&&!planRun.probe&&config().mode==='adaptive'&&!(verified&&engine.mic)){loadPlanStep(false);}
+  const {planRun,verified}=getContext();if(planRun?.probe&&(!verified||!engine.mic||!engine.timingCalibration)){const context={rudiment:planRun.diagnostic.rudiment,sub:planRun.diagnostic.sub};const fromProgress=planRun.fromProgress;openGuide('probe',context);setGuideReturnProgress(fromProgress);return;}
+  if(planRun&&!planRun.probe&&config().mode==='adaptive'&&!(verified&&engine.mic&&engine.timingCalibration)){loadPlanStep(false);}
   const cfg=config();
   if(planRun&&!planMatches(planRun.items[planRun.index],cfg))throw new Error(t('planMismatch'));
-  if(cfg.mode==='adaptive'&&!(verified&&engine.mic)){openGuide('adaptive');return;}
+  if(cfg.mode==='adaptive'&&!(verified&&engine.mic&&engine.timingCalibration)){openGuide('adaptive');return;}
   engine.recognitionReady=verified&&engine.mic;
   await engine.start(cfg);
   runtime.runVerified=verified&&engine.mic&&!!engine.timingCalibration;
