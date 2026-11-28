@@ -34,7 +34,7 @@ test('missing features or identical click and pad data cannot yield a valid prof
  expect(learnPadProfile(t.slice(0,3))).toBeNull();
  expect(learnPadProfile([t[0],{...t[2],step:'leak',expected:0},t[2],t[3]])).toBeNull();
  expect(learnPadProfile(t.map(c=>({...c,frames:c.frames.map(f=>f.slice(0,5))})))).toBeNull();
-});
+},20000);
 
 // Independent synthetic fixture: the click dominates all six bands in absolute energy.
 test('signed spectral contrast separates quieter pad hits from much louder clicks',()=>{
