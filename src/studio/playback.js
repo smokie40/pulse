@@ -11,7 +11,7 @@ import {measuredWindows} from '../progression';
 import {periods} from '../report';
 import {createScreenAids,liveFeedback} from './play-controls.js';
 
-export function createPlayback({$,t,engine,runtime,drumBacking,getLang=()=> 'ru',getContext,config,setBpm,setActualBpm,showPage,loadPlanStep,openGuide,setGuideReturnProgress,saveSession,render,subdivisions,restoreConfig,setVolume}){
+export function createPlayback({$,t,engine,runtime,drumBacking,getLang=()=> 'ru',getContext,config,setBpm,setActualBpm,showPage,loadPlanStep,openGuide,setGuideReturnProgress,saveSession,render,subdivisions,restoreConfig,setVolume,setBackingVolume=()=>{}}){
 let backing=null,reference=null;
  function releaseBacking(){backing?.dispose();backing=null;reference?.dispose();reference=null;}
 let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restarting=false,finishing=false;
@@ -52,7 +52,7 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
  async function fullscreen(){if(runtime.active)await aids.toggleFullscreen();}
  $('liveVolume').addEventListener('input',e=>volumeChanged(e.target.value));
  $('liveReferenceVolume').oninput=e=>{if(!runtime.active||!reference)return;const value=Number(e.target.value);reference.setVolume(value);runtime.session.referenceVolume=value;runtime.referenceVolume=value;setText('liveReferenceValue',value+'%');};
- $('liveBackingVolume').oninput=e=>{if(!runtime.active||!backing)return;const value=Number(e.target.value);backing.setVolume(value);runtime.session.backingVolume=value;drumBacking.volume=Math.max(1,value);setText('liveBackingValue',value+'%');};
+ $('liveBackingVolume').oninput=e=>{if(!runtime.active||!backing)return;const value=Number(e.target.value);backing.setVolume(value);runtime.session.backingVolume=value;setBackingVolume(value);setText('liveBackingValue',value+'%');};
  $('restartPlay').onclick=restart;$('fullscreenPlay').onclick=fullscreen;
 async function start(){
  const before=getContext();if(runtime.active||runtime.starting||before.micBusy||before.micConnecting||before.page!=='setup'||document.hidden)return;
