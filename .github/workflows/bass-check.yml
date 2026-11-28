@@ -31,3 +31,12 @@ jobs:
       - run: npm run test:e2e
         env:
           PULSE_SOUND_BANKS: '1'
+
+      - name: Retain rendered screen audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-screen-audit
+          path: test-results/screen-audit/
+          if-no-files-found: warn
+          retention-days: 7
