@@ -71,13 +71,13 @@ export function practiceSubdivisions(exercise,mode){
 export async function preparePracticeSound(engine,options,signal,onProgress){
  const {exercise,strings,mode,bassBank='bass-pick',referenceVolume=0,drumVolume=0,accompaniment='groove'}=options;
  if(!exercise&&referenceVolume)throw new Error('Free practice has no target recording');
- if(!referenceVolume&&!drumVolume&&!options.referenceEnabled)return null;
+ if(!referenceVolume&&!drumVolume&&!options.referenceEnabled&&!options.accompanimentEnabled)return null;
  await engine.init();signal.throwIfAborted();
  const ctx=engine.ctx,base=new URL('soundbanks/prototype/',document.baseURI);
  const manifest=await loadManifest(new URL('manifest.json',base),signal);
  const providers=[];
  if(referenceVolume||options.referenceEnabled)providers.push({id:bassBank,volume:referenceVolume,provider:bassPartProvider(exercise,strings,mode)});
- if(drumVolume){
+ if(drumVolume||options.accompanimentEnabled){
   const cache=new Map();
   providers.push({id:'muldjord',volume:drumVolume,provider:(bar,sub)=>{
    const key=mode==='accent'?sub+':'+bar%sub:String(sub);
