@@ -29,9 +29,9 @@ export function createScreenAids({doc,nav,onChange=()=>{}}){
 }
 export function liveFeedback(snap,verified){
  if(!snap.measured)return {key:'analysisOff',count:null,accuracy:null};
- const s=snap.stats,count=s.hits+s.extra;
+ const s=snap.stats,recentCount=s.hits+s.extra,count=snap.detectedCount??recentCount;
  if(s.expected<12)return {key:'liveCollecting',count,accuracy:null};
- if(count===0)return {key:'liveNoHits',count,accuracy:null};
+ if(recentCount===0)return {key:'liveNoHits',count,accuracy:null};
  if(s.hits<s.expected*.5)return {key:'livePoorMatch',count,accuracy:null};
  return {key:s.rhythm?(verified?'rhythmLive':'rhythmLiveUnchecked'):(verified?'accuracy':'uncheckedAccuracy'),count,accuracy:s.accuracy};
 }

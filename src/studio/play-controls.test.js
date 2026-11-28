@@ -23,3 +23,5 @@ test('feedback differentiates absence of detection, insufficient matches, and me
  expect(liveFeedback(snap(30,3,5),true)).toEqual({key:'livePoorMatch',count:8,accuracy:null});
  expect(liveFeedback(snap(30,28,0),false).key).toBe('uncheckedAccuracy');expect(liveFeedback(snap(30,28,0),true).accuracy).toBe(92);
 });
+
+test('session hit counter never uses rolling window counts',()=>{const make=(detectedCount,hits)=>({measured:true,detectedCount,stats:{expected:200,hits,extra:0,accuracy:80,rhythm:{}}});expect([liveFeedback(make(198,198),true).count,liveFeedback(make(201,196),true).count,liveFeedback(make(202,195),true).count]).toEqual([198,201,202]);expect(liveFeedback(make(202,0),true)).toEqual({key:'liveNoHits',count:202,accuracy:null});});

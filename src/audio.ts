@@ -166,5 +166,5 @@ export class PulseEngine{
  const recent=this.notes.slice(recentStart,index+1);
  const cutoff=Math.max(this.startTime,now-.23-Math.max(0,this.cfg?.offset??0)/1000);
  if(this.active&&this.measured&&this.cfg&&(!this.liveCache||now-this.liveAt>=.5)){this.liveCache=evaluateRange(this.notes,this.rawHits,this.cfg.offset,Math.max(this.startTime,cutoff-30),cutoff).stats;this.liveAt=now;}
- return {active:this.active,paused:this.paused,counting,countBeat,upcoming,elapsed:Math.max(0,Math.min(this.endTime,now)-this.startTime),current,stats:(this.active?this.liveCache:this.finalStats)??summarizeAligned([],0),recent,measured:this.measured,micEvents:this.micEvents,meterRms:this.meterRms,meterPeak:this.meterPeak,stages:[...this.stages]};}
+ return {active:this.active,paused:this.paused,counting,countBeat,upcoming,elapsed:Math.max(0,Math.min(this.endTime,now)-this.startTime),current,stats:(this.active?this.liveCache:this.finalStats)??summarizeAligned([],0),recent,measured:this.measured,detectedCount:this.rawHits.length,micEvents:this.micEvents,meterRms:this.meterRms,meterPeak:this.meterPeak,stages:[...this.stages]};}
 }
