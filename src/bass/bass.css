@@ -80,3 +80,20 @@
 @media(max-width:900px){.free-modes{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:460px){.free-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .free-live-grid i.accent{outline:1px solid var(--accent);outline-offset:2px}.route-notation{min-width:0;display:block}.route-notation svg{display:block;width:100%;height:52px}.bass-workspace #skillPath .home-skill{grid-template-columns:minmax(0,1fr) minmax(100px,40%);align-items:center;gap:10px}.bass-workspace #skillPath .bass-route-steps{grid-column:1/-1}.free-result #adjustPractice{display:none}#bassActivitySplit{white-space:pre-wrap;margin-top:14px}
+
+/* Corrections from actual Chromium screen review. */
+#free .page-intro,#free .free-section h2{text-align:left}
+#free input[type=range]{accent-color:var(--accent)}
+#free .free-actions .primary{width:auto;margin-left:auto}
+.bass-workspace #setup .setup-rhythm{align-items:stretch;justify-content:center}
+.bass-workspace #exerciseModes{justify-content:flex-start;margin:0 0 8px}
+.bass-workspace .guided-mode-label{font-size:16px;font-weight:650}
+.bass-workspace .ensemble-select>span{text-align:left}
+.bass-workspace .ensemble-select .ensemble-option{min-height:42px}
+.bass-workspace #skillPath{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bass-workspace #skillPath .home-skill::after{display:none}
+.bass-workspace #skillPath .home-skill:nth-child(odd){border-right:1px solid var(--line);padding-right:16px}
+.bass-workspace .dialog .catalog-picker:not(.selected):hover{color:var(--ink);background:#242629}
+.bass-workspace .dialog .catalog-picker.selected{box-shadow:inset 3px 0 var(--accent)}
+.bass-workspace #results #resultEndMetric[hidden]{display:none}
+@media(max-width:650px){#free .free-actions .primary{width:100%;margin-left:0}.bass-workspace #skillPath .home-skill:nth-child(odd){padding-right:8px}.bass-workspace #skillPath .home-skill{grid-template-columns:minmax(0,1fr)}.bass-workspace #skillPath .route-notation{grid-column:1/-1}}
