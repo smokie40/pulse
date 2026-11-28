@@ -1,0 +1,39 @@
+import source from '../../index.html?raw';
+// The drum document is the canonical visual template. Reuse its actual DOM,
+// not a second set of approximated layouts. Bass owns only instrument content.
+export function mountBassWorkspace(){
+ const doc=new DOMParser().parseFromString(source,'text/html'),shell=document.querySelector('.shell');
+ const clone=id=>doc.getElementById(id).cloneNode(true);
+ const header=doc.querySelector('.top').cloneNode(true);
+ header.querySelector('#labBtn').remove();header.querySelector('#buildVersion').textContent=document.documentElement.dataset.version;
+ header.querySelector('#buildVersion').title=document.documentElement.dataset.version;
+ const training=clone('training');training.querySelector('#dailyPlan').remove();
+ const home=training.querySelector('#welcomeTempo');home.hidden=false;
+ home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
+ home.querySelector('#homeViewPlan').remove();home.querySelector('#homeCancel').remove();
+ const library=clone('library'),setup=clone('setup'),playing=clone('playing'),results=clone('results'),progress=clone('progress');
+ setup.querySelector('#setupMic').remove();setup.querySelector('#stageCue').remove();setup.querySelector('#stagePrep').remove();
+ setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
+ setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
+ setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
+ setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro p').id='exerciseHint';
+ setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
+ setup.querySelector('#modePreview').hidden=false;setup.querySelector('#modePreview').innerHTML='<p id="modeHint"></p>';
+ playing.querySelector('h1').id='liveTitle';playing.querySelector('#liveBpm').id='liveTempo';
+ playing.querySelector('#remaining').id='liveTimer';playing.querySelector('#timerLabel').id='timerCaption';
+ playing.querySelector('#countdown').id='countIn';playing.querySelector('#silentStage').id='bassSilent';
+ playing.querySelector('#liveScore').id='liveTabWrap';playing.querySelector('#liveStaff').id='liveTab';
+ playing.querySelector('#liveAccuracy').id='liveHint';playing.querySelector('#liveHitCount').remove();
+ results.querySelector('#resultAnalysis').innerHTML='<section class="skill-review"><p id="selfQuestion"></p><div class="bass-ratings"><button class="text-action" data-rating="clean"></button><button class="text-action" data-rating="okay"></button><button class="text-action" data-rating="hard"></button></div></section>';
+ results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
+ results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;
+ for(const id of ['progressRange','progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','progressSkillSection','activitySection','historyMore','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
+ progress.querySelector('.analytics-filters').remove();progress.querySelector('[data-t="historyLimit"]').remove();
+ progress.querySelector('.history-tools').remove();progress.querySelector('.history-section').insertAdjacentHTML('beforeend','<p id="storageWarning" role="status"></p>');
+ progress.querySelector('.page-intro p').id='progressIntro';
+ const overlay=clone('overlay');
+ shell.replaceChildren(header,training,library,setup,playing,results,progress);
+ document.body.append(overlay);
+ document.querySelectorAll('[data-t]').forEach(el=>el.removeAttribute('data-t'));
+ document.body.classList.add('bass-workspace');
+}
