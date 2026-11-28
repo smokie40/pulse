@@ -1,3 +1,5 @@
+import {drumPartFor} from './practice-sound.js';
+import {subdivisionTicks} from '../music/timing';
 import {routeProgress} from './routes.js';
 import {createBassPreview,supportsPreview} from './sound-preview.js';
 import {bassMaterial} from './material.js';
@@ -46,12 +48,18 @@ function show(id){if(id!=='setup')preview?.stop();if(['library','training','prog
 function formatTime(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function cell(parent,value,cls,step){const span=document.createElement('span');span.className=cls;if(step!==undefined)span.dataset.step=step;if(value!==null){if(cls==='cell'){const b=document.createElement('b');b.textContent=value;span.append(b);}else span.textContent=value;}parent.append(span);}
 function renderTab(id,view=exercise,bar=0,sub=view.sub,mode=config.mode){
- const {slots}=bassMaterial(view,strings,{mode,bar,sub});
+ const {slots,part}=bassMaterial(view,strings,{mode,bar,sub});
  const grid=document.createElement('div');grid.className='bass-tab';grid.style.setProperty('--steps',slots.length);
  cell(grid,'','count');slots.forEach((_,i)=>cell(grid,i%sub===0?String(Math.floor(i/sub)%view.beats+1):sub===4?['','e','&','a'][i%4]:sub===3?['','tri','let'][i%3]:sub===6?['','2','3','4','5','6'][i%6]:'&','count',i));
  for(let string=strings-1;string>=0;string--){cell(grid,tunings[strings][string],'string');slots.forEach((slot,i)=>cell(grid,slot.kind==='attack'&&slot.event.string===string?String(slot.event.fret):null,'cell',i));}
  cell(grid,'','count');slots.forEach((slot,i)=>cell(grid,slot.kind==='hold'?'—':slot.kind==='rest'?'×':'','rest',i));
  if(mode==='accent'){cell(grid,'','count');slots.forEach((slot,i)=>cell(grid,slot.kind==='attack'&&slot.event.accent?'>':'','accent-mark',i));}
+ if(id!=='homeArt'&&config.drumVolume>0){
+  const kick=drumPartFor(view,strings,mode,bar,sub,config.accompaniment);
+  const positions=new Set(kick.events.filter(e=>e.voice==='kick').map(e=>e.tick/subdivisionTicks(part.meter,sub)));
+  cell(grid,'BD','string');grid.lastElementChild.setAttribute('aria-label',labels('Бочка','Kick'));
+  slots.forEach((_,i)=>cell(grid,positions.has(i)?'●':'','kick-mark',i));
+ }
  $(id).replaceChildren(grid);
 }
 function highlight(step){if(lastStep===step)return;lastStep=step;const root=$('liveTab');root.querySelectorAll('.active').forEach(el=>el.classList.remove('active'));if(step<0)return;const cells=root.querySelectorAll('[data-step="'+step+'"]');cells.forEach(el=>el.classList.add('active'));const scroller=root.parentElement,first=cells[0];if(first){const a=first.getBoundingClientRect(),b=scroller.getBoundingClientRect();if(a.right>b.right||a.left<b.left)scroller.scrollLeft+=a.left-b.left-b.width/2;}}
@@ -89,7 +97,8 @@ function soundDialog(){
  (!guided?options(['groove','lock'],config.accompaniment,'data-accomp',v=>v==='lock'?labels('Бочка с басом','Kick follows bass'):labels('Основной грув','Basic groove')):''));
  const bind=(id,key)=>{const el=$(id);if(el)el.oninput=()=>{config[key]=Number(el.value);$(id+'Value').textContent=el.value+'%';};};
  bind('clickLevel','volume');bind('referenceLevel','referenceVolume');bind('drumLevel','drumVolume');
- for(const [attr,key] of [['data-click','sound'],['data-bass-bank','bassBank'],['data-accomp','accompaniment']])$('dialogContent').querySelectorAll('['+attr+']').forEach(b=>b.onclick=()=>{config[key]=b.getAttribute(attr);b.parentElement.querySelectorAll('['+attr+']').forEach(el=>el.classList.toggle('selected',el===b));if(attr==='data-bass-bank'||attr==='data-click')closeDialog();});
+ if($('drumLevel'))$('drumLevel').addEventListener('input',()=>{if(screen==='setup')renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);});
+ for(const [attr,key] of [['data-click','sound'],['data-bass-bank','bassBank'],['data-accomp','accompaniment']])$('dialogContent').querySelectorAll('['+attr+']').forEach(b=>b.onclick=()=>{config[key]=b.getAttribute(attr);b.parentElement.querySelectorAll('['+attr+']').forEach(el=>el.classList.toggle('selected',el===b));if(attr==='data-accomp'&&screen==='setup')renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);if(attr==='data-bass-bank'||attr==='data-click')closeDialog();});
 }
 function settingsDialog(){dialog(labels('Настройки','Settings'),'<label for="dialogVolume">'+t('volume')+' <output id="dialogVolValue">'+config.volume+'%</output></label><input id="dialogVolume" type="range" min="0" max="100" value="'+config.volume+'"><button class="option" id="dialogSound">'+t('sound')+' <strong>'+soundName(config.sound)+'</strong></button>');$('dialogVolume').oninput=e=>{config.volume=Number(e.target.value);$('dialogVolValue').textContent=config.volume+'%';};$('dialogSound').onclick=()=>{closeDialog();soundDialog();};}
 function modeSettings(){const fields=config.mode==='ghost'?[['audibleBars',t('audible'),1,16],['silentBars',t('silent'),1,16]]:[['ladderStep',t('step'),1,30],['ladderMax',t('ceiling'),30,300]];dialog(t(config.mode),fields.map(([id,label,min,max])=>'<label for="setting-'+id+'">'+label+'</label><input id="setting-'+id+'" type="number" min="'+min+'" max="'+max+'" value="'+config[id]+'">').join('')+'<button class="primary" id="applyMode">'+labels('Готово','Done')+'</button>');$('applyMode').onclick=()=>{for(const [id,_,min,max] of fields){const v=Number($('setting-'+id).value);if(Number.isFinite(v))config[id]=Math.max(min,Math.min(max,Math.round(v)));}closeDialog();renderSetup();};}
@@ -177,7 +186,7 @@ preview=createBassPreview(state=>{
  previewBar=bar;previewSub=sub;
  if(previewStep!==gridStep){previewStep=gridStep;const root=$('setupTab');root.querySelectorAll('.active').forEach(el=>el.classList.remove('active'));root.querySelectorAll('[data-step="'+gridStep+'"]').forEach(el=>el.classList.add('active'));}
 });
-$('previewBass').onclick=()=>{if(preview.active){preview.stop();return;}if(screen!=='setup'||!supportsPreview(exercise,strings))return;$('error').textContent='';void preview.start({exercise,strings,bpm:Number($('bpm').value),mode:config.mode,bankId:config.bassBank,volume:config.masterVolume,sound:config.sound});};
+$('previewBass').onclick=()=>{if(preview.active){preview.stop();return;}if(screen!=='setup'||!supportsPreview(exercise,strings))return;$('error').textContent='';void preview.start({exercise,strings,bpm:Number($('bpm').value),mode:config.mode,bankId:config.bassBank,volume:config.masterVolume,sound:config.sound,drumVolume:config.drumVolume,accompaniment:config.accompaniment});};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)preview.stop();});
 window.addEventListener('pagehide',()=>preview.stop());
 rememberInstrument('bass'+strings);try{localStorage.setItem(instrumentKey,String(strings));}catch{}setTempo(exercise.bpm);renderLanguage();show('training');

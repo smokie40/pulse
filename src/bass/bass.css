@@ -33,3 +33,5 @@
 .bass-route-steps i.done{background:var(--muted);border-color:var(--muted)}
 .bass-route-steps i.current{background:var(--accent);border-color:var(--accent)}
 .bass-workspace #homeArt{overflow:hidden}
+
+.bass-tab .kick-mark{color:var(--muted);font-size:10px;min-height:16px}.bass-tab .kick-mark.active{color:var(--accent);border:0}
