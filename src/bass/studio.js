@@ -33,7 +33,7 @@ function setTempo(value){preview?.stop();const parsed=Number(value),bpm=Math.max
 
 const {open:dialog,close:closeDialog}=createDialog($);
 let preview=null,previewState='idle',previewBar=-1,previewSub=-1,previewStep=-1;
-let guided=null,freePractice=null,draft=null;
+let guided=null,freePractice=null,draft=null,completedLesson=null;
 const lessonKey='pulse.bass.lesson.v1.'+strings;
 let checkpoint=null;try{checkpoint=restoreLesson(JSON.parse(localStorage.getItem(lessonKey)||'null'),strings);}catch{}
 function storeLesson(value){checkpoint=value;try{if(value)localStorage.setItem(lessonKey,JSON.stringify(value));else localStorage.removeItem(lessonKey);}catch{storageFailed=true;}}
@@ -47,7 +47,7 @@ const list=()=>exercisesFor(strings);
 const oneNote=repeatedNote;
 const compatible=()=>list().filter(e=>supportsMode(e,config.mode));
 const art=kind=>renderMusicArt(t,kind);
-function show(id){if(id!=='setup')preview?.stop();if(['library','training','progress'].includes(id))leaveGuided();if(id==='library'||id==='progress')draft=null;screen=id;for(const p of ['training','library','setup','playing','results','progress'])$(p).hidden=p!==id;
+function show(id){if(id!=='setup')preview?.stop();if(['library','training','progress'].includes(id))leaveGuided();if(id==='library'||id==='progress'){draft=null;completedLesson=null;}screen=id;for(const p of ['training','library','setup','playing','results','progress'])$(p).hidden=p!==id;
  document.body.classList.toggle('performing',id==='playing');for(const [button,target] of [['trainingBtn','training'],['libraryBtn','library'],['progressBtn','progress']]){$(button).disabled=id==='playing';$(button).setAttribute('aria-current',id===target||['setup','playing','results'].includes(id)&&target===(guided?'training':'library')?'page':'false');}
  for(const button of ['instrumentSelect','soundBtn','settingsBtn'])$(button).disabled=id==='playing';window.scrollTo(0,0);if(id==='training'&&draft)renderPlan();}
 function formatTime(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
@@ -136,6 +136,7 @@ function leaveGuided(){
  if(freePractice){Object.assign(config,freePractice.config);exercise=freePractice.exercise;setTempo(freePractice.bpm);freePractice=null;}
 }
 function openRoute(id){
+ completedLesson=null;
  if(starting||session)return;
  leaveGuided();
  if(checkpoint&&checkpoint.route!==id){
@@ -147,7 +148,7 @@ function openRoute(id){
  if(!checkpoint)draft.bank=config.bassBank;show('training');
 }
 function planChange(key,value){
- if(checkpoint)return;
+ if(checkpoint||completedLesson)return;
  if(key==='minutes'){
   dialog(labels('Продолжительность','Duration'),value.map(n=>'<button class="option" data-plan-length="'+n+'">'+n+' '+labels('мин','min')+'</button>').join(''));
   $('dialogContent').querySelectorAll('[data-plan-length]').forEach(b=>b.onclick=()=>{draft.minutes=Number(b.dataset.planLength);closeDialog();renderPlan();});return;
@@ -160,7 +161,7 @@ function planChange(key,value){
 }
 function renderPlan(){
  if(!draft)return;
- renderLesson({$,draft,checkpoint,lang,onChange:planChange,onStart:()=>{if(!checkpoint)storeLesson(makeLesson(draft,history));loadLessonStage();},onCancel:()=>{storeLesson(null);draft=null;renderGoals();},onBack:()=>{draft=null;renderGoals();}});
+ renderLesson({$,draft,checkpoint:checkpoint??completedLesson,lang,onChange:planChange,onStart:()=>{if(completedLesson){completedLesson=null;draft=null;renderGoals();return;}if(!checkpoint)storeLesson(makeLesson(draft,history));loadLessonStage();},onCancel:()=>{dialog(labels('Завершить незаконченный план?','End unfinished lesson?'),'<button id="discardLesson" class="option">'+labels('Завершить','End lesson')+'</button>');$('discardLesson').onclick=()=>{closeDialog();storeLesson(null);draft=null;renderGoals();};},onBack:()=>{completedLesson=null;draft=null;renderGoals();}});
 }
 function loadLessonStage(tempo){
  if(starting||session||!checkpoint)return;
@@ -178,9 +179,7 @@ function nextLesson(){
  if(!next){loadLessonStage(lastResult?.rating==='hard'?Math.max(30,lastResult.initialBpm-5):lastResult?.initialBpm);return;}
  if(next.index<next.items.length){storeLesson(next);loadLessonStage();return;}
  // Preserve individual session records; the checkpoint is no longer needed.
- leaveGuided();storeLesson(null);draft=null;show('training');renderGoals();
- $('homeKicker').textContent=labels('Занятие завершено','Lesson completed');
- $('homeDesc').textContent=next.results.length+' / '+next.items.length+' · '+labels('Самооценки сохранены','Self-ratings saved');
+ leaveGuided();storeLesson(null);completedLesson=next;draft=restoreDraft(next);show('training');
 }
 function routeText(route){return route.complete?labels('Все этапы пройдены · самооценка','All stages self-rated'):labels('Этап ','Stage ')+(route.index+1)+' / '+route.stages.length;}
 function renderGoals(){
@@ -218,7 +217,7 @@ $('bpm').onchange=e=>setTempo(e.target.value);$('bpmRange').oninput=e=>setTempo(
 $('bassAccompaniment').onclick=accompanimentDialog;$('patternBtn').onclick=patternDialog;$('prevPattern').onclick=()=>stepPattern(-1);$('nextPattern').onclick=()=>stepPattern(1);$('stageBack').onclick=()=>{if(guided&&checkpoint){draft=restoreDraft(checkpoint);show('training');}else show('library');};
 $('durationBtn').onclick=()=>optionsDialog(t('duration'),[30,60,120,300,600,0],config.seconds,v=>v?formatTime(v):t('unlimited'),v=>config.seconds=v);$('setupCount').onclick=()=>optionsDialog(t('countIn'),[0,1,2],config.countIn,String,v=>config.countIn=v);$('setupClick').onclick=()=>{config.subClick=!config.subClick;renderSetup();};$('setupModeSettings').onclick=modeSettings;$('soundBtn').onclick=soundDialog;$('settingsBtn').onclick=settingsDialog;
 $('instrumentSelect').onchange=()=>{if(starting||session)return;const v=$('instrumentSelect').value;rememberInstrument(v);location.assign(instrumentUrl(v,lang));};
-$('trainingBtn').onclick=()=>{draft=null;show('training');renderGoals();};$('libraryBtn').onclick=()=>show('library');$('progressBtn').onclick=()=>{renderHistory();show('progress');};$('progressPractice').onclick=()=>show('library');
+$('trainingBtn').onclick=()=>{draft=null;completedLesson=null;show('training');renderGoals();};$('libraryBtn').onclick=()=>show('library');$('progressBtn').onclick=()=>{renderHistory();show('progress');};$('progressPractice').onclick=()=>show('library');
 function liveTempo(value){if(!session)return;const bpm=Math.max(30,Math.min(300,Math.round(Number(value))));if(Number.isFinite(bpm)&&clock.setTempo(bpm)){session.target=bpm;$('liveTempo').textContent=bpm;$('liveTempoRange').value=bpm;}}
 $('liveMinus').onclick=()=>liveTempo(Number($('liveTempo').textContent)-1);$('livePlus').onclick=()=>liveTempo(Number($('liveTempo').textContent)+1);$('liveTempoRange').oninput=e=>liveTempo(e.target.value);$('liveVolume').oninput=e=>{if(session){config.masterVolume=Number(e.target.value);if(config.masterVolume===0)session.audioMuted=true;clock.setMaster(config.masterVolume);$('liveVolumeValue').textContent=config.masterVolume+'%';}};
 async function togglePause(){if(!session||starting||pauseBusy)return;pauseBusy=true;$('pause').disabled=true;try{const ok=await clock.togglePause();if(ok&&session)session.paused=true;}finally{pauseBusy=false;$('pause').disabled=false;}}
