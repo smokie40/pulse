@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {exercises,groups,isSustain,clickKind,recommendTempo} from './catalog.js';
+import {exercises,exercisesFor,tunings,getExercise,groups,isSustain,clickKind,recommendTempo} from './catalog.js';
 describe('bass patterns',()=>{
  it('have unique IDs and a valid complete bar in standard tuning',()=>{
   expect(new Set(exercises.map(x=>x.id)).size).toBe(exercises.length);
@@ -12,5 +12,19 @@ describe('bass patterns',()=>{
  it('accents the meter and bounds subjective tempo recommendations',()=>{
   const e=exercises.find(x=>x.id==='odd-seven');expect(e.notes.map((_,i)=>clickKind(e,i))).toEqual(['accent','beat','accent','beat','accent','beat','beat']);
   expect(recommendTempo(80,'clean')).toBe(85);expect(recommendTempo(80,'okay')).toBe(80);expect(recommendTempo(80,'hard')).toBe(75);expect(recommendTempo(249,'clean')).toBe(250);expect(recommendTempo(31,'hard')).toBe(30);
+ });
+});
+describe('five-string bass',()=>{
+ it('keeps original pitches and adds six five-string exercises',()=>{
+  expect(tunings[4]).toEqual(['E','A','D','G']);expect(tunings[5]).toEqual(['B','E','A','D','G']);
+  expect(exercisesFor(5)).toHaveLength(21);
+  for(const original of exercises){const variant=getExercise(original.id,5);expect(variant.notes).toEqual(original.notes.map(n=>n?{...n,string:n.string+1}:null));}
+  for(const e of exercisesFor(5)){expect(e.notes.length%(e.beats*e.sub)).toBe(0);for(const n of e.notes.filter(Boolean)){expect(n.string).toBeGreaterThanOrEqual(0);expect(n.string).toBeLessThan(5);}}
+  expect(exercisesFor(4).some(e=>e.id==='low-b-gallop')).toBe(false);
+ });
+ it('covers all five strings and accents each bar',()=>{
+  const e=getExercise('five-chromatic',5);expect(e.notes).toHaveLength(32);expect(new Set(e.notes.map(n=>n.string)).size).toBe(5);
+  expect(clickKind(e,0)).toBe('accent');expect(clickKind(e,16)).toBe('accent');expect(clickKind(e,17)).toBe('sub');
+  const gallop=getExercise('low-b-gallop',5);expect(isSustain(gallop,1)).toBe(true);expect(gallop.notes.filter(Boolean).every(n=>n.string===0)).toBe(true);
  });
 });
