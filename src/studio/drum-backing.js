@@ -10,9 +10,10 @@ export function supportsDrumBacking(cfg,context){
  return cfg.beats===4&&[1,2,3,4,6].includes(cfg.sub)&&['steady','ghost','ladder','accent','burst','morph'].includes(cfg.mode)&&!context.planRun&&!context.mic;
 }
 export function createDrumBacking(){
- let enabled=false;
+ let enabled=false,feet=false;
  return {
-  get enabled(){return enabled;},set enabled(value){enabled=!!value;},
+  get enabled(){return enabled;},set enabled(value){enabled=!!value;if(!enabled)feet=false;},
+  get feet(){return feet;},set feet(value){feet=!!value;if(feet)enabled=true;},
   async prepare(engine,signal){
    await engine.init();signal.throwIfAborted();
    const ctx=engine.ctx,base=new URL('soundbanks/prototype/',document.baseURI);
