@@ -16,7 +16,7 @@ function fixture({storage=null,connected=true}={}){
   return {step,expected,liveCount:profile?expected:0,frames};
  })};
  const t=k=>translations.ru[k]??k;
- const mic=createMicrophone({$,t,tr:t,engine,getState:state,setSensitivity:v=>{sensitivity=v;},setVolume(){},setVerified:v=>{verified=v;},setRunVerified(){},config:()=>state(),persist(){},render(){},stop(){},openGuide(){},storage});
+ const mic=createMicrophone({$,t,tr:t,engine,getState:state,setSensitivity:v=>{sensitivity=v;},setVolume(){},setVerified:v=>{verified=v;},setRunVerified(){},config:()=>state(),persist(){},render(){mic.render();},stop(){},openGuide(){},storage});
  mic.render();return {$,engine,mic,track,verified:()=>verified};
 }
 test('pad profile requires a fresh click-only capture and two held-out tests before verification',async()=>{
@@ -47,8 +47,9 @@ test('temporary mute preserves profile and completed calibration; pagehide resto
  const original=saved,applied=engine.setPadProfile.mock.calls.length;track.dispatchEvent(new Event('mute'));track.dispatchEvent(new Event('unmute'));
  expect(verified()).toBe(true);expect(engine.setPadProfile.mock.calls.length).toBe(applied);expect(engine.disableMic).not.toHaveBeenCalled();
  handlers.pagehide();handlers.pageshow({persisted:true});expect(saved).toEqual(original);expect(verified()).toBe(false);expect($('micToggle').textContent).toBe('Подключить снова');
- await $('micToggle').onclick();expect($('calCounter').textContent).toBe('3 / 6');expect($('calSteps').innerHTML).toContain('Сохранено');expect(verified()).toBe(false);
+ await $('micToggle').onclick();expect(engine.setPadProfile).toHaveBeenLastCalledWith(original.profile);expect($('calCounter').textContent).toBe('3 / 6');expect($('calSteps').innerHTML).toContain('Сохранено');expect(verified()).toBe(false);
  for(let i=0;i<3;i++)await $('calStart').onclick();expect(verified()).toBe(true);expect(engine.capture.mock.calls.slice(-3).map(x=>x[0])).toEqual(['leak','fast','mixed']);
  await $('micToggle').onclick();expect(wanted).toBe(false);expect(saved).not.toBeNull();
+ const fresh=fixture({storage,connected:false});await fresh.$('micToggle').onclick();expect(fresh.engine.setPadProfile).toHaveBeenLastCalledWith(saved.profile);expect(fresh.$('calCounter').textContent).toBe('3 / 6');expect(fresh.verified()).toBe(false);
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
 });

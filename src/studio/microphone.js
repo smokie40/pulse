@@ -61,7 +61,7 @@ async function runStage(){if(!engine.mic||engine.micMuted||calBusy)return;const 
    installProfile(learned);
   }else{if(i===1&&stagePass(calResults[i],i)&&!engine.timingCalibration){clearInterval(id);await performLatency();if(epoch!==connectionEpoch)return;}const missing=calResults.findIndex(x=>!x);if(missing>=0)stage=missing;else{const ok=calResults.every(stagePass);setVerified(ok);if(ok)remember();}}
  }catch{calError='calError'}finally{clearInterval(id);calBusy=false;renderLab()}}
-$('micToggle').onclick=connectMic;$('setupMic').onclick=()=>{const {planRun,mode}=getState();openGuide(planRun?.probe?'probe':mode==='adaptive'&&!planRun?'adaptive':'plan');};$('calStart').onclick=runStage;$('measureLatency').onclick=manualLatency;$('calReset').onclick=()=>resetCal();
+$('micToggle').onclick=()=>connectMic();$('setupMic').onclick=()=>{const {planRun,mode}=getState();openGuide(planRun?.probe?'probe':mode==='adaptive'&&!planRun?'adaptive':'plan');};$('calStart').onclick=runStage;$('measureLatency').onclick=manualLatency;$('calReset').onclick=()=>resetCal();
 $('calSteps').onclick=e=>{const b=e.target.closest('[data-stage]');if(!b||calBusy||b.disabled)return;if(restored&&[0,2,3].includes(+b.dataset.stage)){resetCal();return;}if(learnFailed){resetCal();return;}stage=+b.dataset.stage;calResults[stage]=null;setVerified(false);renderLab()};
 $('sensitivity').oninput=e=>{const value=+e.target.value;setSensitivity(value);engine.setSensitivity(value);persist();resetCal()};
 $('labVol').oninput=e=>{setVolume(+e.target.value);engine.configureSound(config());persist();resetCal()};
