@@ -7,7 +7,7 @@ import {ScorePlayback} from '../audio/score-playback';
 import {renderNotation} from '../studio-notation.js';
 import {referenceConfig,drumReferencePart} from './drum-reference-part.js';
 
-export function createDrumReference({button,staff,getConfig,getLang,canPreview,onError,drumBacking}){
+export function createDrumReference({button,staff,getConfig,getLang,canPreview,onError,drumBacking,canUseBacking=()=>false}){
  let current=null,state='idle';
  const label=(ru,en)=>getLang()==='ru'?ru:en;
  function render(){
@@ -36,7 +36,7 @@ export function createDrumReference({button,staff,getConfig,getLang,canPreview,o
    if(current!==run)return;
    run.player=new SamplePlayer(ctx,loaded,ctx.destination,.42);
    const layers=[new ScorePlayback(run.player,(bar,sub)=>drumReferencePart(cfg,bar,sub))];
-   if(drumBacking?.enabled){const backing=await drumBacking.prepare(engine,abort.signal);if(current!==run){backing.dispose();return;}run.backing=backing;layers.push(backing.layer);}
+   if(drumBacking?.enabled&&canUseBacking()){const backing=await drumBacking.prepare(engine,abort.signal);if(current!==run){backing.dispose();return;}run.backing=backing;layers.push(backing.layer);}
    await engine.start(cfg,new LayerGroup(ctx,layers));
    if(current!==run){engine.stop();return;}
    state='playing';render();
