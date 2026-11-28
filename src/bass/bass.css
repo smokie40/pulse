@@ -35,3 +35,5 @@
 .bass-workspace #homeArt{overflow:hidden}
 
 .bass-tab .kick-mark{color:var(--muted);font-size:10px;min-height:16px}.bass-tab .kick-mark.active{color:var(--accent);border:0}
+
+.bass-tab:has(.kick-between){padding-right:18px;grid-template-columns:24px repeat(var(--steps),minmax(36px,1fr));min-width:max(100%,calc(var(--steps)*36px + 42px))}.bass-tab .kick-between{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;z-index:1;pointer-events:none}

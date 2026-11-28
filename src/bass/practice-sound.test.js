@@ -1,9 +1,27 @@
 import {describe,it,expect} from 'vitest';
-import {drumPartFor,practiceSubdivisions,bassPartProvider} from './practice-sound.js';
+import {drumPartFor,practiceSubdivisions,bassPartProvider,kickPositions,accompanimentStyles} from './practice-sound.js';
 import {getExercise,exercisesFor} from './catalog.js';
 import {supportsMode} from './pedagogy.js';
 import {subdivisionTicks} from '../music/timing';
 describe('purposeful bass accompaniment',()=>{
+ it('plays independent continuous sixteenth-note double kick and syncopated half-time',()=>{
+  const e=getExercise('quarters'),double=drumPartFor(e,4,'steady',0,1,'double-kick');
+  expect(double.events.filter(n=>n.voice==='kick').map(n=>n.tick)).toEqual(Array.from({length:16},(_,i)=>24*i));
+  expect(kickPositions(double,1)).toEqual(Array.from({length:4},()=>[0,.25,.5,.75]));
+  const half=drumPartFor(e,4,'steady',0,1,'half-time');
+  expect(half.events.filter(n=>n.voice==='kick').map(n=>n.tick)).toEqual([0,72,144,240,336]);
+  expect(half.events.filter(n=>n.voice==='snare').map(n=>n.tick)).toEqual([192]);
+ });
+ it('keeps every new groove inside each catalog pattern and mode',()=>{
+  for(const strings of [4,5])for(const e of exercisesFor(strings))for(const mode of ['steady','ghost','ladder','accent','burst','morph']){
+   if(!supportsMode(e,mode))continue;
+   for(const sub of practiceSubdivisions(e,mode))for(const style of accompanimentStyles){
+    const part=drumPartFor(e,strings,mode,1,sub,style);
+    expect(part.events.every(n=>Number.isInteger(n.tick)&&n.tick>=0&&n.tick<part.length)).toBe(true);
+    expect(kickPositions(part,sub).flat().length).toBe(part.events.filter(n=>n.voice==='kick').length);
+   }
+  }
+ });
  it('keeps eighth-note hi-hats even with quarter-note and triplet bass patterns',()=>{
   for(const id of ['quarters','triplets']){const e=getExercise(id,4),p=drumPartFor(e,4,'steady',0,e.sub,'groove');expect(p.events.filter(n=>n.voice==='closed-hat').map(n=>n.tick)).toEqual([0,48,96,144,192,240,288,336]);}
  });
