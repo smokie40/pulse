@@ -27,13 +27,13 @@ export function lessonArt(exercise,strings,mode='steady',backing=null){
 export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,onBack}){
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
- $('planBack').textContent=l('← Направления','← Directions');$('planBack').onclick=onBack;
+ $('planBack').textContent=l('← К направлениям','← Directions');$('planBack').onclick=onBack;
  $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
  $('planLength').setAttribute('aria-label',l('Продолжительность занятия','Lesson duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));$('planLengthText').textContent=plan.minutes+' '+l('мин','min');$('planLength').disabled=locked;
  $('planLength').onclick=()=>onChange('minutes',lessonLengths);
  const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):'');
- $('planPattern').previousElementSibling.textContent=l('Начать с','Start with');
+ $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
  $('planPattern').textContent=focusLabel(stages[draft.focus])+' ⌄';
  $('planPattern').disabled=locked;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
  $('planSub').previousElementSibling.textContent=l('Техника','Technique');
