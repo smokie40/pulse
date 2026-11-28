@@ -194,7 +194,7 @@ function planChange(key,value){
  if(checkpoint||completedLesson)return;
  if(key==='focus'||key==='bank'){
   const title=key==='focus'?labels('Начать с упражнения','Starting exercise'):labels('Техника игры','Playing technique');
-  dialog(title,value.map(o=>'<button class="option '+(o.value===draft[key]?'selected':'')+(key==='focus'?' catalog-picker':'')+'" data-plan-option="'+o.value+'">'+(key==='focus'?'<span>'+o.label+'</span>'+lessonArt(getExercise(lessonOptions(draft.route,strings)[o.value].exercise,strings),strings):o.label)+'</button>').join(''));
+  dialog(title,value.map(o=>'<button class="option '+(o.value===draft[key]?'selected':'')+(key==='focus'?' catalog-picker':'')+'" data-plan-option="'+o.value+'">'+(key==='focus'?'<span class="picker-copy"><strong>'+o.label+'</strong><small>'+lessonOptions(draft.route,strings)[o.value].bpm+' BPM</small></span>'+lessonArt(getExercise(lessonOptions(draft.route,strings)[o.value].exercise,strings),strings):o.label)+'</button>').join(''));
   $('dialogContent').querySelectorAll('[data-plan-option]').forEach(b=>b.onclick=()=>{draft[key]=key==='focus'?Number(b.dataset.planOption):b.dataset.planOption;if(key==='focus')draft.bpm=lessonOptions(draft.route,strings)[draft.focus].bpm;closeDialog();renderPlan();});return;
  }
  if(key==='minutes'){
