@@ -3,7 +3,7 @@ test('real snare audition stays in setup and cancels on navigation',async({page}
  test.skip(!process.env.PULSE_SOUND_BANKS,'Requires prepared recordings');
  await page.addInitScript(()=>{window.__snareStarts=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.numberOfChannels===2)window.__snareStarts++;return start.apply(this,args);};});
  await page.goto('/?instrument=drums&lang=ru');
- await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await page.locator('#trainingBtn').click();await page.locator('#drumBrowseExercises').click();await page.locator('[data-mode=steady]').click();
  await page.locator('#bpm').fill('60');await page.locator('#bpm').press('Tab');
  const before=await page.evaluate(()=>JSON.stringify(localStorage));
  const recording=page.waitForResponse(r=>r.url().includes('/muldjord/snare-')&&r.ok());
