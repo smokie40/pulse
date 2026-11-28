@@ -91,7 +91,7 @@ test('failed final mixed stage keeps its instructions and retries without resett
  const capture=engine.capture.getMockImplementation();
  engine.capture.mockImplementationOnce(async(...args)=>({...await capture(...args),liveCount:8}));
  await $('calStart').onclick();
- expect(verified()).toBe(false);expect($('calCounter').textContent).toBe('7 / 7');expect($('calFeedback').textContent).toContain('8 / 10');
+ expect(verified()).toBe(false);expect($('calCounter').textContent).toBe('6 / 7');expect($('calFeedback').textContent).toContain('8 / 10');
  expect($('calCurrent').innerHTML).toContain('id="calLive">10');expect($('calStart').textContent).toContain('Повторить');
  await $('calStart').onclick();expect(verified()).toBe(true);expect(engine.capture.mock.calls.slice(-2).map(x=>x[0])).toEqual(['mixed','mixed']);
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
@@ -106,5 +106,14 @@ test('training click is a distinct green operation before latency and Done exits
  const pending=$('calStart').onclick();await Promise.resolve();await Promise.resolve();expect($('calSteps').innerHTML).toContain('0/0 ✓');expect(($('calSteps').innerHTML.match(/done/g)||[]).length).toBe(5);expect(verified()).toBe(false);finish();await pending;
  await $('calStart').onclick();await $('calStart').onclick();expect(verified()).toBe(true);
  await $('calStart').onclick();expect(onDone).toHaveBeenCalledOnce();expect(engine.disableMic).not.toHaveBeenCalled();expect(verified()).toBe(true);
+ }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
+});
+
+test('failed storage write does not claim the profile was saved',async()=>{
+ vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
+ try{
+ const storage={readCalibration:()=>null,saveCalibration:vi.fn(()=>false),readMicWanted:()=>false,saveMicWanted:()=>true};
+ const {$,verified}=fixture({storage});for(let i=0;i<7;i++)await $('calStart').onclick();
+ expect(verified()).toBe(true);expect($('calCurrent').innerHTML).toContain('Профиль действует до закрытия страницы.');expect($('calCurrent').innerHTML).not.toContain('Профиль сохранён автоматически.');
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
 });

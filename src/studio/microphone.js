@@ -58,7 +58,7 @@ function renderLab(){const {page,guidePurpose,guideReturnSetup,verified,volume,s
  const count=rows.filter(r=>r.record).length;
  renderFeedback(pass);
  $('calPhase').textContent=pass?'':t(profile?'padValidatePhase':'padLearnPhase');
- $('calCounter').textContent=count+' / 7';
+ $('calCounter').textContent=(profile?rows.filter(r=>r.done).length:count)+' / 7';
  $('calSteps').innerHTML='<div class="cal-track cal-seven">'+rows.map((r,k)=>'<button data-stage="'+r.i+'" '+(r.disabled?'disabled':'')+' class="'+(r.current?'current ':'')+(r.done?'done':r.failed?'failed':'')+'">'+String(k+1).padStart(2,'0')+'<br>'+r.label+(r.result?'<span class="cal-stage-result">'+r.result+'</span>':'')+'</button>').join('')+'</div>';
  $('calCurrent').innerHTML=pass&&!calBusy?'<strong class="cal-complete">'+t(ready?'calComplete':'calRecognitionComplete')+'</strong><p>'+t(profileSaved?'calAutoSaved':'calNotSaved')+'</p>':'<span class="tag">'+stageTitle(stage)+'</span><strong id="calLive">'+(calBusy?calLive:targets[stage])+'</strong><span class="cal-count-label">'+t(calBusy?(profile?'calDetected':'calPreliminary'):'calExpected')+'</span><p>'+t('stageInstructions')[stage]+'</p>';
  $('calStart').textContent=calBusy?calCountdown:pass?t('calDone'):learnFailed||calResults[stage]||feedback?.kind==='interrupted'?t('calRetryStage')+' · '+stageTitle(stage):feedback?t('calNextStage')+' · '+stageTitle(stage):t('stageStart');
