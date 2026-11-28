@@ -39,7 +39,7 @@ for(const instrument of ['bass4','bass5','drums'])for(const width of [390,1440])
    await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();await page.locator('[data-rating=clean]').click();await shot('exercise-results','#results');
    await page.locator('#libraryBtn').click();await shot('free','#free');await page.locator('[data-free-backing=double-kick]').click();await shot('free-backing','#free');
    await page.locator('#settingsBtn').click();await shot('free-settings','#overlay');await page.locator('#close').click();
-   await page.locator('[data-free-backing=off]').click();await page.locator('[data-free-param=countIn]').selectOption('0');await page.locator('#freeStart').click();await expect(page.locator('#liveTab .free-live-grid .active')).toBeVisible();await page.waitForTimeout(2000);await shot('free-live','#playing');
+   await page.locator('[data-free-backing=off]').click();await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();await page.locator('#freeStart').click();await expect(page.locator('#liveTab .free-live-grid .active')).toBeVisible();await page.waitForTimeout(2000);await shot('free-live','#playing');
    await page.locator('#stop').click();await shot('free-results','#results');await page.locator('#progressBtn').click();await shot('progress','#progress');
   }
   expect(errors).toEqual([]);
