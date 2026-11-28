@@ -54,3 +54,12 @@ const modeCriteria={
 };
 export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],criteria[e.id]?.[i]].filter(Boolean).join(' ');}
 export function nextTempo(record,rating){const start=record.initialBpm??record.bpm;const stable=start===record.bpm&&!(record.points?.some(p=>p.bpm!==start));return Math.max(30,Math.min(300,start+(rating==='hard'?-5:rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&record.mode!=='ladder'?5:0)));}
+
+const instructions={
+ accent:['Играй все ноты ровно. Усиливай только ноты со знаком >; через такт акцент сдвигается на следующую ноту каждой доли.','Play all notes evenly. Accentuate only > notes; each bar the accent moves to the next subdivision.'],
+ ghost:['Запомни рисунок. В тишине продолжай считать и играть; проверь совпадение с вернувшимся кликом.','Memorize the pattern. Keep counting and playing through silence; check alignment when the click returns.'],
+ ladder:['Темп повышается через четыре такта. Остановись, если исчезает чистота или появляется напряжение.','Tempo increases every four bars. Stop if clarity drops or tension appears.'],
+ burst:['Два такта восьмыми, два шестнадцатыми. Не ускоряй основной пульс.','Two bars of eighths, two of sixteenths; keep the beat constant.'],
+ morph:['Меняй длительности через два такта, сохраняя пульс.','Change subdivisions every two bars while keeping the beat.']
+};
+export function modeInstruction(mode,lang){return instructions[mode]?.[lang==='ru'?0:1]??'';}
