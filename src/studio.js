@@ -80,7 +80,7 @@ function renderBacking(){
  backingButton.setAttribute('aria-pressed',String(drumBacking.enabled));
  const foot=footTask();backingOff.hidden=foot;backingButton.disabled=backingButton.disabled||foot;bassMix.hidden=!available||!drumBacking.enabled;$('bassMixLabel').textContent=lang==='ru'?'Бас':'Bass';$('drumBassLevel').value=drumBacking.volume;$('drumBassValue').textContent=drumBacking.volume+'%';
  $('drumBassLevel').disabled=runtime.starting||runtime.active;
- if(navigation.page==='setup'&&available&&foot){for(const id of ['timeSignature','prevPattern','nextPattern','patternBtn'])$(id).disabled=true;$('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
+ if(navigation.page==='setup'&&available&&foot){$('settingsBtn').disabled=true;$('setupMic').disabled=true;for(const id of ['timeSignature','prevPattern','nextPattern','patternBtn'])$(id).disabled=true;$('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
  if(navigation.page==='setup'&&footTask()){
   $('setup').querySelector('h1').textContent=lang==='ru'?'Двойная педаль под басовый рифф':'Double kick over bass riff';
   $('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'Играй шестнадцатые ногами R/L. Сохраняй ровную атаку независимо от риффа.':'Alternate R/L feet on sixteenths; keep the attacks even independently of the riff.';
@@ -93,6 +93,8 @@ document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==refe
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
 window.addEventListener('pagehide',()=>drumReference.stop());
 
+const clickMix=document.createElement('label');clickMix.className='drum-click-mix';clickMix.innerHTML='<span id="drumClickLabel"></span><input id="drumClickLevel" type="range" min="0" max="100"><output id="drumClickValue"></output>';scoreActions.insertBefore(clickMix,referenceButton);
+$('drumClickLevel').oninput=e=>{drumReference.stop();const value=Number(e.target.value);practice.patch({volume:value});engine.configureSound(config());microphone.reset();persist();$('drumClickValue').textContent=value+'%';};
 const freeModes=document.createElement('section');freeModes.id='drumFreeModes';freeModes.className='drum-free-modes';$('setup').querySelector('.setup-parameters').after(freeModes);
 const stickingGuide=document.createElement('button');stickingGuide.type='button';stickingGuide.id='stickingGuide';stickingGuide.className='ensemble-option';$('setup').querySelector('.pattern-nav').before(stickingGuide);
 stickingGuide.onclick=()=>{runtime.showSticking=!runtime.showSticking;render();};
@@ -102,7 +104,9 @@ function renderFreeControls(){
  $('setup').querySelector('.pattern-nav').hidden=free&&!runtime.showSticking;
  stickingGuide.textContent=lang==='ru'?'Аппликатура рук':'Sticking guide';stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
  browse.textContent=lang==='ru'?'Отдельное упражнение':'Single exercise';
+ clickMix.hidden=!free||!setupVisible;
  if(!free||!setupVisible)return;
+ $('drumClickLabel').textContent=lang==='ru'?'Метроном':'Metronome';$('drumClickLevel').value=config().volume;$('drumClickValue').textContent=config().volume+'%';$('drumClickLevel').disabled=runtime.starting||runtime.active;
  $('setup').querySelector('.legend').textContent=runtime.showSticking?t('legend'):(lang==='ru'?'Ритмическая сетка · играй свой рисунок':'Rhythm grid · play your own pattern');
  const cfg=config();$('setup').querySelector('h1').textContent=lang==='ru'?'Свободная практика':'Free practice';$('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'':' ';
  $('setup').querySelector('[data-t=intro]').hidden=true;
@@ -132,7 +136,7 @@ function render(){
  ['ru','en'].forEach(l=>{$(l).classList.toggle('on',l===lang);$(l).setAttribute('aria-pressed',l===lang);});
  setup.renderFields();
  views[navigation.page]?.();
- document.querySelector('.legend').textContent=t('legend');
+ $('setup').querySelector('.legend').textContent=t('legend');
  setBpm(practice.values.bpm,false);
  $('soundBtn').title=$('soundBtn').ariaLabel=t('sound');$('labBtn').title=$('labBtn').ariaLabel=t('micToolLabel');
  $('settingsBtn').title=$('settingsBtn').ariaLabel=t('settings');
