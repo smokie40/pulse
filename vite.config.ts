@@ -11,5 +11,5 @@ export default defineConfig({
    return html.replaceAll('__PULSE_VERSION__',pkg.version).replaceAll('__PULSE_REVISION__',revision);
   }
  }],
- build:{rollupOptions:{input:{main:'index.html',legacy:'legacy.html'}}}
+ build:{rollupOptions:{input:{main:'index.html',legacy:'legacy.html',bass:'bass.html'}}}
 });
