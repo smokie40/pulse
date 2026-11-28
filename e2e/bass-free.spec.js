@@ -75,3 +75,27 @@ test('consistent parameter dialogs, readable mode grid and visible start',async(
  await page.locator('#trainingBtn').click();await page.locator('[data-route=groove]').click();await page.locator('#planPattern').click();
  const selected=page.locator('.catalog-picker.selected');await expect(selected).toHaveCount(1);const svg=selected.locator('svg');await expect(svg).toHaveCSS('color','rgb(241, 240, 237)');expect((await svg.boundingBox()).width).toBeGreaterThan(300);
 });
+
+test('ready bass pattern remains a free, ungraded session with three independent sounds',async({page})=>{
+ test.skip(!process.env.PULSE_SOUND_BANKS,'Requires real recordings');test.setTimeout(90000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('#freePattern').click();await page.locator('[data-free-group=metal]').click();await page.locator('[data-free-exercise=low-b-gallop]').click();
+ await expect(page.locator('#freePatternName')).toHaveText('Галоп на B');await expect(page.locator('#freePatternScore .cell b')).toHaveCount(12);
+ await expect(page.locator('[data-free-param=beats]')).toBeDisabled();await expect(page.locator('[data-free-param=sub]')).toBeDisabled();
+ await expect(page.locator('[data-free-mode=burst]')).toHaveCount(0);await expect(page.locator('#freeReferenceLevel')).toHaveValue('70');
+ await page.locator('[data-free-backing=double-kick]').click();await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
+ await page.locator('#freeBpm').fill('160');await page.locator('#freeBpm').press('Tab');
+ const files=[];page.on('response',r=>{if(r.ok()&&r.url().includes('/soundbanks/prototype/'))files.push(r.url());});
+ await page.locator('#freeStart').click();await expect(page.locator('#liveTab .cell.active')).toHaveCount(5,{timeout:60000});
+ await expect(page.locator('#liveTab .cell b')).toHaveCount(12);await expect(page.locator('#liveTab .free-live-grid')).toHaveCount(0);
+ await expect(page.locator('#liveModeLabel')).toContainText('Галоп на B');await expect(page.locator('#libraryBtn')).toHaveAttribute('aria-current','page');
+ expect(files.some(u=>u.includes('/muldjord/'))).toBe(true);expect(files.some(u=>u.includes('/bass-pick/'))).toBe(true);
+ for(const [id,v] of [['liveVolume','0'],['liveBackingVolume','25'],['liveReferenceVolume','0']])await page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},v);
+ await expect(page.locator('#liveVolumeValue')).toHaveText('0%');await expect(page.locator('#liveBackingValue')).toHaveText('25%');await expect(page.locator('#liveReferenceValue')).toHaveText('0%');
+ await page.locator('#liveReferenceVolume').evaluate(el=>{el.value='70';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#liveReferenceValue')).toHaveText('70%');
+ await expect.poll(async()=>Number((await page.locator('#liveTimer').textContent()).split(':')[1])).toBeGreaterThanOrEqual(3);
+ await page.locator('#stop').click();await expect(page.locator('#resultSummary')).toContainText('Галоп на B');await expect(page.locator('#resultAnalysis')).toBeHidden();
+ const row=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse.bass.history.v1'))[0]);expect(row.kind).toBe('free');expect(row.exercise).toBe('low-b-gallop');expect(row.rating).toBeNull();
+ await page.locator('#back').click();await expect(page.locator('#freePatternName')).toHaveText('Галоп на B');await page.locator('#freeOwn').click();await expect(page.locator('#freePatternDetail')).toBeHidden();await expect(page.locator('[data-free-param=beats]')).toBeEnabled();await expect(page.locator('#freeReferenceLevel')).toHaveCount(0);expect(errors).toEqual([]);
+});
