@@ -69,14 +69,14 @@ export function practiceSubdivisions(exercise,mode){
  return mode==='burst'?[2,4]:mode==='morph'?[2,3,4,6]:[exercise.sub];
 }
 export async function preparePracticeSound(engine,options,signal,onProgress){
- const {exercise,strings,mode,bassBank,referenceVolume=0,drumVolume=0,accompaniment='groove'}=options;
+ const {exercise,strings,mode,bassBank='bass-pick',referenceVolume=0,drumVolume=0,accompaniment='groove'}=options;
  if(!exercise&&referenceVolume)throw new Error('Free practice has no target recording');
- if(!referenceVolume&&!drumVolume)return null;
+ if(!referenceVolume&&!drumVolume&&!options.referenceEnabled)return null;
  await engine.init();signal.throwIfAborted();
  const ctx=engine.ctx,base=new URL('soundbanks/prototype/',document.baseURI);
  const manifest=await loadManifest(new URL('manifest.json',base),signal);
  const providers=[];
- if(referenceVolume)providers.push({id:bassBank,volume:referenceVolume,provider:bassPartProvider(exercise,strings,mode)});
+ if(referenceVolume||options.referenceEnabled)providers.push({id:bassBank,volume:referenceVolume,provider:bassPartProvider(exercise,strings,mode)});
  if(drumVolume){
   const cache=new Map();
   providers.push({id:'muldjord',volume:drumVolume,provider:(bar,sub)=>{
@@ -98,6 +98,6 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
    const player=new SamplePlayer(ctx,loaded,master,entry.volume/100);
    players.push(player);byBank.set(entry.id,player);layers.push(new ScorePlayback(player,entry.provider));
   }
-  return {layer:new LayerGroup(ctx,layers),setDrums(value){byBank.get('muldjord')?.setVolume(Math.max(0,Math.min(100,value))/100);},setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){for(const p of players)p.dispose();master.disconnect();}};
+  return {layer:new LayerGroup(ctx,layers),setReference(value){byBank.get(bassBank)?.setVolume(Math.max(0,Math.min(100,value))/100);},setDrums(value){byBank.get('muldjord')?.setVolume(Math.max(0,Math.min(100,value))/100);},setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){for(const p of players)p.dispose();master.disconnect();}};
  }catch(error){for(const p of players)p.dispose();master.disconnect();throw error;}
 }
