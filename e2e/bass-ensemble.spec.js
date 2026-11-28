@@ -34,3 +34,26 @@ test('quarter-note bass shows all independent double-kick subdivisions',async({p
  await expect(page.locator('#setupTab .kick-between')).toHaveCount(12);
  expect(await page.locator('#setupTab .kick-mark').evaluateAll(rows=>rows.map(row=>row.textContent.length))).toEqual([4,4,4,4]);
 });
+
+test('musical tasks are discoverable at first glance and backing options are above the score',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#libraryBtn').click();
+  await expect(page.getByRole('heading',{name:'Играть с барабанами'})).toBeInViewport();
+  await expect(page.locator('[data-music=double-kick]')).toBeInViewport();
+  await page.locator('[data-music=double-kick]').click();
+  await expect(page.locator('[data-backing=double-kick]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('[data-backing=off]')).toBeVisible();
+  expect((await page.locator('.ensemble-controls').boundingBox()).y).toBeLessThan((await page.locator('#setupTab').boundingBox()).y);
+  await expect(page.locator('#setupTab .kick-mark').first()).toBeVisible();
+  await page.locator('[data-backing=off]').click();await expect(page.locator('#setupTab .kick-mark')).toHaveCount(0);
+  await page.locator('[data-backing=groove]').click();await expect(page.locator('#setupTab .kick-mark').first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.screenshot({path:'test-results/bass-ensemble-'+width+'.png',fullPage:true});
+  await page.locator('#trainingBtn').click();await page.locator('[data-route=hands]').click();
+  await expect(page.locator('#dailySteps .step-score svg')).toHaveCount(4);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.screenshot({path:'test-results/bass-plan-'+width+'.png',fullPage:true});
+ }
+});
