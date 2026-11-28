@@ -7,15 +7,16 @@ export function mountBassWorkspace(){
  const header=doc.querySelector('.top').cloneNode(true);
  header.querySelector('#labBtn').remove();header.querySelector('#buildVersion').textContent=document.documentElement.dataset.version;
  header.querySelector('#buildVersion').title=document.documentElement.dataset.version;
- const training=clone('training');training.querySelector('#dailyPlan').remove();
+ const training=clone('training');const plan=training.querySelector('#dailyPlan');
+ for(const id of ['planMic','probeAction','autoFocus','recommendationReason','levelInfo','planNotice','routeLegend'])plan.querySelector('#'+id)?.remove();
  const home=training.querySelector('#welcomeTempo');home.hidden=false;
  home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
  home.querySelector('#homeViewPlan').remove();home.querySelector('#homeCancel').remove();
  const library=clone('library'),setup=clone('setup'),playing=clone('playing'),results=clone('results'),progress=clone('progress');
- setup.querySelector('#setupMic').remove();setup.querySelector('#stageCue').remove();setup.querySelector('#stagePrep').remove();
+ setup.querySelector('#setupMic').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
  setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
- setup.querySelector('#setupLegend').insertAdjacentHTML('afterend','<button id="previewBass" class="text-action" type="button" aria-pressed="false" hidden></button>');
+ setup.querySelector('#setupLegend').insertAdjacentHTML('afterend','<div class="bass-score-actions"><button id="previewBass" class="text-action" type="button" aria-pressed="false" hidden></button><button id="bassAccompaniment" class="text-action" type="button"></button></div>');
  setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
  setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro p').id='exerciseHint';
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
@@ -28,7 +29,7 @@ export function mountBassWorkspace(){
  results.querySelector('#resultAnalysis').innerHTML='<section class="skill-review"><p id="selfQuestion"></p><div class="bass-ratings"><button class="text-action" data-rating="clean"></button><button class="text-action" data-rating="okay"></button><button class="text-action" data-rating="hard"></button></div></section>';
  results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
  results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;
- for(const id of ['progressRange','progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','progressSkillSection','activitySection','historyMore','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
+ for(const id of ['progressRange','progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','activitySection','historyMore','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
  progress.querySelector('.analytics-filters').remove();progress.querySelector('[data-t="historyLimit"]').remove();
  progress.querySelector('.history-tools').remove();progress.querySelector('.history-section').insertAdjacentHTML('beforeend','<p id="storageWarning" role="status"></p>');
  progress.querySelector('.page-intro p').id='progressIntro';
