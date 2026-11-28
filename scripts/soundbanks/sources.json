@@ -1,0 +1,98 @@
+{
+  "bass": {
+    "repository": "sfzinstruments/karoryfer.black-and-blue-basses",
+    "revision": "6e7d674cdb41be7a54dbccb15472401ad01099b9",
+    "release": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/releases/download/v1.001/Black_And_Blue_Basses_1001.zip",
+    "license": "CC0-1.0",
+    "author": "Karoryfer Samples",
+    "licensePath": "license",
+    "sfzPitchOffset": 12,
+    "notes": [
+      23,
+      26,
+      28,
+      30,
+      31,
+      33,
+      35
+    ],
+    "banks": [
+      {
+        "id": "bass-finger",
+        "maps": [
+          {
+            "path": "Programs/maps/darkblack_reg_mf_map.sfz",
+            "min": 1,
+            "max": 95
+          },
+          {
+            "path": "Programs/maps/darkblack_reg_f_map.sfz",
+            "min": 96,
+            "max": 127
+          }
+        ]
+      },
+      {
+        "id": "bass-pick",
+        "maps": [
+          {
+            "path": "Programs/maps/babyblue_reg_f_map.sfz",
+            "min": 1,
+            "max": 95
+          },
+          {
+            "path": "Programs/maps/babyblue_reg_ff_map.sfz",
+            "min": 96,
+            "max": 127
+          }
+        ]
+      }
+    ]
+  },
+  "drums": {
+    "repository": "freepats/muldjordkit",
+    "revision": "719fe72bc6693b94f1229674e202881145ab44ed",
+    "release": "https://github.com/freepats/muldjordkit/releases/download/2020-10-18/MuldjordKit-SFZ%2BFLAC-20201018.7z",
+    "license": "CC-BY-4.0",
+    "author": "Lars Muldjord; stereo adaptation by FreePats (Roberto)",
+    "attribution": "Drum samples provided by DrumGizmo.org.",
+    "licensePath": "LICENSE.txt",
+    "map": "MuldjordKit 20201018.sfz",
+    "voices": [
+      {
+        "voice": "kick",
+        "key": 48,
+        "side": "left"
+      },
+      {
+        "voice": "kick",
+        "key": 49,
+        "side": "right"
+      },
+      {
+        "voice": "snare",
+        "key": 50
+      },
+      {
+        "voice": "closed-hat",
+        "key": 52
+      },
+      {
+        "voice": "open-hat",
+        "key": 53
+      }
+    ],
+    "layers": [
+      {
+        "probe": 65,
+        "min": 1,
+        "max": 89
+      },
+      {
+        "probe": 110,
+        "min": 90,
+        "max": 127
+      }
+    ]
+  }
+}
