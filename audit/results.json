@@ -639,5 +639,501 @@
         "p95": 8.99
       }
     }
-  }
+  },
+  "holdoutRhythm": {
+    "seed": 826193,
+    "count": 13312,
+    "notesTotal": 851968,
+    "eventsTotal": 851651,
+    "summary": {
+      "ideal": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          100,
+          100,
+          100
+        ],
+        "overlap": 0
+      },
+      "jitter5": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          98.2,
+          98.32,
+          98.32
+        ],
+        "overlap": 0
+      },
+      "jitter15": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          99.18,
+          99.18,
+          99.57
+        ],
+        "wrongMatches": [
+          204,
+          204,
+          191
+        ],
+        "meanScore": [
+          86.78,
+          88.85,
+          88.85
+        ],
+        "overlap": 1405
+      },
+      "jitter30": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          91.35,
+          91.35,
+          93.59
+        ],
+        "wrongMatches": [
+          2887,
+          2887,
+          2913
+        ],
+        "meanScore": [
+          66.91,
+          73.78,
+          73.78
+        ],
+        "overlap": 5311
+      },
+      "bias25": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          96.88,
+          96.88,
+          96.88
+        ],
+        "wrongMatches": [
+          2016,
+          2016,
+          2016
+        ],
+        "meanScore": [
+          65.55,
+          71.11,
+          71.11
+        ],
+        "overlap": 8064
+      },
+      "alternating20": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          75.14,
+          78.61,
+          78.61
+        ],
+        "overlap": 3968
+      },
+      "drift": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          90.67,
+          90.67,
+          90.67
+        ],
+        "wrongMatches": [
+          5824,
+          5824,
+          5824
+        ],
+        "meanScore": [
+          67.45,
+          73.46,
+          73.46
+        ],
+        "overlap": 6240
+      },
+      "dropout": {
+        "runs": 1024,
+        "truth": 58832,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          89.77,
+          94.57,
+          94.57
+        ],
+        "overlap": 0
+      },
+      "duplicates": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          91.1,
+          95.32,
+          95.32
+        ],
+        "overlap": 0
+      },
+      "detectorNoise": {
+        "runs": 1024,
+        "truth": 62354,
+        "identityRecall": [
+          99.87,
+          99.87,
+          99.87
+        ],
+        "wrongMatches": [
+          87,
+          87,
+          125
+        ],
+        "meanScore": [
+          88.61,
+          92.97,
+          92.97
+        ],
+        "overlap": 193
+      },
+      "latencyError": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          84.7,
+          86.42,
+          86.42
+        ],
+        "overlap": 445
+      },
+      "mixed": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          99,
+          99,
+          99.44
+        ],
+        "wrongMatches": [
+          263,
+          263,
+          249
+        ],
+        "meanScore": [
+          88.64,
+          90.59,
+          90.59
+        ],
+        "overlap": 1483
+      },
+      "tempoChange": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          99.49,
+          99.49,
+          99.78
+        ],
+        "wrongMatches": [
+          114,
+          114,
+          106
+        ],
+        "meanScore": [
+          90.06,
+          91.56,
+          91.56
+        ],
+        "overlap": 925
+      }
+    },
+    "marginExample": {
+      "oneHitClearlyPreferred": [
+        {
+          "note": 0,
+          "hit": 0,
+          "margin": 0.24843748505835483
+        }
+      ],
+      "oneHitMidpointTie": [
+        {
+          "note": 0,
+          "hit": 0,
+          "margin": 0
+        }
+      ]
+    }
+  },
+  "scoreExamples": [
+    {
+      "bpm": 50,
+      "errorMs": 0,
+      "v2": 100,
+      "v3": 100
+    },
+    {
+      "bpm": 50,
+      "errorMs": 5,
+      "v2": 99.3,
+      "v3": 99
+    },
+    {
+      "bpm": 50,
+      "errorMs": 10,
+      "v2": 97.1,
+      "v3": 96.2
+    },
+    {
+      "bpm": 50,
+      "errorMs": 20,
+      "v2": 89,
+      "v3": 86.3
+    },
+    {
+      "bpm": 50,
+      "errorMs": 30,
+      "v2": 77,
+      "v3": 73.7
+    },
+    {
+      "bpm": 50,
+      "errorMs": 40,
+      "v2": 62.9,
+      "v3": 61.2
+    },
+    {
+      "bpm": 50,
+      "errorMs": 50,
+      "v2": 48.4,
+      "v3": 50.2
+    },
+    {
+      "bpm": 100,
+      "errorMs": 0,
+      "v2": 100,
+      "v3": 100
+    },
+    {
+      "bpm": 100,
+      "errorMs": 5,
+      "v2": 98.4,
+      "v3": 98.4
+    },
+    {
+      "bpm": 100,
+      "errorMs": 10,
+      "v2": 93.7,
+      "v3": 93.9
+    },
+    {
+      "bpm": 100,
+      "errorMs": 20,
+      "v2": 77.1,
+      "v3": 79.5
+    },
+    {
+      "bpm": 100,
+      "errorMs": 30,
+      "v2": 55.7,
+      "v3": 63.3
+    },
+    {
+      "bpm": 100,
+      "errorMs": 40,
+      "v2": 35.3,
+      "v3": 49.2
+    },
+    {
+      "bpm": 100,
+      "errorMs": 50,
+      "v2": 19.7,
+      "v3": 38.3
+    },
+    {
+      "bpm": 140,
+      "errorMs": 0,
+      "v2": 100,
+      "v3": 100
+    },
+    {
+      "bpm": 140,
+      "errorMs": 5,
+      "v2": 98,
+      "v3": 98.2
+    },
+    {
+      "bpm": 140,
+      "errorMs": 10,
+      "v2": 92.2,
+      "v3": 93.3
+    },
+    {
+      "bpm": 140,
+      "errorMs": 20,
+      "v2": 72.2,
+      "v3": 77.7
+    },
+    {
+      "bpm": 140,
+      "errorMs": 30,
+      "v2": 48,
+      "v3": 60.7
+    },
+    {
+      "bpm": 140,
+      "errorMs": 40,
+      "v2": 27.1,
+      "v3": 46.5
+    },
+    {
+      "bpm": 140,
+      "errorMs": 50,
+      "v2": 13,
+      "v3": 35.7
+    },
+    {
+      "bpm": 200,
+      "errorMs": 0,
+      "v2": 100,
+      "v3": 100
+    },
+    {
+      "bpm": 200,
+      "errorMs": 5,
+      "v2": 97.7,
+      "v3": 98.1
+    },
+    {
+      "bpm": 200,
+      "errorMs": 10,
+      "v2": 91,
+      "v3": 92.9
+    },
+    {
+      "bpm": 200,
+      "errorMs": 20,
+      "v2": 68.6,
+      "v3": 76.6
+    },
+    {
+      "bpm": 200,
+      "errorMs": 30,
+      "v2": 42.8,
+      "v3": 59.2
+    },
+    {
+      "bpm": 200,
+      "errorMs": 40,
+      "v2": 22.1,
+      "v3": 44.9
+    },
+    {
+      "bpm": 200,
+      "errorMs": 50,
+      "v2": 9.5,
+      "v3": 34.3
+    },
+    {
+      "bpm": 240,
+      "errorMs": 0,
+      "v2": 100,
+      "v3": 100
+    },
+    {
+      "bpm": 240,
+      "errorMs": 5,
+      "v2": 97.3,
+      "v3": 97.5
+    },
+    {
+      "bpm": 240,
+      "errorMs": 10,
+      "v2": 89.5,
+      "v3": 90.7
+    },
+    {
+      "bpm": 240,
+      "errorMs": 20,
+      "v2": 64.2,
+      "v3": 70.9
+    },
+    {
+      "bpm": 240,
+      "errorMs": 30,
+      "v2": 36.9,
+      "v3": 52
+    },
+    {
+      "bpm": 240,
+      "errorMs": 40,
+      "v2": 17,
+      "v3": 37.9
+    },
+    {
+      "bpm": 240,
+      "errorMs": 50,
+      "v2": 6.3,
+      "v3": 28.1
+    }
+  ]
 }
