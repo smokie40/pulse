@@ -1,21 +1,31 @@
 import {test,expect} from '@playwright/test';
-async function openBass(page,strings=4){await page.goto('/bass.html?instrument=bass'+strings);await page.locator('#bassPracticeBtn').click();}
-test('instrument selection in common header opens full workspace',async({page})=>{
+async function openBass(page,strings=4){await page.goto('/bass.html?instrument=bass'+strings);await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();}
+async function pattern(page,id){await page.locator('#patternBtn').click();await page.locator('[data-pattern="'+id+'"]').click();}
+test('bass shares Pulse navigation and setup composition',async({page})=>{
  await page.goto('/');await page.locator('#instrumentSelect').selectOption('bass4');
- await expect(page).toHaveURL(/bass\.html/);
- await expect(page.locator('#bassTraining')).toBeVisible();
- await page.locator('#bassPracticeBtn').click();
- await page.getByRole('button',{name:'Хроматика 1–2–3–4',exact:true}).click();
+ await expect(page).toHaveURL(/bass\.html/);await expect(page.locator('#training')).toBeVisible();
+ await page.locator('#libraryBtn').click();await expect(page.locator('#library')).toBeVisible();
+ await expect(page.locator('.choice-tile[data-mode]')).toHaveCount(6);
+ await page.locator('[data-mode=steady]').click();await pattern(page,'chromatic');
+ await expect(page.locator('#patternText')).toHaveText('Хроматика 1–2–3–4');
  await expect(page.locator('#setupTab .cell b')).toHaveCount(16);
  await page.locator('#plus').click();await expect(page.locator('#bpm')).toHaveValue('61');
- await page.locator('#en').click();await expect(page.locator('#exerciseTitle')).toHaveText('Chromatic 1–2–3–4');
+ await page.locator('#en').click();await expect(page.locator('#patternText')).toHaveText('Chromatic 1–2–3–4');
  await page.locator('#instrumentSelect').selectOption('drums');await expect(page.locator('#trainingBtn')).toBeVisible();
 });
-test('mobile bass exercise selection',async({page})=>{
- await page.setViewportSize({width:390,height:844});await openBass(page);
- await page.locator('#exerciseSelect').selectOption('gallop');
+test('desktop setup keeps start visible without sidebar',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await openBass(page,5);
+ await expect(page.locator('#start')).toBeInViewport();
+ await expect(page.locator('.bass-layout,.bass-library,.bass-settings')).toHaveCount(0);
+ await expect(page.locator('#setup .setup-parameters')).toBeVisible();
+ await expect(page.locator('#setup .setup-parameter-strip')).toBeVisible();
+ await page.screenshot({path:'test-results/bass-desktop-setup.png'});
+});
+test('mobile bass uses the same pattern dialog',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await openBass(page);await pattern(page,'gallop');
  await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(4);
- await expect(page.locator('#exerciseTitle')).toHaveText('Галоп');
+ await expect(page.locator('#patternText')).toHaveText('Галоп');
+ await expect(page.locator('#start')).toBeVisible();
 });
 test('live tempo, pause and history without microphone',async({page})=>{
  await openBass(page);await page.locator('#bpm').fill('240');await page.locator('#start').click();
@@ -26,32 +36,26 @@ test('live tempo, pause and history without microphone',async({page})=>{
  await expect(page.locator('#livePlus')).toBeDisabled();await page.locator('#pause').click();
  await expect(page.locator('#pause')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#liveTimer')).not.toHaveText('1:00',{timeout:10000});
- await page.locator('#stop').click();await expect(page.locator('#bassResult')).toBeVisible();
+ await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
  await page.locator('[data-rating="clean"]').click();await expect(page.locator('#recommendation')).toContainText('246 BPM');
- await page.reload();await page.locator('#bassProgressBtn').click();await expect(page.locator('#historyRows')).toContainText('Чисто и уверенно');
+ await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('Чисто и уверенно');
 });
 test('five strings and instrument preference persist',async({page})=>{
- await openBass(page,5);
- await expect(page.locator('#setupTab .string')).toHaveText(['G','D','A','E','B']);
- await page.getByRole('button',{name:'Хроматика по пяти струнам',exact:true}).click();
- await expect(page.locator('#setupTab .cell b')).toHaveCount(32);
- await page.goto('/');await expect(page.locator('#instrumentSelect')).toHaveValue('bass5');await page.locator('#bassPracticeBtn').click();
- await page.getByRole('button',{name:'Галоп на B',exact:true}).click();await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(4);
- await page.locator('#instrumentSelect').selectOption('bass4');await page.locator('#bassPracticeBtn').click();
- await expect(page.locator('#setupTab .string')).toHaveCount(4);
- await expect(page.getByRole('button',{name:'Галоп на B',exact:true})).toHaveCount(0);
+ await openBass(page,5);await expect(page.locator('#setupTab .string')).toHaveText(['G','D','A','E','B']);
+ await pattern(page,'five-chromatic');await expect(page.locator('#setupTab .cell b')).toHaveCount(32);
+ await page.goto('/');await expect(page.locator('#instrumentSelect')).toHaveValue('bass5');
+ await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await pattern(page,'low-b-gallop');await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(4);
+ await page.locator('#instrumentSelect').selectOption('bass4');await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await expect(page.locator('#setupTab .string')).toHaveCount(4);await page.locator('#patternBtn').click();
+ await expect(page.locator('[data-pattern=low-b-gallop]')).toHaveCount(0);
 });
-test('legacy four-string history stays separate from five-string history',async({page})=>{
- await openBass(page);
- await page.evaluate(()=>localStorage.setItem('pulse.bass.history.v1',JSON.stringify([
- {id:'old',exercise:'quarters',bpm:70,seconds:60,at:1,rating:'clean'},
- {id:'new',exercise:'quarters',strings:5,bpm:100,seconds:60,at:2,rating:'hard'}
- ])));
- await page.reload();await page.locator('#bassProgressBtn').click();await expect(page.locator('#historyRows')).toContainText('70 BPM');
- await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
- await page.locator('#instrumentSelect').selectOption('bass5');await page.locator('#bassProgressBtn').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');
+test('legacy history stays separate',async({page})=>{
+ await openBass(page);await page.evaluate(()=>localStorage.setItem('pulse.bass.history.v1',JSON.stringify([{id:'old',exercise:'quarters',bpm:70,seconds:60,at:1,rating:'clean'},{id:'new',exercise:'quarters',strings:5,bpm:100,seconds:60,at:2,rating:'hard'}])));
+ await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('70 BPM');await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
+ await page.locator('#instrumentSelect').selectOption('bass5');await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');
 });
-test('mode options and ghost settings are available',async({page})=>{
- await openBass(page);await page.locator('#bassMode').selectOption('ghost');await expect(page.locator('#ghostSettings')).toBeVisible();
- await page.locator('#bassMode').selectOption('ladder');await expect(page.locator('#ladderSettings')).toBeVisible();
+test('mode settings reuse shared modal',async({page})=>{
+ await openBass(page);await page.locator('#stageBack').click();await page.locator('[data-mode=ghost]').click();await page.locator('#setupModeSettings').click();
+ await expect(page.locator('#setting-audibleBars')).toBeVisible();await page.locator('#close').click();await page.locator('#stageBack').click();await page.locator('[data-mode=ladder]').click();await page.locator('#setupModeSettings').click();await expect(page.locator('#setting-ladderMax')).toBeVisible();
 });
