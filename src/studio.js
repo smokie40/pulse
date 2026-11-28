@@ -1,3 +1,4 @@
+import {createDrumReference} from './studio/drum-reference.js';
 import {createDrumBacking} from './studio/drum-backing.js';
 import {readInstrument,rememberInstrument,instrumentUrl,renderInstrument} from './studio/instrument-nav.js';
 import {planningHistory} from './storage.js';
@@ -53,12 +54,21 @@ const progress=createProgress({$,t,getState:()=>({historyData:storage.history,la
 const results=createSessionResults({$,doc:document,t,tr,engine,runtime,plans,storage,getLang,exercises,patternNames,stickings,subdivisions,routeArt,suggestion:training.suggestion,navigation,loadPlanStep});
 const microphone=createMicrophone({$,t,tr,engine,getState:()=>({page:navigation.page,active:runtime.active,guidePurpose:navigation.guidePurpose,guideReturnSetup:navigation.guideReturnSetup,verified,...practice.values,planRun:plans.active}),setSensitivity:v=>practice.patch({sensitivity:v}),setVolume:v=>practice.patch({volume:v}),setVerified:v=>{verified=v;},setRunVerified:v=>{runtime.runVerified=v;},config,persist,render,stop,openGuide,storage,onDone:()=>showPage('training')});
 const playback=createPlayback({$,t,engine,runtime,drumBacking,getLang,getContext:()=>({page:navigation.page,planRun:plans.active,verified,micBusy:microphone.busy,micConnecting:microphone.connecting}),config,setBpm,setActualBpm:value=>practice.patch({bpm:value}),showPage,loadPlanStep,openGuide,setGuideReturnProgress:navigation.setGuideReturnProgress,saveSession:results.saveSession,render,subdivisions,restoreConfig:cfg=>practice.apply(cfg),setVolume:value=>{practice.patch({volume:value});microphone.reset();}});
-function start(){return playback.start();}
+function start(){drumReference.stop();return playback.start();}
 function stop(){playback.stop();}
 bindSettingsDialogs({$,t,tr,dialog,drumBacking,getLang,closeDialog,config,patchPractice:practice.patch,getContext:()=>({active:runtime.active,starting:runtime.starting,planRun:plans.active,micBusy:microphone.busy}),engine,persist,render,resetCal:microphone.reset,previewError:microphone.previewError});
 
+const referenceButton=document.createElement('button');referenceButton.id='previewDrum';referenceButton.type='button';referenceButton.className='text-action';referenceButton.hidden=true;
+$('setup').querySelector('.legend').insertAdjacentElement('afterend',referenceButton);
+const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:config,getLang,canPreview:()=>navigation.page==='setup'&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
+document.addEventListener('pointerdown',e=>{if(drumReference.active&&!referenceButton.contains(e.target))drumReference.stop();},true);
+document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==referenceButton)drumReference.stop();},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
+window.addEventListener('pagehide',()=>drumReference.stop());
+
 const views={library:()=>renderLibrary({$,t,lang,musicArt}),results:results.render,training:training.render,progress:progress.render,lab:microphone.render};
 function render(){
+ drumReference.stop();
  renderStorageNotice();
  if(!runtime.active)persist();
  document.documentElement.lang=lang;
@@ -71,7 +81,7 @@ function render(){
  setBpm(practice.values.bpm,false);
  $('soundBtn').title=$('soundBtn').ariaLabel=t('sound');$('labBtn').title=$('labBtn').ariaLabel=t('micToolLabel');
  $('settingsBtn').title=$('settingsBtn').ariaLabel=t('settings');
- setup.renderGuided();
+ setup.renderGuided();drumReference.render();
 }
 
 $('libraryBtn').onclick=()=>{if(!runtime.active&&!runtime.starting&&!microphone.busy)showPage('library')};
