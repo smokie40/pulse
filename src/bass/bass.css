@@ -99,3 +99,21 @@
 @media(max-width:650px){#free .free-actions .primary{width:100%;margin-left:0}.bass-workspace #skillPath .home-skill:nth-child(odd){padding-right:8px}.bass-workspace #skillPath .home-skill{grid-template-columns:minmax(0,1fr)}.bass-workspace #skillPath .route-notation{grid-column:1/-1}}
 
 .bass-workspace #playing.free-performance #liveTab .free-live-grid+svg{display:block;width:100%;height:auto;max-height:86px;margin:8px 0 0;color:var(--ink)}
+
+/* Free practice material is optional; don't turn it into another screen. */
+#free .page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.free-material-select{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.free-material-select h2{font-size:12px;font-weight:500;color:var(--muted);margin:0}
+.free-material-select .ensemble-options{display:flex;gap:6px}
+.free-material:has(#freePatternDetail[hidden]){display:none}
+#freePatternDetail{border-block:1px solid var(--line);padding:14px 0;margin-bottom:18px}
+.free-pattern-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.free-pattern-heading strong{font-size:18px}
+#freePatternScore{overflow-x:auto}
+#freePatternDetail .subtle{margin:7px 0 0}
+.free-param button:disabled{opacity:.8;cursor:default;border-color:transparent;padding-inline:0}
+.free-param button:disabled .choice-chevron{display:none}
+#free .free-backing:has([data-free-backing=lock]){grid-template-columns:repeat(5,minmax(0,1fr))}
+#free .free-mix{align-items:center}
+#free .free-mix label{min-width:0}
+@media(max-width:760px){#free .page-intro{align-items:flex-start;flex-direction:column;gap:12px}#free .free-backing:has([data-free-backing=lock]){grid-template-columns:repeat(2,minmax(0,1fr))}#free .free-mix label{min-width:140px}}
