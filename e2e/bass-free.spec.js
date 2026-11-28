@@ -13,12 +13,12 @@ test('free practice opens directly without a prescribed exercise or skill assess
  await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
  await page.locator('#freeStart').click();
  await expect(page.locator('#playing')).toBeVisible();
- await expect(page.locator('#liveSig')).toHaveText('3/4');
+ await expect(page.locator('#liveSig')).toHaveText('3/4');await expect(page.locator('#liveTitle')).toHaveText('Свободная практика');await expect(page.locator('#liveNoteValue')).toHaveText('Сетка: Восьмые');await expect(page.locator('#beatLights')).toBeHidden();
  await expect(page.locator('#liveTab .free-live-grid i')).toHaveCount(6);
  await expect(page.locator('#liveTab .bass-tab')).toHaveCount(0);
  await expect.poll(async()=>Number((await page.locator('#liveTimer').textContent()).split(':')[1])).toBeGreaterThanOrEqual(2);
  await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
- await expect(page.locator('#resultAnalysis')).toBeHidden();
+ await expect(page.locator('#resultAnalysis')).toBeHidden();await expect(page.locator('#resultSummary')).toContainText('Сетка: Восьмые');
  const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse.bass.history.v1'))[0]);
  expect(record.kind).toBe('free');expect(record.exercise).toBeNull();expect(record.rating).toBeNull();expect(record.beats).toBe(3);
  await page.locator('#back').click();await expect(page.locator('#free')).toBeVisible();
@@ -41,6 +41,7 @@ test('free bass can play with drums and no target recording or click',async({pag
  await expect(page.locator('#liveTab [data-free-step].active')).toBeVisible({timeout:60000});
  expect(files.some(u=>u.includes('/muldjord/'))).toBe(true);
  expect(files.some(u=>u.includes('/bass-pick/')||u.includes('/bass-finger/'))).toBe(false);
+ await expect(page.locator('#liveBackingMix')).toBeVisible();await expect(page.locator('#liveVolume')).toHaveValue('0');await page.locator('#liveBackingVolume').evaluate(el=>{el.value='32';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#liveBackingValue')).toHaveText('32%');await expect(page.locator('#liveVolumeValue')).toHaveText('0%');
  await page.locator('#stop').click();
 });
 test('free setup and score catalog fit at phone and desktop widths',async({page})=>{
