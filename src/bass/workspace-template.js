@@ -1,3 +1,4 @@
+import {mountFreeWorkspace} from './free-workspace.js';
 import source from '../../index.html?raw';
 // The drum document is the canonical visual template. Reuse its actual DOM,
 // not a second set of approximated layouts. Bass owns only instrument content.
@@ -36,7 +37,7 @@ export function mountBassWorkspace(){
  progress.querySelector('.history-tools').remove();progress.querySelector('.history-section').insertAdjacentHTML('beforeend','<p id="storageWarning" role="status"></p>');
  progress.querySelector('.page-intro p').id='progressIntro';
  const overlay=clone('overlay');
- shell.replaceChildren(header,training,library,setup,playing,results,progress);
+ shell.replaceChildren(header,training,library,mountFreeWorkspace(doc),setup,playing,results,progress);
  document.body.append(overlay);
  document.querySelectorAll('[data-t]').forEach(el=>el.removeAttribute('data-t'));
  document.body.classList.add('bass-workspace');
