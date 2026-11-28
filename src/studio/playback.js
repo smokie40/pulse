@@ -58,8 +58,9 @@ async function start(){
   if(planRun&&!planMatches(planRun.items[planRun.index],cfg))throw new Error(t('planMismatch'));
   if(cfg.mode==='adaptive'&&!(verified&&engine.mic&&engine.timingCalibration)){openGuide('adaptive');return;}
   engine.recognitionReady=verified&&engine.mic;
-  const wantBacking=!!drumBacking?.enabled&&!planRun;
-  if(wantBacking&&!supportsDrumBacking(cfg,{planRun,mic:engine.mic}))throw new Error(getLang()==='ru'?'Басовое сопровождение доступно в 4/4, шестнадцатыми, в равномерной игре без микрофона. Отключи сопровождение в настройках звука.':'Bass backing requires steady 4/4 sixteenths without the microphone. Turn it off in Sound settings.');
+  const compatibleBacking=supportsDrumBacking(cfg,{planRun,mic:engine.mic});
+  const wantBacking=!!drumBacking?.enabled&&compatibleBacking;
+  if(drumBacking&&!planRun&&!compatibleBacking)drumBacking.enabled=false;
   if(wantBacking){
    $('practiceError').textContent=getLang()==='ru'?'Загрузка баса…':'Loading bass…';
    backing=await drumBacking.prepare(engine,AbortSignal.timeout(90000));backing.setVolume(cfg.volume);
