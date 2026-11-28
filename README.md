@@ -1,6 +1,14 @@
 # PULSE
 
-Browser-based practice-pad training studio for drummers. JavaScript, TypeScript, Vite and Web Audio API. See [architecture](ARCHITECTURE.md).
+Browser-based practice studio for drummers and four-/five-string bassists. JavaScript, TypeScript, Vite and Web Audio API. See [architecture](ARCHITECTURE.md).
+
+## Product direction and development requirements
+
+- [Product vision](docs/PRODUCT_VISION.md) — approved direction and pedagogical principles.
+- [UX/UI standard](docs/UX_UI_STANDARD.md) — mandatory: visualization is our language, shared interface, minimal text and settings.
+- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) — ordered implementation, sound banks, acceptance gates.
+
+These documents define planned work, not a claim that every feature is shipped. Existing release notes below describe historical implementation.
 
 ## Run locally
 
