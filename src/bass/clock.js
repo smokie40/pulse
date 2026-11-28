@@ -11,7 +11,7 @@ export function createClock(onFrame,onEnd,onError){
    if(token!==epoch){e.stop();if(e.ctx&&e.ctx.state!=='closed')void e.ctx.close().catch(()=>{});return false;}
    function frame(){if(engine!==e||!run)return;const s=e.snapshot(),cur=s.current;
     if(!s.active){const elapsed=Math.min(seconds||Infinity,s.elapsed);stop();onEnd(elapsed,seconds>0&&elapsed>=seconds-.01);return;}
-    onFrame({counting:s.counting,count:s.countBeat,step:s.counting||!cur?-1:cur.global%exercise.notes.length,elapsed:s.elapsed,remaining:seconds?Math.ceil(Math.max(0,seconds-s.elapsed)):Math.floor(s.elapsed),bpm:cur?.bpm??bpm,paused:s.paused,silent:!!cur?.silent,accent:!!cur?.accent});
+    onFrame({counting:s.counting,count:s.countBeat,step:s.counting||!cur?-1:mode==='burst'||mode==='morph'?cur.step:cur.global%exercise.notes.length,sub:cur?.sub??exercise.sub,elapsed:s.elapsed,remaining:seconds?Math.ceil(Math.max(0,seconds-s.elapsed)):Math.floor(s.elapsed),bpm:cur?.bpm??bpm,paused:s.paused,silent:!!cur?.silent,accent:!!cur?.accent});
     if(engine===e)raf=requestAnimationFrame(frame);
    }frame();return true;
   }catch(error){if(token===epoch){stop();onError(error);}return false;}
