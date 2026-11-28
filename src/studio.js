@@ -100,7 +100,7 @@ const stickingGuide=document.createElement('button');stickingGuide.type='button'
 stickingGuide.onclick=()=>{runtime.showSticking=!runtime.showSticking;render();};
 const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
 function renderFreeControls(){
- const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';freeModes.hidden=!free;stickingGuide.hidden=!free;
+ const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';freeModes.hidden=!free;stickingGuide.hidden=!free;$('setup').classList.toggle('free-drum-setup',free);
  $('setup').querySelector('.pattern-nav').hidden=free&&!runtime.showSticking;
  stickingGuide.textContent=lang==='ru'?'Аппликатура рук':'Sticking guide';stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
  browse.textContent=lang==='ru'?'Отдельное упражнение':'Single exercise';
