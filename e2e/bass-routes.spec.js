@@ -1,4 +1,16 @@
 import {test,expect} from '@playwright/test';
+test('both bass workspaces initialize with distinct guided and free-practice elements',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const instrument of ['bass4','bass5']){
+  await page.goto('/bass.html?instrument='+instrument+'&lang=ru');
+  await expect(page.locator('#training')).toBeVisible();
+  await expect(page.locator('#stagePrep')).toHaveCount(1);
+  await expect(page.locator('#exerciseHint')).toHaveCount(1);
+  await expect(page.locator('#homeMeta')).not.toBeEmpty();
+  await expect(page.locator('#skillPath [data-route]')).toHaveCount(4);
+ }
+ expect(errors).toEqual([]);
+});
 test('guided routes choose pedagogical material and leave free practice unchanged',async({page})=>{
  await page.goto('/bass.html?instrument=bass5&lang=ru');
  await expect(page.locator('#homeMeta')).toContainText('1 / 4');
