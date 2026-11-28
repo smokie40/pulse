@@ -1,3 +1,4 @@
+import {summarizeAligned,type RhythmMetrics} from './rhythm-model-v2.js';
 import type {ClickSound} from './click-wave';
 export type Mode = 'steady'|'ghost'|'burst'|'morph'|'ladder'|'accent'|'adaptive';
 export type VisualMode='grid'|'notation'|'pulse'|'timer';
@@ -19,8 +20,8 @@ export function barSpec(c:Config,bar:number){
  const silent=c.mode==='ghost'&&bar%(c.audibleBars+c.silentBars)>=c.audibleBars;
  return {sub,bpm,silent,accent:c.mode==='accent'?bar%sub:0};
 }
-export type Note={time:number;interval:number;bar:number;step:number;global:number;sub:number;bpm:number;silent:boolean;accent:boolean;matched?:number};
-export function summarize(notes:Note[],extra:number,until:number){
+export type Note={time:number;interval:number;bar:number;step:number;global:number;sub:number;bpm:number;silent:boolean;accent:boolean;matched?:number;matchedHit?:number;modelInterval?:number};
+export function summarizeLegacy(notes:Note[],extra:number,until:number){
  const eligible=notes.filter(n=>n.time<=until);
  const hits=eligible.filter(n=>n.matched!==undefined);
  const errors=hits.map(n=>n.matched!);
@@ -30,7 +31,8 @@ export function summarize(notes:Note[],extra:number,until:number){
  deviation:errors.length?Math.round(Math.sqrt(sum(errors.map(v=>v*v))/errors.length)*10)/10:null,
  bias:errors.length?Math.round(sum(errors)/errors.length*10)/10:null};
 }
-export type Stats=ReturnType<typeof summarize>;
+export type Stats=ReturnType<typeof summarizeLegacy>&{rhythm?:RhythmMetrics};
+export function summarize(notes:Note[],extra:number,until:number):Stats{return summarizeAligned(notes.filter(n=>n.time<=until),extra);}
 export function matchHit(notes:Note[],time:number){
  let best:Note|undefined;let d=Infinity;
  for(let i=notes.length-1;i>=0;i--){const n=notes[i];if(n.time<time-0.21)break;const delta=Math.abs(n.time-time);

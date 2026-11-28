@@ -1,0 +1,10 @@
+export const MODEL_VERSION:string;
+export const POLICY:Readonly<{absoluteMs:number;relative:number;maxScaleMs:number;scaleFraction:number;gateFraction:number;maxGateMs:number;minNotes:number;minPairs:number;maxUncertaintyMs:number}>;
+export type RhythmMetrics={version:string;coverage:number|null;timing:number|null;strict30:number|null;centeredSdMs:number|null;maeMs:number|null;p90AbsMs:number|null;phaseRmsPct:number|null;intervalRmseMs:number|null;intervalRmsPct:number|null;pairCoverage:number|null;drift:number|null;adjacentPairs:number};
+export type RhythmStats={expected:number;hits:number;missed:number;extra:number;accuracy:number;deviation:number|null;bias:number|null;rhythm:RhythmMetrics};
+export type ModelNote={time:number;interval:number;global?:number;silent?:boolean;leftGap?:number;rightGap?:number;matched?:number;matchedHit?:number;modelInterval?:number};
+export function timingScale(intervalSeconds:number):number;
+export function timingWeight(errorMs:number,intervalSeconds:number):number;
+export function alignPerformance(notes:readonly ModelNote[],events:readonly number[],offsetMs?:number):{pairs:{note:number;hit:number;errorMs:number;interval:number;q:number}[];missed:number[];extra:number[];ambiguousHits:number;overlappingNotes:number};
+export function summarizeAligned(notes:readonly ModelNote[],extra:number):RhythmStats;
+export function rhythmQuality(s:RhythmStats|null|undefined,minExpected?:number):'pass'|'repeat'|'reduce'|'unknown';

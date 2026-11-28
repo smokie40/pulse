@@ -1,6 +1,6 @@
 import {test,expect} from 'vitest';
 import {LiveStats} from './live-stats';
-import {summarize,type Note} from './training';
+import {summarizeLegacy as summarize,type Note} from './training';
 const make=(i:number):Note=>({time:i*.125,interval:.125,global:i,bar:Math.floor(i/16),step:i%16,sub:4,bpm:120,silent:false,accent:false});
 test('incremental statistics exactly match full calculation at each cutoff',()=>{const tracker=new LiveStats(),notes:Note[]=[];for(let i=0;i<1000;i++){const n=make(i);if(i%7!==0)n.matched=(i%67)-33;notes.push(n);const until=n.time-.17;expect(tracker.read(notes,Math.floor(i/13),until)).toEqual(summarize(notes,Math.floor(i/13),until))}expect(tracker.read(notes,20,Infinity)).toEqual(summarize(notes,20,Infinity))});
 test('late hit already included in an earlier snapshot invalidates the prefix',()=>{const notes=Array.from({length:24},(_,i)=>make(i)),tracker=new LiveStats();tracker.read(notes,0,2);notes[3].matched=-7;tracker.matched(notes[3]);expect(tracker.read(notes,1,2.5)).toEqual(summarize(notes,1,2.5));expect(tracker.read(notes,0,.25)).toEqual(summarize(notes,0,.25));tracker.reset();expect(tracker.read([],0,0)).toEqual(summarize([],0,0))});

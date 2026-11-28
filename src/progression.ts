@@ -1,6 +1,8 @@
+import {rhythmQuality,type RhythmStats} from './rhythm-model-v2.js';
 import {summarize,type Note,type Stats} from './training';
 import type {Session,Drill} from './coach';
 export const quality=(s:Stats|null|undefined,minExpected=40):'pass'|'repeat'|'reduce'|'unknown'=>{
+ if(s?.rhythm)return rhythmQuality(s as RhythmStats,minExpected);
  if(!s||s.expected<minExpected||s.hits<s.expected*.5||s.deviation===null||!Number.isFinite(s.deviation)||!Number.isFinite(s.accuracy)||s.expected<=0)return 'unknown';
  if(s.accuracy>=92&&s.deviation<=20)return 'pass';
  return s.accuracy<75?'reduce':'repeat';

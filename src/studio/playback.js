@@ -39,7 +39,7 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
   try{await start();}finally{restarting=false;if(!runtime.active)aids.stop();else updatePause();}
  }
  function volumeChanged(value){if(!runtime.active||$('liveVolume').disabled)return;const volume=Math.max(0,Math.min(100,Math.round(Number(value))));if(!Number.isFinite(volume)||volume===runtime.session.cfg.volume)return;
-  runtime.session.cfg.volume=volume;runtime.session.volumeChanged=true;engine.configureSound({...engine.cfg,volume});setVolume(volume);runtime.runVerified=false;setText('liveVolumeValue',volume+'%');
+  runtime.session.cfg.volume=volume;runtime.session.volumeChanged=true;engine.configureSound({...engine.cfg,volume});setVolume(volume);runtime.runVerified=false;engine.recognitionReady=false;setText('liveVolumeValue',volume+'%');
  }
  async function fullscreen(){if(runtime.active)await aids.toggleFullscreen();}
  $('liveVolume').addEventListener('input',e=>volumeChanged(e.target.value));
@@ -53,6 +53,7 @@ async function start(){
   const cfg=config();
   if(planRun&&!planMatches(planRun.items[planRun.index],cfg))throw new Error(t('planMismatch'));
   if(cfg.mode==='adaptive'&&!(verified&&engine.mic)){openGuide('adaptive');return;}
+  engine.recognitionReady=verified&&engine.mic;
   await engine.start(cfg);
   runtime.runVerified=verified&&engine.mic&&!!engine.timingCalibration;
   if(document.hidden){engine.stop();return;}

@@ -1,16 +1,17 @@
+import {rhythmQuality,type RhythmStats} from './rhythm-model-v2.js';
 import {type Mode,type Stats,type Note,summarize} from './training';
 export type Stage={bpm:number;accuracy:number;expected:number;extra:number;decision:'up'|'hold'|'down'|'check';next:number};
-export type Session={date:string;mode:Mode;bpm:number;seconds:number;stats:Stats|null;rudiment?:string;sub?:number;stages?:Stage[];recognitionVerified?:boolean;timingCalibrated?:boolean;timingOffset?:number;paused?:boolean;manualTempoChanged?:boolean;tempoProbe?:boolean;diagnosticStage?:string;diagnosticResult?:boolean;completed?:boolean;tempoWindows?:import('./progression').TempoWindow[];controlTest?:boolean;clickSub?:boolean;beats?:number;practiceDay?:string;skillId?:import('./skills').SkillId;skillLevel?:number;skillBaseRudiment?:string;skillBaseSub?:number;skillTarget?:number;skillOutcome?:import('./skills').SkillOutcome;skillEvidence?:import('./skills').SkillEvidence;skillSelfCheck?:boolean;planSkill?:import('./skills').SkillId};
+export type Session={date:string;mode:Mode;bpm:number;seconds:number;stats:Stats|null;rudiment?:string;sub?:number;stages?:Stage[];recognitionVerified?:boolean;modelVersion?:string;timingCalibrated?:boolean;timingOffset?:number;paused?:boolean;manualTempoChanged?:boolean;tempoProbe?:boolean;diagnosticStage?:string;diagnosticResult?:boolean;completed?:boolean;tempoWindows?:import('./progression').TempoWindow[];controlTest?:boolean;clickSub?:boolean;beats?:number;practiceDay?:string;skillId?:import('./skills').SkillId;skillLevel?:number;skillBaseRudiment?:string;skillBaseSub?:number;skillTarget?:number;skillOutcome?:import('./skills').SkillOutcome;skillEvidence?:import('./skills').SkillEvidence;skillSelfCheck?:boolean;planSkill?:import('./skills').SkillId};
 export function assess(bpm:number,notes:Note[],extra:number,step:number,max:number):Stage{
  const s=summarize(notes,extra,Infinity);
- const valid=s.expected>=12&&s.hits>=s.expected*.5;
- const decision=!valid?'check':s.accuracy>=92&&s.deviation!==null&&s.deviation<=20?'up':s.accuracy<75?'down':'hold';
+ const q=rhythmQuality(s as RhythmStats,12);
+ const decision=q==='unknown'?'check':q==='pass'?'up':q==='reduce'?'down':'hold';
  const next=decision==='up'?Math.max(bpm,Math.min(max,bpm+step)):decision==='down'?Math.max(30,bpm-step):bpm;
  return {bpm,accuracy:s.accuracy,expected:s.expected,extra,decision,next};
 }
 export function workingTempo(sessions:Session[],rudiment:string,sub:number):number|null{
  const candidates=sessions.filter(s=>s.timingCalibrated!==false&&!s.paused&&(!s.tempoProbe||s.completed)&&(!s.diagnosticStage||s.diagnosticResult===true)&&!s.manualTempoChanged&&s.rudiment===rudiment&&s.sub===sub&&s.stats&&s.seconds>=20);
- const confirmed=candidates.flatMap(s=>s.mode==='adaptive'?(s.stages??[]).filter(t=>t.decision==='up'&&t.expected>=12).map(t=>t.bpm):s.mode==='steady'&&s.stats!.accuracy>=92&&s.stats!.expected>=40&&(s.stats!.deviation??Infinity)<=20?[s.bpm]:[]);
+ const confirmed=candidates.flatMap(s=>s.mode==='adaptive'?(s.stages??[]).filter(t=>t.decision==='up'&&t.expected>=12).map(t=>t.bpm):s.mode==='steady'&&(s.stats!.rhythm?rhythmQuality(s.stats as RhythmStats,40)==='pass':s.stats!.accuracy>=92&&s.stats!.expected>=40&&(s.stats!.deviation??Infinity)<=20)?[s.bpm]:[]);
  return confirmed.length?Math.max(...confirmed):null;
 }
 export type Drill={mode:Mode;name:string;minutes:number;bpm:number;sub:number;rudiment:string;reason:string;clickSub?:boolean;ladderStep?:number;ladderMax?:number;confirmation?:boolean;audibleBars?:number;silentBars?:number;morphSequence?:number[];skillTest?:boolean;skillLevel?:number;skillBaseRudiment?:string;skillBaseSub?:number;skillTarget?:number};

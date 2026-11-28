@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {barSpec,defaults,matchHit,summarize,type Note} from './training';
+import {barSpec,defaults,matchHit,summarizeLegacy as summarize,type Note} from './training';
 test('ghost cycle',()=>expect([0,1,2,3,4].map(b=>barSpec({...defaults,mode:'ghost'},b).silent)).toEqual([false,false,true,true,false]));
 test('ladder ceiling',()=>expect(barSpec({...defaults,mode:'ladder',ladderMax:130},20).bpm).toBe(130));
 test('rhythm changes',()=>expect([0,2,4,6].map(b=>barSpec({...defaults,mode:'morph'},b).sub)).toEqual([2,3,4,6]));
