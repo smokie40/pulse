@@ -1,3 +1,4 @@
+import {movingAccent} from '../music/timing';
 // Pedagogical constraints are independent of the visual and audio engines.
 export const repeatedNote=e=>e.beats===4&&e.notes.every(n=>n&&n.string===e.notes[0]?.string&&n.fret===e.notes[0]?.fret);
 export function supportsMode(e,mode){
@@ -12,7 +13,7 @@ export function preferredPattern(list,mode,current){
  if(mode==='accent'&&!supportsMode(current,mode))return available.find(e=>e.id==='sixteenths')??available[0];
  return available.find(e=>e.id===current.id)??available[0];
 }
-export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===bar%e.sub?[i]:[]):[];}
+export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===movingAccent(bar,e.sub)?[i]:[]):[];}
 const criteria={
  quarters:['Каждая атака совпадала с долей; звук ровный.','Every attack landed on the beat with consistent tone.'],
  eighths:['Восьмые равны, атаки пальцев или штрихов одинаковы.','Eighths and finger or pick attacks were even.'],
