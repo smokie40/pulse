@@ -85,7 +85,15 @@ document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==refe
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
 window.addEventListener('pagehide',()=>drumReference.stop());
 
-const views={library:()=>{renderLibrary({$,t,lang,musicArt});const tile=document.createElement('button');tile.className='exercise-tile choice-tile';tile.dataset.ensemble='double-kick';tile.innerHTML='<span class="exercise-copy choice-copy"><strong>'+(lang==='ru'?'Двойная педаль под бас':'Double kick over bass')+'</strong><span class="choice-caption">'+(lang==='ru'?'16-е · оригинальный рифф E':'16ths · original E riff')+'</span><span class="tile-arrow choice-arrow">›</span></span>'+lessonArt(getBassExercise('pedal-riff',4),4);tile.disabled=!!engine.mic;$('exerciseLibrary').append(tile);},results:results.render,training:training.render,progress:progress.render,lab:microphone.render};
+function renderDrumLibrary(){
+ renderLibrary({$,t,lang,musicArt});
+ let section=$('ensembleLibrary');if(!section){section=document.createElement('section');section.id='ensembleLibrary';section.className='ensemble-library';$('exerciseLibrary').after(section);}
+ section.innerHTML='<h2>'+(lang==='ru'?'Музыкальная практика':'Musical practice')+'</h2><div class="choice-grid"><button class="exercise-tile choice-tile" data-ensemble="double-kick"><span class="exercise-copy choice-copy"><strong>'+(lang==='ru'?'Двойная педаль под бас':'Double kick over bass')+'</strong><span class="choice-caption">'+(lang==='ru'?'16-е · оригинальный рифф E':'16ths · original E riff')+'</span><span class="tile-arrow choice-arrow">›</span></span>'+lessonArt(getBassExercise('pedal-riff',4),4)+'</button></div>';
+ const tile=section.querySelector('button');tile.querySelector('svg').classList.add('glyph');tile.disabled=!!engine.mic;
+ tile.onclick=()=>{if(tile.disabled||engine.mic)return;plans.leave();practice.patch({mode:'steady',beats:4,sub:4,pattern:0});drumBacking.feet=true;showPage('setup');};
+ if(engine.mic){const p=document.createElement('p');p.className='subtle';p.textContent=lang==='ru'?'Для игры с басом отключи анализ в разделе звука.':'Disable microphone analysis to play with bass.';section.append(p);}
+}
+const views={library:renderDrumLibrary,results:results.render,training:training.render,progress:progress.render,lab:microphone.render};
 function render(){
  drumReference.stop();
  renderStorageNotice();
@@ -104,7 +112,7 @@ function render(){
 }
 
 $('libraryBtn').onclick=()=>{if(!runtime.active&&!runtime.starting&&!microphone.busy)showPage('library')};
-$('exerciseLibrary').onclick=e=>{const task=e.target.closest('[data-ensemble]');if(task&&!task.disabled&&!engine.mic){plans.leave();practice.patch({mode:'steady',beats:4,sub:4,pattern:0});drumBacking.feet=true;showPage('setup');return;}const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;plans.leave();drumBacking.feet=false;practice.patch({mode:b.dataset.mode});showPage('setup')};
+$('exerciseLibrary').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;plans.leave();drumBacking.feet=false;practice.patch({mode:b.dataset.mode});showPage('setup')};
 $('repeatPractice').onclick=()=>{if(!runtime.session)return;if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');};$('otherExercise').onclick=()=>showPage('library');$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
 $('trainingBtn').onclick=()=>showPage('training');$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('progressPractice').onclick=()=>showPage('library');
 $('stageBack').onclick=()=>navigation.backFromPractice();
