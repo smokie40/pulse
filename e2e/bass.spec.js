@@ -37,7 +37,7 @@ test('live tempo, pause and history without microphone',async({page})=>{
  await expect(page.locator('#pause')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#liveTimer')).not.toHaveText('1:00',{timeout:10000});
  await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
- await page.locator('[data-rating="clean"]').click();await expect(page.locator('#recommendation')).toContainText('246 BPM');
+ await page.locator('[data-rating="clean"]').click();await expect(page.locator('#recommendation')).toContainText('240 BPM');
  await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('Чисто и уверенно');
 });
 test('five strings and instrument preference persist',async({page})=>{
@@ -58,4 +58,23 @@ test('legacy history stays separate',async({page})=>{
 test('mode settings reuse shared modal',async({page})=>{
  await openBass(page);await page.locator('#stageBack').click();await page.locator('[data-mode=ghost]').click();await page.locator('#setupModeSettings').click();
  await expect(page.locator('#setting-audibleBars')).toBeVisible();await page.locator('#close').click();await page.locator('#stageBack').click();await page.locator('[data-mode=ladder]').click();await page.locator('#setupModeSettings').click();await expect(page.locator('#setting-ladderMax')).toBeVisible();
+});
+test('moving accents require subdivisions and change on the second bar',async({page})=>{
+ await openBass(page);await page.locator('#stageBack').click();await page.locator('[data-mode=accent]').click();
+ await expect(page.locator('#patternText')).toHaveText('Шестнадцатые');
+ await expect(page.locator('#setupTab .accent-mark').filter({hasText:'>'})).toHaveCount(4);
+ await page.locator('#patternBtn').click();await expect(page.locator('[data-pattern=quarters]')).toHaveCount(0);
+ await expect(page.locator('[data-pattern=gallop]')).toHaveCount(0);await page.locator('#close').click();
+ await page.locator('#bpm').fill('240');await page.locator('#start').click();
+ await expect(page.locator('#barLabel')).toHaveText('Такт 1',{timeout:10000});
+ await expect(page.locator('#liveTab .accent-mark[data-step="0"]')).toHaveText('>');
+ await expect(page.locator('#barLabel')).toHaveText('Такт 2',{timeout:10000});
+ await expect(page.locator('#liveTab .accent-mark[data-step="1"]')).toHaveText('>');
+ await expect(page.locator('#liveTab .accent-mark[data-step="0"]')).toHaveText('');
+ await page.locator('#stop').click();
+});
+test('note length uses distinct hold and rest slots',async({page})=>{
+ await openBass(page);await pattern(page,'note-length');
+ await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(8);
+ await expect(page.locator('#setupTab .rest').filter({hasText:'×'})).toHaveCount(4);
 });
