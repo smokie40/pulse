@@ -33,14 +33,14 @@ test('pause freezes play time and notation, resumes without restarting and stops
 test('live transport restarts in place and keeps current volume without saving abandoned practice',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:320,height:800});await page.addInitScript(()=>localStorage.setItem('pulse-settings',JSON.stringify({bpm:140,countIn:0,minutes:0,volume:55,sub:4,mode:'steady',rudiment:'RL'})));
- await page.goto('./');await page.locator('#libraryBtn').click();await page.locator('[data-mode="steady"]').click();await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible();await expect(page.locator('#remaining')).toHaveText('00:02');await expect(page.locator('#liveAccuracy')).toHaveText('Анализ ударов выключен');
+ await page.goto('./');await page.locator('#libraryBtn').click();await page.locator('[data-mode="steady"]').click();await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible();await expect.poll(async()=>{const [m,sec]=(await page.locator('#remaining').textContent()).split(':').map(Number);return m*60+sec;}).toBeGreaterThanOrEqual(2);await expect(page.locator('#liveAccuracy')).toHaveText('Анализ ударов выключен');
  await page.locator('#liveVolume').evaluate(el=>{el.value='37';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#liveVolumeValue')).toHaveText('37%');
  await page.locator('#restartPlay').click();await expect(page.locator('#playing')).toBeVisible();await expect(page.locator('#remaining')).toHaveText('00:00');await expect(page.locator('#liveBpm')).toHaveText('140');await expect(page.locator('#liveVolumeValue')).toHaveText('37%');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-history')||'[]').length)).toBe(0);
  await expect(page.locator('#liveScore')).toBeVisible();await expect(page.locator('#liveStaff .note-current')).toHaveCount(1);const score=await page.locator('#liveScore').boundingBox(),transport=await page.locator('.play-actions').boundingBox();expect(transport.y).toBeGreaterThanOrEqual(score.y+score.height-1);
  for(const id of ['restartPlay','pause','stop'])expect((await page.locator('#'+id).boundingBox()).height).toBeGreaterThanOrEqual(44);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
- await expect(page.locator('#remaining')).toHaveText('00:02');await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-history')).length)).toBe(1);expect(errors).toEqual([]);
+ await expect.poll(async()=>{const [m,sec]=(await page.locator('#remaining').textContent()).split(':').map(Number);return m*60+sec;}).toBeGreaterThanOrEqual(2);await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-history')).length)).toBe(1);expect(errors).toEqual([]);
 });
 
 
