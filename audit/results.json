@@ -1,0 +1,606 @@
+{
+  "base": "3800fcfd6e1284bebd75a175dc04afddc7deee12",
+  "syntheticRhythm": {
+    "seed": 19427,
+    "count": 13312,
+    "notesTotal": 851968,
+    "eventsTotal": 851722,
+    "summary": {
+      "ideal": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          100,
+          100,
+          100
+        ],
+        "overlap": 0
+      },
+      "jitter5": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          98.2,
+          98.32,
+          98.32
+        ],
+        "overlap": 0
+      },
+      "jitter15": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          99.26,
+          99.26,
+          99.63
+        ],
+        "wrongMatches": [
+          174,
+          174,
+          168
+        ],
+        "meanScore": [
+          86.8,
+          88.85,
+          88.85
+        ],
+        "overlap": 1445
+      },
+      "jitter30": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          91.08,
+          91.08,
+          93.26
+        ],
+        "wrongMatches": [
+          2975,
+          2975,
+          3033
+        ],
+        "meanScore": [
+          66.76,
+          73.68,
+          73.68
+        ],
+        "overlap": 5300
+      },
+      "bias25": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          96.88,
+          96.88,
+          96.88
+        ],
+        "wrongMatches": [
+          2016,
+          2016,
+          2016
+        ],
+        "meanScore": [
+          65.55,
+          71.11,
+          71.11
+        ],
+        "overlap": 8064
+      },
+      "alternating20": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          75.14,
+          78.61,
+          78.61
+        ],
+        "overlap": 3968
+      },
+      "drift": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          90.67,
+          90.67,
+          90.67
+        ],
+        "wrongMatches": [
+          5824,
+          5824,
+          5824
+        ],
+        "meanScore": [
+          67.45,
+          73.46,
+          73.46
+        ],
+        "overlap": 6240
+      },
+      "dropout": {
+        "runs": 1024,
+        "truth": 58984,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          90,
+          94.7,
+          94.7
+        ],
+        "overlap": 0
+      },
+      "duplicates": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          91.1,
+          95.32,
+          95.32
+        ],
+        "overlap": 0
+      },
+      "detectorNoise": {
+        "runs": 1024,
+        "truth": 62269,
+        "identityRecall": [
+          99.88,
+          99.88,
+          99.88
+        ],
+        "wrongMatches": [
+          81,
+          81,
+          117
+        ],
+        "meanScore": [
+          88.48,
+          92.9,
+          92.9
+        ],
+        "overlap": 200
+      },
+      "latencyError": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          100,
+          100,
+          100
+        ],
+        "wrongMatches": [
+          0,
+          0,
+          0
+        ],
+        "meanScore": [
+          84.7,
+          86.43,
+          86.43
+        ],
+        "overlap": 471
+      },
+      "mixed": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          99.02,
+          99.02,
+          99.49
+        ],
+        "wrongMatches": [
+          251,
+          251,
+          225
+        ],
+        "meanScore": [
+          88.7,
+          90.63,
+          90.63
+        ],
+        "overlap": 1374
+      },
+      "tempoChange": {
+        "runs": 1024,
+        "truth": 65536,
+        "identityRecall": [
+          99.53,
+          99.53,
+          99.81
+        ],
+        "wrongMatches": [
+          104,
+          104,
+          90
+        ],
+        "meanScore": [
+          90.02,
+          91.5,
+          91.5
+        ],
+        "overlap": 970
+      }
+    },
+    "marginExample": {
+      "clearlyPreferred": [
+        {
+          "note": 0,
+          "hit": 0,
+          "margin": 1.9999999999999996
+        },
+        {
+          "note": 1,
+          "hit": 1,
+          "margin": 1.393022314475509
+        },
+        {
+          "note": 2,
+          "hit": 2,
+          "margin": 1.9999999999999996
+        }
+      ],
+      "midpoint": [
+        {
+          "note": 0,
+          "hit": 0,
+          "margin": 2
+        },
+        {
+          "note": 1,
+          "hit": 1,
+          "margin": 1.2493522087772977
+        },
+        {
+          "note": 2,
+          "hit": 2,
+          "margin": 2
+        }
+      ]
+    }
+  },
+  "syntheticDetector": {
+    "clean": {
+      "scenarios": 108,
+      "expected": 1296,
+      "matched": 992,
+      "recall": 76.54,
+      "bias": 2.94,
+      "p95": 5.61,
+      "falseEvents": 0,
+      "byGap": {
+        "25": {
+          "expected": 216,
+          "matched": 124,
+          "recall": 57.41,
+          "bias": 3.31,
+          "p95": 5.12
+        },
+        "50": {
+          "expected": 216,
+          "matched": 165,
+          "recall": 76.39,
+          "bias": 3.79,
+          "p95": 6.99
+        },
+        "75": {
+          "expected": 216,
+          "matched": 166,
+          "recall": 76.85,
+          "bias": 2.99,
+          "p95": 5.12
+        },
+        "107": {
+          "expected": 216,
+          "matched": 168,
+          "recall": 77.78,
+          "bias": 2.42,
+          "p95": 4.99
+        },
+        "150": {
+          "expected": 216,
+          "matched": 185,
+          "recall": 85.65,
+          "bias": 2.67,
+          "p95": 4.99
+        },
+        "300": {
+          "expected": 216,
+          "matched": 184,
+          "recall": 85.19,
+          "bias": 2.64,
+          "p95": 5.14
+        }
+      },
+      "byAmp": {
+        "0.008": {
+          "expected": 432,
+          "matched": 185,
+          "recall": 42.82,
+          "bias": 3.7,
+          "p95": 5.23
+        },
+        "0.025": {
+          "expected": 432,
+          "matched": 397,
+          "recall": 91.9,
+          "bias": 3.16,
+          "p95": 5.95
+        },
+        "0.08": {
+          "expected": 432,
+          "matched": 410,
+          "recall": 94.91,
+          "bias": 2.39,
+          "p95": 5.5
+        }
+      },
+      "byRise": {
+        "0.001": {
+          "expected": 432,
+          "matched": 403,
+          "recall": 93.29,
+          "bias": 1.91,
+          "p95": 3.24
+        },
+        "0.004": {
+          "expected": 432,
+          "matched": 358,
+          "recall": 82.87,
+          "bias": 3.11,
+          "p95": 5.12
+        },
+        "0.012": {
+          "expected": 432,
+          "matched": 231,
+          "recall": 53.47,
+          "bias": 4.49,
+          "p95": 6.99
+        }
+      }
+    },
+    "noise": {
+      "scenarios": 108,
+      "expected": 1296,
+      "matched": 996,
+      "recall": 76.85,
+      "bias": 2.94,
+      "p95": 5.73,
+      "falseEvents": 0,
+      "byGap": {
+        "25": {
+          "expected": 216,
+          "matched": 124,
+          "recall": 57.41,
+          "bias": 3.31,
+          "p95": 5.01
+        },
+        "50": {
+          "expected": 216,
+          "matched": 165,
+          "recall": 76.39,
+          "bias": 3.78,
+          "p95": 6.99
+        },
+        "75": {
+          "expected": 216,
+          "matched": 172,
+          "recall": 79.63,
+          "bias": 3.05,
+          "p95": 5.46
+        },
+        "107": {
+          "expected": 216,
+          "matched": 170,
+          "recall": 78.7,
+          "bias": 2.43,
+          "p95": 5.18
+        },
+        "150": {
+          "expected": 216,
+          "matched": 185,
+          "recall": 85.65,
+          "bias": 2.66,
+          "p95": 4.99
+        },
+        "300": {
+          "expected": 216,
+          "matched": 180,
+          "recall": 83.33,
+          "bias": 2.58,
+          "p95": 4.99
+        }
+      },
+      "byAmp": {
+        "0.008": {
+          "expected": 432,
+          "matched": 185,
+          "recall": 42.82,
+          "bias": 3.62,
+          "p95": 5.18
+        },
+        "0.025": {
+          "expected": 432,
+          "matched": 401,
+          "recall": 92.82,
+          "bias": 3.19,
+          "p95": 5.99
+        },
+        "0.08": {
+          "expected": 432,
+          "matched": 410,
+          "recall": 94.91,
+          "bias": 2.39,
+          "p95": 5.5
+        }
+      },
+      "byRise": {
+        "0.001": {
+          "expected": 432,
+          "matched": 407,
+          "recall": 94.21,
+          "bias": 1.91,
+          "p95": 3.24
+        },
+        "0.004": {
+          "expected": 432,
+          "matched": 354,
+          "recall": 81.94,
+          "bias": 3.08,
+          "p95": 5.12
+        },
+        "0.012": {
+          "expected": 432,
+          "matched": 235,
+          "recall": 54.4,
+          "bias": 4.51,
+          "p95": 6.99
+        }
+      }
+    },
+    "click": {
+      "scenarios": 108,
+      "expected": 1296,
+      "matched": 836,
+      "recall": 64.51,
+      "bias": 3.08,
+      "p95": 6.99,
+      "falseEvents": 0,
+      "byGap": {
+        "25": {
+          "expected": 216,
+          "matched": 105,
+          "recall": 48.61,
+          "bias": 3.55,
+          "p95": 5.46
+        },
+        "50": {
+          "expected": 216,
+          "matched": 140,
+          "recall": 64.81,
+          "bias": 3.91,
+          "p95": 6.99
+        },
+        "75": {
+          "expected": 216,
+          "matched": 139,
+          "recall": 64.35,
+          "bias": 3.14,
+          "p95": 5.76
+        },
+        "107": {
+          "expected": 216,
+          "matched": 139,
+          "recall": 64.35,
+          "bias": 2.5,
+          "p95": 5.45
+        },
+        "150": {
+          "expected": 216,
+          "matched": 157,
+          "recall": 72.69,
+          "bias": 2.79,
+          "p95": 5.57
+        },
+        "300": {
+          "expected": 216,
+          "matched": 156,
+          "recall": 72.22,
+          "bias": 2.75,
+          "p95": 5.82
+        }
+      },
+      "byAmp": {
+        "0.008": {
+          "expected": 432,
+          "matched": 126,
+          "recall": 29.17,
+          "bias": 3.69,
+          "p95": 5.23
+        },
+        "0.025": {
+          "expected": 432,
+          "matched": 297,
+          "recall": 68.75,
+          "bias": 3.13,
+          "p95": 5.95
+        },
+        "0.08": {
+          "expected": 432,
+          "matched": 413,
+          "recall": 95.6,
+          "bias": 2.85,
+          "p95": 6.99
+        }
+      },
+      "byRise": {
+        "0.001": {
+          "expected": 432,
+          "matched": 332,
+          "recall": 76.85,
+          "bias": 1.84,
+          "p95": 3.24
+        },
+        "0.004": {
+          "expected": 432,
+          "matched": 298,
+          "recall": 68.98,
+          "bias": 3.11,
+          "p95": 5.12
+        },
+        "0.012": {
+          "expected": 432,
+          "matched": 206,
+          "recall": 47.69,
+          "bias": 5.04,
+          "p95": 7.38
+        }
+      }
+    }
+  }
+}
