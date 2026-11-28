@@ -74,6 +74,6 @@ $('stageBack').onclick=()=>navigation.backFromPractice();
 $('start').onclick=start;$('stop').onclick=stop;$('pause').onclick=playback.togglePause;
 ['ru','en'].forEach(l=>$(l).onclick=()=>{lang=l;render();});
 document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('overlay').hidden||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;if(runtime.active){const action={Space:playback.togglePause,KeyR:playback.restart,KeyF:playback.fullscreen}[e.code];if(action){e.preventDefault();void action();}}else if(e.code==='Space'&&navigation.page==='setup'&&!['BUTTON','A'].includes(document.activeElement?.tagName)){e.preventDefault();void start();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){void playback.pauseForVisibility();}else if(!runtime.active){render();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){void playback.pauseForVisibility();}else if(!runtime.active){render();void microphone.onVisible();}});
 window.addEventListener('resize',()=>{if(!runtime.active) render()});
 showPage('training');

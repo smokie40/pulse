@@ -12,8 +12,18 @@ function remember(){const next=makeCalibration(profile,config(),engine.calibrati
 function want(value){micWanted=value;storage?.saveMicWanted(value);}
 function restoreSaved(){const candidate=restoreCalibration(saved,config(),engine.calibrationDevice);if(!candidate)return false;profile=candidate;restored=true;setVerified(false);engine.setPadProfile(candidate);calResults=Array(6).fill(null);for(const i of [0,2,3])calResults[i]={cached:true,profileCount:targets[i]};stage=1;return true;}
 function attachMicEnd(){const stream=engine.stream,track=stream?.getAudioTracks()[0];track?.addEventListener('ended',()=>{if(engine.stream!==stream)return;connectionEpoch++;if(getState().active){setRunVerified(false);stop()}engine.disableMic();resetCal(false);render();},{once:true});track?.addEventListener('mute',()=>{if(engine.stream!==stream)return;if(getState().active&&!engine.paused){setRunVerified(false);engine.recognitionReady=false;}if(!getState().active&&!calBusy)render();});track?.addEventListener('unmute',()=>{if(engine.stream===stream&&!getState().active&&!calBusy)render();});}
-async function connectMic(){if(micConnecting||calBusy||getState().active)return;micConnecting=true;calError='';render();try{if(engine.mic){want(false);connectionEpoch++;engine.disableMic();resetCal(false)}else{const epoch=++connectionEpoch;await engine.enableMic(getState().sensitivity);if(epoch!==connectionEpoch)return;want(true);engine.configureSound(config());attachMicEnd();resetCal(false);restoreSaved()}}catch{calError='micError'}finally{micConnecting=false;render()}}
-function renderLatency(){const v=engine.timingCalibration;const offset=config().offset??0;const status=latencyBusy?t('latencyMeasuring'):v?t('latencyMeasured')+' '+v.offsetMs+' ms · '+t('latencySpread')+' '+v.jitterMs+' ms · '+v.trials+'/7':(latencyAttempted?t('latencyFailed'):t('latency'))+' '+t('manualOffset')+' '+offset+' ms';if($('latencyStatus').textContent!==status)$('latencyStatus').textContent=status;$('measureLatency').disabled=calBusy||micConnecting||!engine.mic||!getState().volume;$('measureLatency').textContent=t(v?'latencyRepeat':'latencyStart');}
+async function connectMic(onlyConnect=false){if(micConnecting||calBusy||getState().active||onlyConnect===true&&engine.mic)return;micConnecting=true;calError='';render();try{if(engine.mic){want(false);connectionEpoch++;engine.disableMic();resetCal(false)}else{const epoch=++connectionEpoch;await engine.enableMic(getState().sensitivity);if(epoch!==connectionEpoch)return;want(true);engine.configureSound(config());attachMicEnd();resetCal(false);restoreSaved()}}catch{calError='micError'}finally{micConnecting=false;render()}}
+async function onVisible(){
+ if(getState().active||calBusy||micConnecting)return;
+ if(engine.mic&&engine.ctx?.state==='closed'){connectionEpoch++;engine.disableMic();resetCal(false);}
+ if(engine.mic){if(engine.ctx?.state==='suspended')void engine.ctx.resume().catch(()=>{});render();return;}
+ // Only reconnect automatically with an already running audio context and explicit prior consent.
+ // Never show an unsolicited permission dialog on page load.
+ if(!micWanted||engine.ctx?.state!=='running'||typeof navigator==='undefined'||!navigator.permissions?.query)return;
+ const epoch=connectionEpoch;
+ try{const permission=await navigator.permissions.query({name:'microphone'});if(permission.state==='granted'&&epoch===connectionEpoch&&micWanted&&!engine.mic&&!document.hidden)await connectMic(true);}catch{}
+}
+function renderLatency(){const v=engine.timingCalibration;const offset=config().offset??0;const status=latencyBusy?t('latencyMeasuring'):v?t('latencyMeasured')+' '+v.offsetMs+' ms · '+t('latencySpread')+' '+v.jitterMs+' ms · '+v.trials+'/7':(engine.micMuted?t('micTemporarilyMuted'):latencyAttempted?t('latencyFailed'):t('latency'))+' '+t('manualOffset')+' '+offset+' ms';if($('latencyStatus').textContent!==status)$('latencyStatus').textContent=status;$('measureLatency').disabled=calBusy||micConnecting||!engine.mic||!!engine.micMuted||!getState().volume;$('measureLatency').textContent=t(v?'latencyRepeat':'latencyStart');}
 async function performLatency(){latencyBusy=true;latencyAttempted=true;renderLatency();$('calStart').textContent=t('latencyMeasuring');try{await engine.measureLatency(config());}catch{}finally{latencyBusy=false;renderLatency();}}
 async function manualLatency(){if(calBusy||micConnecting||!engine.mic||getState().active)return;calBusy=true;renderLab();try{await performLatency();}finally{calBusy=false;renderLab();}}
 function updateMeter(){if(getState().page!=='lab')return;renderLatency();const db=dbfs(engine.meterRms);$('meterDb').textContent=engine.mic?Math.round(db)+' dBFS':'— dBFS';Array.from($('signalMeter').children).forEach((el,i)=>el.classList.toggle('on',engine.mic&&i/32<(db+100)/100))}
@@ -30,14 +40,14 @@ function installProfile(learned){
  profile=learned;restored=false;setVerified(false);learnFailed=false;calError='';setSensitivity(learned.sensitivity);engine.setSensitivity(learned.sensitivity);engine.setPadProfile(learned);persist();
  calResults=Array(6).fill(null);
  for(let j=0;j<4;j++)calResults[j]={...trainingCaptures[j],profileCount:countProfile(trainingCaptures[j],learned)};
- calResults[1]=null;stage=1;
+ calResults[1]=null;stage=1;remember();
 }
 async function restoreCalFile(file){
  if(!file||calBusy||micConnecting||!engine.mic||getState().active)return;
- calBusy=true;renderLab();
+ const epoch=connectionEpoch;calBusy=true;renderLab();
  try{
   if(file.size>12_000_000)throw Error('large file');
-  const captures=restoreTraining(await file.text(),config());
+  const raw=await file.text();if(epoch!==connectionEpoch)return;const captures=restoreTraining(raw,config());
   const learned=learnPadProfile(captures,getState().sensitivity);
   if(!learned)throw Error('unlearnable');
   trainingCaptures=captures;installProfile(learned);
@@ -60,6 +70,6 @@ $('importCal').onclick=()=>{$('calFile').click()};$('calFile').onchange=async e=
 $('exportCal').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:'pad-profile-1',settings:config(),timingCalibration:engine.timingCalibration,profile,trainingCaptures,captures:calResults.filter(Boolean)})],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pulse-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 setInterval(updateMeter,100);
 window.addEventListener('pagehide',()=>{connectionEpoch++;if(getState().active){setRunVerified(false);stop();}engine.stop();engine.disableMic();setVerified(false);setRunVerified(false);});
-window.addEventListener('pageshow',e=>{if(e.persisted){resetCal(false);render();}});
-return {get connecting(){return micConnecting;},get busy(){return calBusy;},render:renderLab,reset:resetCal,previewError(){calError='previewError';renderLab();}};
+window.addEventListener('pageshow',e=>{if(e.persisted){resetCal(false);render();void onVisible();}});
+return {get connecting(){return micConnecting;},get busy(){return calBusy;},render:renderLab,onVisible,reset:resetCal,previewError(){calError='previewError';renderLab();}};
 }

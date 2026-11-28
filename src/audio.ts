@@ -45,12 +45,14 @@ export class PulseEngine{
  }
  async preview(c:Config){if(this.active||this.testing||this.diagnostic||this.latencyTask)return;const revision=++this.previewRevision;await this.init();if(revision!==this.previewRevision||this.active||this.testing||this.diagnostic||this.latencyTask)return;this.stop();this.configureSound(c);const start=this.ctx!.currentTime+.04;for(let i=0;i<3;i++)this.click(start+i*.24,i===0,i!==2);}
  async capture(step:Step,seconds:number,expected:number,c:Config):Promise<Capture>{
-  if(!this.mic||this.active||this.testing||this.diagnostic||this.latencyTask)throw new Error('Diagnostic unavailable');
+  if(!this.mic||this.micMuted||this.active||this.testing||this.diagnostic||this.latencyTask||document.hidden)throw new Error('Diagnostic unavailable');
   await this.init();this.stop();this.configureSound(c);this.setSensitivity(c.sensitivity);
   this.diagnostic=true;
+  let interrupted=false;const track=this.stream?.getAudioTracks()[0],visibility=()=>{if(document.hidden)interrupted=true;},mute=()=>{interrupted=true;};
+  document.addEventListener('visibilitychange',visibility);track?.addEventListener('mute',mute);
   try{
    await new Promise<void>(resolve=>window.setTimeout(resolve,1500));
-   if(!this.mic||!this.stream?.getAudioTracks().some(t=>t.readyState==='live')||document.hidden)throw new Error('Diagnostic interrupted');
+   if(interrupted||!this.mic||this.micMuted||!this.stream?.getAudioTracks().some(t=>t.readyState==='live')||document.hidden)throw new Error('Diagnostic interrupted');
    this.captureFrames=[];this.captureHits=0;this.diagnosticLiveCount=0;this.detector!.port.postMessage({capture:true});
    const start=this.ctx!.currentTime+.5;
    if(step==='leak'){for(let i=0;i<8;i++)this.click(start+i*.32,i%4===0,i%2===0);const dense=Math.max(.025,Math.min(.12,60/c.bpm/(c.clickSub?c.sub:1)));for(let i=0;i<8;i++)this.click(start+2.8+i*dense,i%4===0,i%2===0);}else if(step==='mixed'){for(let i=0;i<10;i++)this.click(start+i*.67,i%4===0,true);}
@@ -60,9 +62,9 @@ export class PulseEngine{
     this.captureDone=()=>{clearTimeout(timeout);this.captureDone=null;resolve();};
     this.detector!.port.postMessage({capture:false});
    });
-   if(!this.mic||document.hidden)throw new Error('Diagnostic interrupted');
+   if(interrupted||!this.mic||this.micMuted||document.hidden)throw new Error('Diagnostic interrupted');
    return {step,expected,frames:[...this.captureFrames!],liveCount:this.captureHits};
-  }finally{this.detector?.port.postMessage({capture:false});this.captureFrames=null;this.captureDone=null;this.diagnostic=false;}
+  }finally{document.removeEventListener('visibilitychange',visibility);track?.removeEventListener('mute',mute);this.detector?.port.postMessage({capture:false});this.captureFrames=null;this.captureDone=null;this.diagnostic=false;this.stop();}
  }
  // A separate silent capture node receives the same microphone input as the detector.
  async measureLatency(c:Config):Promise<LatencyEstimate|null>{

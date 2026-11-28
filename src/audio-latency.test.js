@@ -15,7 +15,7 @@ function fixture({silent=false,auto=true}={}){
  }
  vi.stubGlobal('AudioWorkletNode',Worklet);vi.stubGlobal('document',{hidden:false,baseURI:'https://example.test/pulse/',addEventListener(){},removeEventListener(){}});vi.stubGlobal('window',{setTimeout,clearTimeout,clearInterval(){}});
  engine.ctx=ctx;engine.mic=true;engine.source={connect(){},disconnect};engine.sink={};engine.stream={getAudioTracks:()=>[track]};
- return {engine,ctx,scheduled,disconnect};
+ return {engine,ctx,scheduled,disconnect,track};
 }
 afterEach(()=>vi.unstubAllGlobals());
 test('automatic offset is derived from scheduled probes, applied by engine, and invalidated independently of the pad',async()=>{
@@ -30,3 +30,5 @@ test('device invalidation aborts in-progress loopback and cleans capture nodes',
  for(let i=0;i<10&&!scheduled.length;i++)await Promise.resolve();
  expect(scheduled).toHaveLength(7);engine.invalidateLatency();expect(await pending).toBeNull();expect(engine.timingCalibration).toBeNull();expect(disconnect).toHaveBeenCalled();
 });
+
+test('temporary microphone mute hides readiness but keeps measured latency for the same track',async()=>{const {engine,track}=fixture();await engine.measureLatency(defaults);expect(engine.timingCalibration.offsetMs).toBe(77);track.muted=true;expect(engine.timingCalibration).toBeNull();track.muted=false;expect(engine.timingCalibration.offsetMs).toBe(77);engine.invalidateLatency();expect(engine.timingCalibration).toBeNull();});

@@ -3,12 +3,12 @@ import {createMicrophone} from './microphone.js';
 import {steps} from '../calibration';
 import {translations} from '../studio-i18n.js';
 
-function fixture(){
+function fixture({storage=null,connected=true}={}){
  const nodes=new Map();
  const $=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',innerHTML:'',children:[],hidden:false,disabled:false,classList:{toggle(){}}});return nodes.get(id);};
- let verified=false,sensitivity=50,profile=null;
+ let verified=false,sensitivity=50,profile=null;const track=new EventTarget(),device={input:'mic-a',rate:48000,output:'',processing:'raw'};const stream={getAudioTracks:()=>[track]};
  const state=()=>({page:'lab',guidePurpose:null,guideReturnSetup:false,verified,volume:55,sensitivity,sound:'woodblock',accentVolume:100,beatVolume:100,subVolume:100});
- const engine={timingCalibration:null,measureLatency:vi.fn(async()=>({offsetMs:77,jitterMs:1,trials:7,correlation:.9})),mic:true,meterRms:0,diagnosticLiveCount:0,setSensitivity:vi.fn(),setPadProfile:vi.fn(p=>{profile=p;}),capture:vi.fn(async(step,seconds,expected)=>{
+ const engine={timingCalibration:null,measureLatency:vi.fn(async()=>({offsetMs:77,jitterMs:1,trials:7,correlation:.9})),mic:connected,calibrationDevice:device,stream:connected?stream:null,enableMic:vi.fn(async()=>{engine.mic=true;engine.stream=stream;}),disableMic:vi.fn(()=>{engine.mic=false;engine.stream=null;engine.timingCalibration=null;}),configureSound:vi.fn(),stop:vi.fn(),meterRms:0,diagnosticLiveCount:0,setSensitivity:vi.fn(),setPadProfile:vi.fn(p=>{profile=p;}),capture:vi.fn(async(step,seconds,expected)=>{
   const frames=Array.from({length:1500},(_,i)=>[i*.002,0,0,1e-9,1,Array(6).fill(1e-9)]);
   const n=step==='leak'?8:expected;
   for(let i=0;i<n;i++){const bands=step==='leak'?[1e-9,1e-9,.003,1e-9,1e-9,1e-9]:[.005,.001,.0001,1e-9,1e-9,1e-9];frames[100+i*50][5]=bands;}
@@ -16,8 +16,8 @@ function fixture(){
   return {step,expected,liveCount:profile?expected:0,frames};
  })};
  const t=k=>translations.ru[k]??k;
- const mic=createMicrophone({$,t,tr:t,engine,getState:state,setSensitivity:v=>{sensitivity=v;},setVolume(){},setVerified:v=>{verified=v;},setRunVerified(){},config:()=>({}),persist(){},render(){},stop(){},openGuide(){}});
- mic.render();return {$,engine,mic,verified:()=>verified};
+ const mic=createMicrophone({$,t,tr:t,engine,getState:state,setSensitivity:v=>{sensitivity=v;},setVolume(){},setVerified:v=>{verified=v;},setRunVerified(){},config:()=>state(),persist(){},render(){},stop(){},openGuide(){},storage});
+ mic.render();return {$,engine,mic,track,verified:()=>verified};
 }
 test('pad profile requires a fresh click-only capture and two held-out tests before verification',async()=>{
  vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
@@ -34,5 +34,21 @@ test('insufficient spectral capture cannot certify recognition',async()=>{
  vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
  try{const {$,engine,verified}=fixture();engine.capture.mockImplementationOnce(async(step,seconds,expected)=>({step,expected,liveCount:0,frames:[]}));
  for(let i=0;i<4;i++)await $('calStart').onclick();expect(verified()).toBe(false);expect(engine.setPadProfile).not.toHaveBeenCalled();expect($('calMessage').textContent).toContain('Не удалось разделить');expect($('calStart').textContent).toBe('Начать заново');
+ }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
+});
+
+test('temporary mute preserves profile and completed calibration; pagehide restores profile without retraining',async()=>{
+ vi.useFakeTimers();const handlers={};vi.stubGlobal('window',{addEventListener:(k,fn)=>{handlers[k]=fn;}});
+ let saved=null,wanted=false;const storage={readCalibration:()=>saved,saveCalibration:v=>{saved=v;},readMicWanted:()=>wanted,saveMicWanted:v=>{wanted=v;}};
+ try{
+ const {$,engine,track,verified}=fixture({storage,connected:false});await $('micToggle').onclick();
+ for(let i=0;i<7;i++)await $('calStart').onclick();
+ expect(verified()).toBe(true);expect(saved.profile.weights).toHaveLength(6);expect(wanted).toBe(true);
+ const original=saved,applied=engine.setPadProfile.mock.calls.length;track.dispatchEvent(new Event('mute'));track.dispatchEvent(new Event('unmute'));
+ expect(verified()).toBe(true);expect(engine.setPadProfile.mock.calls.length).toBe(applied);expect(engine.disableMic).not.toHaveBeenCalled();
+ handlers.pagehide();handlers.pageshow({persisted:true});expect(saved).toEqual(original);expect(verified()).toBe(false);expect($('micToggle').textContent).toBe('Подключить снова');
+ await $('micToggle').onclick();expect($('calCounter').textContent).toBe('3 / 6');expect($('calSteps').innerHTML).toContain('Сохранено');expect(verified()).toBe(false);
+ for(let i=0;i<3;i++)await $('calStart').onclick();expect(verified()).toBe(true);expect(engine.capture.mock.calls.slice(-3).map(x=>x[0])).toEqual(['leak','fast','mixed']);
+ await $('micToggle').onclick();expect(wanted).toBe(false);expect(saved).not.toBeNull();
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
 });
