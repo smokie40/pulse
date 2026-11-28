@@ -1,3 +1,4 @@
+import {supportsDrumBacking} from './drum-backing.js';
 import {createLiveNotation} from '../studio-notation.js';
 import {timingDistribution} from '../studio-charts.js';
 import {fmt,fmtElapsed} from '../studio-state.js';
@@ -6,7 +7,9 @@ import {measuredWindows} from '../progression';
 import {periods} from '../report';
 import {createScreenAids,liveFeedback} from './play-controls.js';
 
-export function createPlayback({$,t,engine,runtime,getContext,config,setBpm,setActualBpm,showPage,loadPlanStep,openGuide,setGuideReturnProgress,saveSession,render,subdivisions,restoreConfig,setVolume}){
+export function createPlayback({$,t,engine,runtime,drumBacking,getLang=()=> 'ru',getContext,config,setBpm,setActualBpm,showPage,loadPlanStep,openGuide,setGuideReturnProgress,saveSession,render,subdivisions,restoreConfig,setVolume}){
+let backing=null;
+ function releaseBacking(){backing?.dispose();backing=null;}
 let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restarting=false,finishing=false;
  const setText=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
  const aids=createScreenAids({doc:document,nav:navigator,onChange:renderAids});
@@ -35,12 +38,12 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
  }
  async function restart(){
   if(!runtime.active||pauseBusy||restarting||finishing)return;restarting=true;const cfg={...runtime.session.cfg};
-  cancelCountdown();engine.stop();runtime.active=false;cancelAnimationFrame(raf);aids.stop({keepFullscreen:true});
+  cancelCountdown();engine.stop();releaseBacking();runtime.active=false;cancelAnimationFrame(raf);aids.stop({keepFullscreen:true});
   runtime.requestedBpm=null;runtime.session=null;restoreConfig(cfg);showPage('setup');
   try{await start();}finally{restarting=false;if(!runtime.active)aids.stop();else updatePause();}
  }
  function volumeChanged(value){if(!runtime.active||$('liveVolume').disabled)return;const volume=Math.max(0,Math.min(100,Math.round(Number(value))));if(!Number.isFinite(volume)||volume===runtime.session.cfg.volume)return;
-  runtime.session.cfg.volume=volume;runtime.session.volumeChanged=true;engine.configureSound({...engine.cfg,volume});setVolume(volume);runtime.runVerified=false;engine.recognitionReady=false;setText('liveVolumeValue',volume+'%');
+  runtime.session.cfg.volume=volume;runtime.session.volumeChanged=true;engine.configureSound({...engine.cfg,volume});backing?.setVolume(volume);setVolume(volume);runtime.runVerified=false;engine.recognitionReady=false;setText('liveVolumeValue',volume+'%');
  }
  async function fullscreen(){if(runtime.active)await aids.toggleFullscreen();}
  $('liveVolume').addEventListener('input',e=>volumeChanged(e.target.value));
@@ -55,17 +58,25 @@ async function start(){
   if(planRun&&!planMatches(planRun.items[planRun.index],cfg))throw new Error(t('planMismatch'));
   if(cfg.mode==='adaptive'&&!(verified&&engine.mic&&engine.timingCalibration)){openGuide('adaptive');return;}
   engine.recognitionReady=verified&&engine.mic;
-  await engine.start(cfg);
+  const wantBacking=!!drumBacking?.enabled&&!planRun;
+  if(wantBacking&&!supportsDrumBacking(cfg,{planRun,mic:engine.mic}))throw new Error(getLang()==='ru'?'Басовое сопровождение доступно в 4/4, шестнадцатыми, в равномерной игре без микрофона. Отключи сопровождение в настройках звука.':'Bass backing requires steady 4/4 sixteenths without the microphone. Turn it off in Sound settings.');
+  if(wantBacking){
+   $('practiceError').textContent=getLang()==='ru'?'Загрузка баса…':'Loading bass…';
+   backing=await drumBacking.prepare(engine,AbortSignal.timeout(90000));backing.setVolume(cfg.volume);
+   if(document.hidden){releaseBacking();return;}
+   $('practiceError').textContent='';
+  }
+  await engine.start(cfg,backing?.layer);
   runtime.runVerified=verified&&engine.mic&&!!engine.timingCalibration;
-  if(document.hidden){engine.stop();return;}
-  runtime.active=true;runtime.requestedBpm=null;const {bpm,beats,minutes,mode,rudiment}=cfg;const session=runtime.session={initial:bpm,last:bpm,elapsed:0,points:[{time:0,bpm}],cfg,stats:null,verified:runtime.runVerified,timingCalibration:engine.timingCalibration,effectiveOffset:engine.effectiveOffset(cfg.offset),planRef:planRun,planIndex:planRun?.index};
+  if(document.hidden){engine.stop();releaseBacking();return;}
+  runtime.active=true;runtime.requestedBpm=null;const {bpm,beats,minutes,mode,rudiment}=cfg;const session=runtime.session={initial:bpm,last:bpm,elapsed:0,points:[{time:0,bpm}],cfg,accompaniment:backing?'pedal-riff':null,stats:null,verified:runtime.runVerified,timingCalibration:engine.timingCalibration,effectiveOffset:engine.effectiveOffset(cfg.offset),planRef:planRun,planIndex:planRun?.index};
   showPage('playing');pauseError=false;cancelCountdown();$('liveVolume').value=cfg.volume;$('liveVolume').disabled=cfg.mode==='adaptive'||!!planRun?.probe;$('liveVolume').title=$('liveVolume').disabled?t('liveVolumeLocked'):t('volume');setText('liveVolumeValue',cfg.volume+'%');$('restartPlay').title=t('restartDiscard');aids.start();renderAids();updatePause();$('liveSig').textContent=beats+'/4';$('soundBtn').disabled=true;$('settingsBtn').disabled=true;
   $('beatLights').innerHTML=Array.from({length:beats},(_,i)=>'<i>'+(i+1)+'</i>').join('');
   $('timerLabel').dataset.t=minutes?'remaining':'elapsed';$('timerLabel').textContent=t(minutes?'remaining':'elapsed');$('liveProgress').hidden=!minutes;
   const liveNotation=createLiveNotation($('liveStaff'));let lastVisual=-1,lastCompact=null;
   function frame(){
    if(!runtime.active)return;const snap=engine.snapshot(),cur=snap.current;
-   if(!snap.active){stop();return;}if(runtime.runVerified&&!engine.timingCalibration)runtime.runVerified=false;
+   if(!snap.active){if(engine.layerError){engine.stop();releaseBacking();runtime.active=false;cancelAnimationFrame(raf);aids.stop();showPage('setup');$('practiceError').textContent=getLang()==='ru'?'Ошибка сопровождения.':'Backing audio failed.';render();return;}stop();return;}if(runtime.runVerified&&!engine.timingCalibration)runtime.runVerified=false;
    const counting=snap.counting,silent=!!cur?.silent;updatePause();$('playing').classList.toggle('is-counting',counting);$('playing').classList.toggle('is-silent',silent);$('countInLabel').hidden=!counting;$('liveNoteValue').hidden=counting||silent;$('liveNoteValue').textContent=cur?t('notes')[subdivisions.indexOf(cur.sub)]:'';
    $('countdown').hidden=!counting;$('liveScore').hidden=counting||silent;$('silentStage').hidden=!silent||snap.paused;
    $('beatLights').style.visibility=silent?'hidden':'visible';document.querySelector('.time-left').style.visibility=silent?'hidden':'visible';$('progressBar').parentElement.style.visibility=silent?'hidden':'visible';
@@ -85,10 +96,10 @@ async function start(){
    const feedback=liveFeedback(snap,runtime.runVerified);$('liveAccuracy').hidden=silent||counting||snap.paused;$('liveHitCount').hidden=silent||counting||snap.paused||feedback.count===null;setText('liveAccuracy',feedback.accuracy===null?t(feedback.key):feedback.accuracy+'% · '+t(feedback.key));setText('liveHitCount',feedback.count===null?'':t('liveDetected')+' '+feedback.count);
    raf=requestAnimationFrame(frame);
   }frame();
- }catch(e){engine.stop();runtime.active=false;aids.stop();showPage('setup');$('practiceError').textContent=t('startError')+' '+String(e);}
+ }catch(e){engine.stop();releaseBacking();runtime.active=false;aids.stop();showPage('setup');$('practiceError').textContent=t('startError')+' '+String(e);}
  finally{runtime.starting=false;$('start').disabled=false;if(!runtime.active){const {micBusy,micConnecting}=getContext();for(const id of ['trainingBtn','progressBtn','libraryBtn','labBtn'])$(id).disabled=micBusy||micConnecting;render();}}
 }
 async function finish(){if(!runtime.active||finishing)return;finishing=true;cancelCountdown();for(const id of ['stop','pause','restartPlay','liveMinus','livePlus','liveTempoRange','liveVolume'])$(id).disabled=true;cancelAnimationFrame(raf);try{await engine.finish();}finally{finishing=false;$('stop').disabled=false;$('liveVolume').disabled=false;stop();}}
-function stop(){if(!runtime.active)return;cancelCountdown();aids.stop();engine.stop();runtime.active=false;cancelAnimationFrame(raf);const session=runtime.session;const snap=engine.snapshot();$('soundBtn').disabled=false;$('settingsBtn').disabled=false;session.elapsed=snap.elapsed;session.last=snap.current?.bpm??session.last;if(session.last!==session.points.at(-1).bpm)session.points.push({time:session.elapsed,bpm:session.last});session.stats=snap.measured?snap.stats:null;session.timingDistribution=snap.measured?timingDistribution(engine.notes,engine.stoppedAt-.001):null;session.stages=snap.stages;session.paused=engine.hadPause;session.alignmentAmbiguity=engine.alignmentAmbiguity;session.calibrationValid=runtime.runVerified&&engine.mic&&!!engine.timingCalibration;session.measurementTrace=snap.measured?engine.measurementTrace:null;session.referenceSummary=snap.measured?engine.referenceSummary:null;session.measurementWarning=!!(session.referenceSummary?.disagreement||session.referenceSummary?.skippedClicks||!engine.recognitionReady&&session.calibrationValid);session.verified=session.calibrationValid&&!session.measurementWarning&&engine.alignmentAmbiguity<=Math.max(1,(session.stats?.hits??0)*.05);session.segments=snap.measured?periods(engine.notes,engine.extraTimes,engine.startTime,engine.stoppedAt):[];session.tempoWindows=snap.measured&&(session.cfg.mode==='adaptive'||session.cfg.mode==='ladder')?measuredWindows(engine.notes,engine.extraTimes,engine.stoppedAt,session.cfg.beats):[];if(session.elapsed>=1)saveSession();runtime.requestedBpm=null;if(session.elapsed<1&&getContext().planRun){loadPlanStep(false);return;}showPage(session.elapsed>=1?'results':'setup');}
+function stop(){if(!runtime.active)return;cancelCountdown();aids.stop();engine.stop();releaseBacking();runtime.active=false;cancelAnimationFrame(raf);const session=runtime.session;const snap=engine.snapshot();$('soundBtn').disabled=false;$('settingsBtn').disabled=false;session.elapsed=snap.elapsed;session.last=snap.current?.bpm??session.last;if(session.last!==session.points.at(-1).bpm)session.points.push({time:session.elapsed,bpm:session.last});session.stats=snap.measured?snap.stats:null;session.timingDistribution=snap.measured?timingDistribution(engine.notes,engine.stoppedAt-.001):null;session.stages=snap.stages;session.paused=engine.hadPause;session.alignmentAmbiguity=engine.alignmentAmbiguity;session.calibrationValid=runtime.runVerified&&engine.mic&&!!engine.timingCalibration;session.measurementTrace=snap.measured?engine.measurementTrace:null;session.referenceSummary=snap.measured?engine.referenceSummary:null;session.measurementWarning=!!(session.referenceSummary?.disagreement||session.referenceSummary?.skippedClicks||!engine.recognitionReady&&session.calibrationValid);session.verified=session.calibrationValid&&!session.measurementWarning&&engine.alignmentAmbiguity<=Math.max(1,(session.stats?.hits??0)*.05);session.segments=snap.measured?periods(engine.notes,engine.extraTimes,engine.startTime,engine.stoppedAt):[];session.tempoWindows=snap.measured&&(session.cfg.mode==='adaptive'||session.cfg.mode==='ladder')?measuredWindows(engine.notes,engine.extraTimes,engine.stoppedAt,session.cfg.beats):[];if(session.elapsed>=1)saveSession();runtime.requestedBpm=null;if(session.elapsed<1&&getContext().planRun){loadPlanStep(false);return;}showPage(session.elapsed>=1?'results':'setup');}
 return {start,stop,finish,pauseForVisibility,togglePause,restart,fullscreen};
 }
