@@ -1,3 +1,6 @@
+import {LayerGroup} from '../audio/scheduled-layer';
+import {prepareLiveDrumReference} from './drum-live-reference.js';
+import {supportsLiveDrumReference} from './drum-reference-part.js';
 import {modeLabel,gridLabel} from './music-labels.js';
 import {supportsDrumBacking} from './drum-backing.js';
 import {createLiveNotation} from '../studio-notation.js';
@@ -9,8 +12,8 @@ import {periods} from '../report';
 import {createScreenAids,liveFeedback} from './play-controls.js';
 
 export function createPlayback({$,t,engine,runtime,drumBacking,getLang=()=> 'ru',getContext,config,setBpm,setActualBpm,showPage,loadPlanStep,openGuide,setGuideReturnProgress,saveSession,render,subdivisions,restoreConfig,setVolume}){
-let backing=null;
- function releaseBacking(){backing?.dispose();backing=null;}
+let backing=null,reference=null;
+ function releaseBacking(){backing?.dispose();backing=null;reference?.dispose();reference=null;}
 let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restarting=false,finishing=false;
  const setText=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
  const aids=createScreenAids({doc:document,nav:navigator,onChange:renderAids});
@@ -48,13 +51,14 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
  }
  async function fullscreen(){if(runtime.active)await aids.toggleFullscreen();}
  $('liveVolume').addEventListener('input',e=>volumeChanged(e.target.value));
- $('liveBackingVolume').oninput=e=>{if(!runtime.active||!backing)return;const value=Number(e.target.value);backing.setVolume(value);runtime.session.backingVolume=value;setText('liveBackingValue',value+'%');};
+ $('liveReferenceVolume').oninput=e=>{if(!runtime.active||!reference)return;const value=Number(e.target.value);reference.setVolume(value);runtime.session.referenceVolume=value;runtime.referenceVolume=value;setText('liveReferenceValue',value+'%');};
+ $('liveBackingVolume').oninput=e=>{if(!runtime.active||!backing)return;const value=Number(e.target.value);backing.setVolume(value);runtime.session.backingVolume=value;drumBacking.volume=Math.max(1,value);setText('liveBackingValue',value+'%');};
  $('restartPlay').onclick=restart;$('fullscreenPlay').onclick=fullscreen;
 async function start(){
  const before=getContext();if(runtime.active||runtime.starting||before.micBusy||before.micConnecting||before.page!=='setup'||document.hidden)return;
  runtime.starting=true;for(const id of ['trainingBtn','progressBtn','libraryBtn','labBtn','soundBtn','settingsBtn'])$(id).disabled=true;setBpm($('bpm').value);$('start').disabled=true;$('practiceError').textContent='';
  try{
-  const {planRun,verified,origin,showSticking}=getContext();if(planRun?.probe&&(!verified||!engine.mic||!engine.timingCalibration)){const context={rudiment:planRun.diagnostic.rudiment,sub:planRun.diagnostic.sub};const fromProgress=planRun.fromProgress;openGuide('probe',context);setGuideReturnProgress(fromProgress);return;}
+  const {planRun,verified,origin,showSticking,referenceVolume,referenceVoice}=getContext();if(planRun?.probe&&(!verified||!engine.mic||!engine.timingCalibration)){const context={rudiment:planRun.diagnostic.rudiment,sub:planRun.diagnostic.sub};const fromProgress=planRun.fromProgress;openGuide('probe',context);setGuideReturnProgress(fromProgress);return;}
   if(planRun&&!planRun.probe&&config().mode==='adaptive'&&!(verified&&engine.mic&&engine.timingCalibration)){loadPlanStep(false);}
   const cfg=config();
   if(planRun&&!planMatches(planRun.items[planRun.index],cfg))throw new Error(t('planMismatch'));
@@ -69,11 +73,14 @@ async function start(){
    if(document.hidden){releaseBacking();return;}
    $('practiceError').textContent='';
   }
-  await engine.start(cfg,backing?.layer);
+  const wantReference=origin==='free'&&showSticking&&!planRun&&!engine.mic&&supportsLiveDrumReference(cfg);
+  if(wantReference){$('practiceError').textContent=getLang()==='ru'?'Загрузка барабанного образца…':'Loading drum guide…';reference=await prepareLiveDrumReference(engine,{...cfg,referenceVoice},referenceVolume,AbortSignal.timeout(90000));if(document.hidden){releaseBacking();return;}$('practiceError').textContent='';}
+  const layers=[backing?.layer,reference?.layer].filter(Boolean);
+  await engine.start(cfg,layers.length?new LayerGroup(engine.ctx,layers):undefined);
   runtime.runVerified=verified&&engine.mic&&!!engine.timingCalibration;
   if(document.hidden){engine.stop();releaseBacking();return;}
-  runtime.active=true;runtime.requestedBpm=null;const {bpm,beats,minutes,mode,rudiment}=cfg;const session=runtime.session={initial:bpm,last:bpm,elapsed:0,points:[{time:0,bpm}],cfg,origin:planRun?'plan':origin??'free',showSticking:!!showSticking,accompaniment:backing?'pedal-riff':null,footTask:!!(backing&&drumBacking.feet),stats:null,verified:runtime.runVerified,timingCalibration:engine.timingCalibration,effectiveOffset:engine.effectiveOffset(cfg.offset),planRef:planRun,planIndex:planRun?.index};
-  showPage('playing');$('playing').classList.toggle('free-performance',session.origin==='free'&&!session.showSticking);$('liveBackingMix').hidden=!backing;$('liveBackingVolume').value=drumBacking.volume;setText('liveBackingValue',drumBacking.volume+'%');setText('liveBackingMixLabel',getLang()==='ru'?'Бас':'Bass');pauseError=false;cancelCountdown();$('liveVolume').value=cfg.volume;$('liveVolume').disabled=cfg.mode==='adaptive'||!!planRun?.probe;$('liveVolume').title=$('liveVolume').disabled?t('liveVolumeLocked'):t('volume');setText('liveVolumeValue',cfg.volume+'%');$('playing').querySelector('.live-volume span').textContent=backing?(getLang()==='ru'?'Метроном':'Metronome'):t('volume');$('restartPlay').title=t('restartDiscard');aids.start();renderAids();updatePause();$('liveSig').textContent=beats+'/4';$('soundBtn').disabled=true;$('settingsBtn').disabled=true;
+  runtime.active=true;runtime.requestedBpm=null;const {bpm,beats,minutes,mode,rudiment}=cfg;const session=runtime.session={initial:bpm,last:bpm,elapsed:0,points:[{time:0,bpm}],cfg,origin:planRun?'plan':origin??'free',showSticking:!!showSticking,referenceVoice:reference?referenceVoice:null,referenceVolume:reference?referenceVolume:0,accompaniment:backing?'pedal-riff':null,footTask:!!(backing&&drumBacking.feet),stats:null,verified:runtime.runVerified,timingCalibration:engine.timingCalibration,effectiveOffset:engine.effectiveOffset(cfg.offset),planRef:planRun,planIndex:planRun?.index};
+  showPage('playing');$('playing').classList.toggle('free-performance',session.origin==='free');$('liveReferenceMix').hidden=!reference;$('liveReferenceVolume').value=referenceVolume??0;setText('liveReferenceValue',(referenceVolume??0)+'%');setText('liveReferenceLabel',getLang()==='ru'?'Барабаны':'Drums');$('liveBackingMix').hidden=!backing;$('liveBackingVolume').value=drumBacking.volume;setText('liveBackingValue',drumBacking.volume+'%');setText('liveBackingMixLabel',getLang()==='ru'?'Бас':'Bass');pauseError=false;cancelCountdown();$('liveVolume').value=cfg.volume;$('liveVolume').disabled=cfg.mode==='adaptive'||!!planRun?.probe;$('liveVolume').title=$('liveVolume').disabled?t('liveVolumeLocked'):t('volume');setText('liveVolumeValue',cfg.volume+'%');$('playing').querySelector('.live-volume span').textContent=backing?(getLang()==='ru'?'Метроном':'Metronome'):t('volume');$('restartPlay').title=t('restartDiscard');aids.start();renderAids();updatePause();$('liveSig').textContent=beats+'/4';$('soundBtn').disabled=true;$('settingsBtn').disabled=true;
   $('beatLights').innerHTML=Array.from({length:beats},(_,i)=>'<i>'+(i+1)+'</i>').join('');
   $('timerLabel').dataset.t=minutes?'remaining':'elapsed';$('timerLabel').textContent=t(minutes?'remaining':'elapsed');$('liveProgress').hidden=!minutes;
   const liveNotation=createLiveNotation($('liveStaff'));let lastVisual=-1,lastCompact=null;
@@ -86,7 +93,7 @@ async function start(){
    const locked=!!session.planRef||counting||silent||mode==='adaptive'||mode==='ladder';
    for(const id of ['liveMinus','livePlus','liveTempoRange'])$(id).disabled=locked||snap.paused;
    $('liveTempoHint').textContent=t(mode==='adaptive'||mode==='ladder'?'autoTempo':session.planRef?'guidedTempo':'');$('playing').classList.toggle('tempo-locked',locked);$('liveStageTitle').textContent=session.planRef?(session.planRef.probe?t('probeTitle'):t('stageLabel')+' '+(session.planIndex+1)+' / '+session.planRef.items.length+' · '+t(session.planRef.items[session.planIndex].name)):session.origin==='free'?'':t('training');
-   const lang=getLang(),title=session.origin==='free'?t('practice'):session.footTask?(lang==='ru'?'Двойная педаль':'Double kick'):session.planRef?t(session.planRef.items[session.planIndex].name):modeLabel(mode,lang);const heading=$('playing').querySelector('h1');if(heading.textContent!==title)heading.textContent=title;setText('liveModeLabel',session.origin==='free'||session.footTask?modeLabel(mode,lang):'');setText('liveBackingLabel',(lang==='ru'?'Сопровождение: ':'Backing: ')+(session.accompaniment?(lang==='ru'?'Басовый рифф E':'E bass riff'):(lang==='ru'?'Без сопровождения':'No backing')));$('liveMicStatus').textContent=t(snap.measured?(runtime.runVerified?'analysisReady':verified?'timingUnchecked':'analysisUnchecked'):'analysisOff');
+   const lang=getLang(),title=session.origin==='free'?t('practice'):session.footTask?(lang==='ru'?'Двойная педаль':'Double kick'):session.planRef?t(session.planRef.items[session.planIndex].name):modeLabel(mode,lang);const heading=$('playing').querySelector('h1');if(heading.textContent!==title)heading.textContent=title;setText('liveModeLabel',session.origin==='free'||session.footTask?modeLabel(mode,lang)+(session.referenceVoice?' · '+(session.referenceVoice==='kick'?(lang==='ru'?'Бочка':'Kick'):(lang==='ru'?'Малый барабан':'Snare')):''):'');setText('liveBackingLabel',(lang==='ru'?'Сопровождение: ':'Backing: ')+(session.accompaniment?(lang==='ru'?'Басовый рифф E':'E bass riff'):(lang==='ru'?'Без сопровождения':'No backing')));$('liveMicStatus').textContent=t(snap.measured?(runtime.runVerified?'analysisReady':verified?'timingUnchecked':'analysisUnchecked'):'analysisOff');
    const actual=cur?.bpm??session.initial;
    // A queued note may match an older target before a different queued note sounds.
    // Keep the user's target for the entire run; use actual notes only for evidence.
