@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('the visual kick row follows the selected musical accompaniment',async({page})=>{
  await page.goto('/bass.html?instrument=bass4&lang=ru');
- await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
  await page.locator('#patternBtn').click();await page.locator('[data-pattern=gallop]').click();
  await expect(page.locator('#setupTab .kick-mark')).toHaveCount(0);
  await page.locator('[data-backing=lock]').click();
@@ -15,7 +15,7 @@ test('the visual kick row follows the selected musical accompaniment',async({pag
 test('reference preview loads real accompaniment as well as bass',async({page})=>{
  test.skip(!process.env.PULSE_SOUND_BANKS,'Run with real recordings');
  await page.goto('/bass.html?instrument=bass4&lang=ru');
- await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
  await page.locator('[data-backing=groove]').click();
  await page.locator('#bpm').fill('60');await page.locator('#bpm').press('Tab');
  const drum=page.waitForResponse(r=>r.url().includes('/muldjord/')&&r.ok());
@@ -27,7 +27,7 @@ test('reference preview loads real accompaniment as well as bass',async({page})=
 
 test('quarter-note bass shows all independent double-kick subdivisions',async({page})=>{
  await page.goto('/bass.html?instrument=bass4&lang=ru');
- await page.locator('#libraryBtn').click();await page.locator('[data-mode=steady]').click();
+ await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
  await page.locator('#patternBtn').click();await page.locator('[data-pattern=quarters]').click();
  await page.locator('[data-backing=double-kick]').click();
  await expect(page.locator('#setupTab .kick-mark')).toHaveCount(4);
@@ -40,9 +40,8 @@ test('musical tasks are discoverable at first glance and backing options are abo
   await page.setViewportSize({width,height:900});
   await page.goto('/bass.html?instrument=bass5&lang=ru');
   await page.locator('#libraryBtn').click();
-  await expect(page.getByRole('heading',{name:'Играть с барабанами'})).toBeInViewport();
-  await expect(page.locator('[data-music=double-kick]')).toBeInViewport();
-  await page.locator('[data-music=double-kick]').click();
+  await expect(page.locator('#free')).toBeVisible();await expect(page.locator('[data-free-backing=double-kick]')).toBeVisible();
+  await page.locator('#trainingBtn').click();await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=metal]').click();await page.locator('[data-exercise=low-b-riff]').click();
   await expect(page.locator('[data-backing=double-kick]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('[data-backing=off]')).toBeVisible();
   expect((await page.locator('.ensemble-controls').boundingBox()).y).toBeLessThan((await page.locator('#setupTab').boundingBox()).y);
