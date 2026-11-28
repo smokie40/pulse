@@ -18,8 +18,9 @@ for(const instrument of ['bass4','bass5','drums'])for(const width of [390,1440])
   await shot('training','#training');
   if(instrument==='drums'){
    await page.locator('#welcomeStart').click();await shot('plan','#dailyPlan');
-   await page.locator('#libraryBtn').click();await shot('library','#library');
-   await page.locator('[data-mode=steady]').click();await shot('setup','#setup');
+   await page.locator('#trainingBtn').click();await page.locator('#drumBrowseExercises').click();await shot('library','#library');
+   await page.locator('[data-mode=steady]').click();await shot('exercise','#setup');
+   await page.locator('#libraryBtn').click();await shot('free','#setup');await page.locator('#stickingGuide').click();await shot('free-sticking','#setup');
    await page.locator('#soundBtn').click();await shot('sound','#overlay');await page.locator('#close').click();
    await page.locator('#settingsBtn').click();await shot('settings','#overlay');await page.locator('#close').click();
    await page.locator('#bpm').fill('240');await page.locator('#bpm').press('Tab');await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible();
