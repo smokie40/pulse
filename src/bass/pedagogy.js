@@ -52,7 +52,7 @@ const modeCriteria={
  morph:['Все смены длительностей прошли без изменения пульса.','All subdivision changes preserved the beat.'],
  ladder:['Темп рос без потери чистоты; на первом признаке напряжения остановись.','Tempo rose without loss of clarity; stop at the first sign of tension.']
 };
-export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],criteria[e.id]?.[i]].filter(Boolean).join(' ');}
+export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],['burst','morph'].includes(mode)?(e.id==='low-b-sixteenths'?['Атаки на нижней B ровные, без лишнего усилия.','Even low-B attacks without excess force.'][i]:null):criteria[e.id]?.[i]].filter(Boolean).join(' ');}
 export function nextTempo(record,rating){const start=record.initialBpm??record.bpm;const stable=start===record.bpm&&!(record.points?.some(p=>p.bpm!==start));return Math.max(30,Math.min(300,start+(rating==='hard'?-5:rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&record.mode!=='ladder'?5:0)));}
 
 const instructions={
