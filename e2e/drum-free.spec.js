@@ -6,8 +6,8 @@ test('drums open a direct workspace without compulsory sticking or exercise sele
  await expect(page.locator('#libraryBtn')).toHaveAttribute('aria-current','page');
  await expect(page.locator('#setup h1')).toHaveText('Свободная практика');
  await expect(page.locator('#stickingGuide')).toHaveAttribute('aria-pressed','false');
- await expect(page.locator('#patternBtn')).toBeHidden();
- await page.locator('#stickingGuide').click();await expect(page.locator('#patternBtn')).toBeVisible();
+ await expect(page.locator('#patternBtn')).toBeHidden();await expect(page.locator('#staff .pulse-grid')).toBeVisible();
+ await page.locator('#stickingGuide').click();await expect(page.locator('#patternBtn')).toBeVisible();await expect(page.locator('#staff .pulse-grid')).toHaveCount(0);
  await page.locator('#stickingGuide').click();
  await page.locator('#bpm').fill('157');await page.locator('#bpm').press('Tab');
  await page.locator('[data-free-mode=ghost]').click();await expect(page.locator('#modePreview')).toBeVisible();
@@ -31,3 +31,5 @@ test('bass backing remains audible when click volume is zero, without measuring 
  await expect(page.locator('#results')).toBeVisible();await expect(page.locator('#resultExercise')).toContainText('Свободная практика');await expect(page.locator('#resultExercise')).toContainText('Бас');
  await expect(page.locator('#libraryBtn')).toHaveAttribute('aria-current','page');await page.locator('#otherExercise').click();await expect(page.locator('#drumBassLevel')).toHaveValue('45');
 });
+
+test('neutral free grid keeps Start in the desktop viewport',async({page})=>{await page.setViewportSize({width:1440,height:900});await page.goto('/?instrument=drums&lang=ru');await page.locator('#libraryBtn').click();await expect(page.locator('#staff .pulse-grid')).toBeVisible();await expect(page.locator('#start')).toBeInViewport({ratio:1});});
