@@ -248,6 +248,7 @@ export default {
   "rhythmExperimental": "Model V2 · training scale. Total measurement uncertainty is not yet established.",
   "rhythmLive": "Rhythm · last 30 s",
   "rhythmLiveUnchecked": "Provisional score · last 30 s",
+  "rhythmAmbiguous": "Ambiguous matches:",
   "rhythmVersion": "V2",
   "legacyVersion": "legacy scale",
   "accuracy": "Accuracy",

@@ -103,7 +103,7 @@ export function rhythmQuality(s,minExpected=40){
  if(r.coverage===null||r.timing===null||r.phaseRmsPct===null)return 'unknown';
  if(r.coverage<85||s.accuracy<75||r.phaseRmsPct>30||(r.intervalRmsPct!==null&&r.intervalRmsPct>35))return 'reduce';
  // At least 12 adjacent intervals for a positive decision, or all possible intervals in short blocks.
- const need=Math.min(12,Math.max(0,minExpected-1));
+ const need=Math.min(12,Math.max(0,s.expected-1));
  if(r.coverage>=95&&r.timing>=90&&r.phaseRmsPct<=15&&r.adjacentPairs>=need&&r.pairCoverage>=85&&r.intervalRmsPct!==null&&r.intervalRmsPct<=20)return 'pass';
  return 'repeat';
 }

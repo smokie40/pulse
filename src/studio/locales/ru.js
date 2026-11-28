@@ -248,6 +248,7 @@ export default {
   "rhythmExperimental": "Модель V2 · тренировочная шкала. Полная погрешность измерения пока не установлена.",
   "rhythmLive": "Ритм · последние 30 с",
   "rhythmLiveUnchecked": "Предварительная оценка · последние 30 с",
+  "rhythmAmbiguous": "Неоднозначных соответствий:",
   "rhythmVersion": "V2",
   "legacyVersion": "старая шкала",
   "accuracy": "Точность",

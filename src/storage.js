@@ -26,6 +26,7 @@ export function cleanRecord(x){
  const r={date:x.date,mode:x.mode,bpm:x.bpm,seconds:x.seconds,stats:x.stats==null?null:stats(x.stats)};
  for(const k of ['recognitionVerified','timingCalibrated','paused','volumeChanged','manualTempoChanged','tempoProbe','diagnosticResult','completed','controlTest','clickSub','skillSelfCheck'])if(typeof x[k]==='boolean')r[k]=x[k];
  if(x.modelVersion===MODEL_VERSION&&r.stats?.rhythm?.version===MODEL_VERSION)r.modelVersion=MODEL_VERSION;
+ if(Number.isInteger(x.alignmentAmbiguity)&&finite(x.alignmentAmbiguity,0,10000000))r.alignmentAmbiguity=x.alignmentAmbiguity;
  if(finite(x.timingOffset,-200,500))r.timingOffset=x.timingOffset;
  if(day(x.practiceDay))r.practiceDay=x.practiceDay;
  for(const k of ['rudiment','skillBaseRudiment'])if(patterns.includes(x[k]))r[k]=x[k];
@@ -57,6 +58,8 @@ export function cleanRecord(x){
  return r;
 }
 export const currentModelHistory=history=>history.filter(s=>s.modelVersion===MODEL_VERSION&&s.stats?.rhythm?.version===MODEL_VERSION);
+// Preserve practice duration and scheduling history, but legacy evidence cannot drive V2 decisions.
+export const planningHistory=history=>history.map(s=>s.modelVersion===MODEL_VERSION&&s.stats?.rhythm?.version===MODEL_VERSION?s:{...s,stats:null,recognitionVerified:false,skillOutcome:undefined,skillEvidence:undefined,tempoWindows:undefined,stages:undefined,diagnosticResult:false});
 export function loadHistory(raw){
  if(!Array.isArray(raw))return {history:[],invalid:raw!=null};
  let invalid=false;const history=[];

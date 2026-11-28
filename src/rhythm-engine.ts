@@ -5,6 +5,7 @@ export function lowerBound<T>(xs:readonly T[],t:number,key:(x:T)=>number){let lo
 const midpoint=(a:number,b:number)=>(a+b)/2;
 export function evaluateRange(notes:readonly Note[],events:readonly number[],offset:number,from:number,to:number,commit=false){
  const first=lowerBound(notes,from,n=>n.time),last=lowerBound(notes,to,n=>n.time);
+ if(to<=from)return {stats:summarizeAligned([],0),extraTimes:[],notes:[],ambiguousHits:0};
  // Include context on both sides in live and block analysis. Final analysis excludes unplayed notes.
  const lo=commit?first:Math.max(0,first-2),hi=commit?last:Math.min(notes.length,last+2);
  const selected=notes.slice(lo,hi).map((n,i)=>{const k=lo+i;return {...n,matched:undefined as number|undefined,matchedHit:undefined as number|undefined,modelInterval:undefined as number|undefined,leftGap:k? n.time-notes[k-1].time:n.interval,rightGap:k+1<notes.length&&(!commit||k+1<last)?notes[k+1].time-n.time:n.interval};});

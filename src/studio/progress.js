@@ -1,5 +1,5 @@
 import {currentModelHistory} from '../storage.js';
-import {progressOverview,periodHistory} from '../analytics';
+import {progressOverview,periodHistory,practiceSummary} from '../analytics';
 import {renderTempoChart,renderActivityChart,renderComparisonChart} from '../studio-charts.js';
 import {localDay,fmt} from '../studio-state.js';
 
@@ -13,7 +13,7 @@ function activityChart(data){return renderActivityChart(t,shortDay,data);}
 function comparisonChart(points){return renderComparisonChart(t,shortDay,points);}
 function renderProgress(){
  const {historyData,lang,active,starting,calBusy}=getState();
- const data=progressOverview(currentModelHistory(historyData),progressRudiment,progressSub,localDay(),progressDays),p=progressOverview(historyData,progressRudiment,progressSub,localDay(),progressDays).practice;
+ const data=progressOverview(currentModelHistory(historyData),progressRudiment,progressSub,localDay(),progressDays),p=practiceSummary(historyData,localDay(),progressDays);
  $('totalTime').textContent=(p.seconds/60).toFixed(1);$('totalSessions').textContent=p.exercises;$('activeDays').textContent=p.days;
  $('progressRange').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===progressDays)));
  $('activityGraph').innerHTML=activityChart(p.activity);
