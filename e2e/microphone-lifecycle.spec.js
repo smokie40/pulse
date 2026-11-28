@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+// Worker-scoped launch options must be declared at file scope.
+test.use({launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}});
 test.describe('microphone lifecycle with Chromium virtual input',()=>{
- test.use({launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}});
  test('ordinary hide/show and in-app navigation preserve the actual media stream',async({page,context})=>{
   await context.grantPermissions(['microphone']);
   await page.addInitScript(()=>{
