@@ -7,7 +7,7 @@ import {ScorePlayback} from '../audio/score-playback';
 // Start with the original E pedal riff. This is deliberately a free-practice
 // feature, not a measured or guided drill, until microphone leakage is validated.
 export function supportsDrumBacking(cfg,context){
- return cfg.beats===4&&cfg.sub===4&&cfg.mode==='steady'&&!context.planRun&&!context.mic;
+ return cfg.beats===4&&[1,2,3,4,6].includes(cfg.sub)&&['steady','ghost','ladder','accent','burst','morph'].includes(cfg.mode)&&!context.planRun&&!context.mic;
 }
 export function createDrumBacking(){
  let enabled=false;
