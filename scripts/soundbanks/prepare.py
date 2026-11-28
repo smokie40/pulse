@@ -57,7 +57,7 @@ def bass_jobs(config):
             rows = list(regions(fetch(config, layer["path"]).decode("utf-8-sig")))
             for midi in config["notes"]:
                 mapped = midi + config["sfzPitchOffset"]
-                exact = [r for r in rows if int(r.get("pitch_keycenter", -1)) == mapped and int(r.get("lokey", -1)) <= mapped <= int(r.get("hikey", -1))]
+                exact = [r for r in rows if int(r.get("pitch_keycenter", 60)) == mapped and int(r.get("lokey", -1)) <= mapped <= int(r.get("hikey", -1))]
                 exact.sort(key=lambda r: int(r.get("seq_position", 1)))
                 if len(exact) < 2:
                     raise ValueError(f"No two exact samples for {bank['id']} MIDI {midi}")
