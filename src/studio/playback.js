@@ -7,7 +7,7 @@ import {periods} from '../report';
 import {createScreenAids,liveFeedback} from './play-controls.js';
 
 export function createPlayback({$,t,engine,runtime,getContext,config,setBpm,setActualBpm,showPage,loadPlanStep,openGuide,setGuideReturnProgress,saveSession,render,subdivisions,restoreConfig,setVolume}){
-let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restarting=false;
+let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restarting=false,finishing=false;
  const setText=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
  const aids=createScreenAids({doc:document,nav:navigator,onChange:renderAids});
  function renderAids(){const f=$('fullscreenPlay');f.disabled=!aids.fullscreenSupported;f.setAttribute('aria-pressed',String(aids.fullscreen));f.title=t(aids.fullscreen?'exitFullscreen':'fullscreenPlay');f.setAttribute('aria-label',f.title);setText('wakeStatus',t(aids.wakeActive?'wakeActive':aids.wakeSupported?'wakeInactive':'wakeUnsupported'));}
@@ -25,7 +25,7 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
  }
  async function pauseForVisibility(){if(!runtime.active)return;cancelCountdown();if(engine.paused){updatePause();return;}if(pauseBusy){runtime.runVerified=false;engine.recognitionReady=false;stop();return;}await changePause();if(runtime.active&&!engine.paused){runtime.runVerified=false;engine.recognitionReady=false;stop();}}
  function togglePause(){
-  if(!runtime.active||pauseBusy||restarting)return;
+  if(!runtime.active||pauseBusy||restarting||finishing)return;
   if(resumeUntil){cancelCountdown();updatePause();return;}
   if(!engine.paused){void changePause();return;}
   // The count-in is deliberately visual: the same suspended audio clock and already
@@ -34,7 +34,7 @@ let raf=0,pauseBusy=false,pauseError=false,resumeTimer=0,resumeUntil=0,restartin
   resumeTimer=setTimeout(()=>{cancelCountdown();if(runtime.active&&runtime.session===session&&!document.hidden)void changePause();},3000);
  }
  async function restart(){
-  if(!runtime.active||pauseBusy||restarting)return;restarting=true;const cfg={...runtime.session.cfg};
+  if(!runtime.active||pauseBusy||restarting||finishing)return;restarting=true;const cfg={...runtime.session.cfg};
   cancelCountdown();engine.stop();runtime.active=false;cancelAnimationFrame(raf);aids.stop({keepFullscreen:true});
   runtime.requestedBpm=null;runtime.session=null;restoreConfig(cfg);showPage('setup');
   try{await start();}finally{restarting=false;if(!runtime.active)aids.stop();else updatePause();}
@@ -88,6 +88,7 @@ async function start(){
  }catch(e){engine.stop();runtime.active=false;aids.stop();showPage('setup');$('practiceError').textContent=t('startError')+' '+String(e);}
  finally{runtime.starting=false;$('start').disabled=false;if(!runtime.active){const {micBusy,micConnecting}=getContext();for(const id of ['trainingBtn','progressBtn','libraryBtn','labBtn'])$(id).disabled=micBusy||micConnecting;render();}}
 }
+async function finish(){if(!runtime.active||finishing)return;finishing=true;cancelCountdown();for(const id of ['stop','pause','restartPlay','liveMinus','livePlus','liveTempoRange','liveVolume'])$(id).disabled=true;cancelAnimationFrame(raf);try{await engine.finish();}finally{finishing=false;$('stop').disabled=false;$('liveVolume').disabled=false;stop();}}
 function stop(){if(!runtime.active)return;cancelCountdown();aids.stop();engine.stop();runtime.active=false;cancelAnimationFrame(raf);const session=runtime.session;const snap=engine.snapshot();$('soundBtn').disabled=false;$('settingsBtn').disabled=false;session.elapsed=snap.elapsed;session.last=snap.current?.bpm??session.last;if(session.last!==session.points.at(-1).bpm)session.points.push({time:session.elapsed,bpm:session.last});session.stats=snap.measured?snap.stats:null;session.timingDistribution=snap.measured?timingDistribution(engine.notes,engine.stoppedAt-.001):null;session.stages=snap.stages;session.paused=engine.hadPause;session.alignmentAmbiguity=engine.alignmentAmbiguity;session.calibrationValid=runtime.runVerified&&engine.mic&&!!engine.timingCalibration;session.measurementTrace=snap.measured?engine.measurementTrace:null;session.referenceSummary=snap.measured?engine.referenceSummary:null;session.measurementWarning=!!(session.referenceSummary?.disagreement||session.referenceSummary?.skippedClicks||!engine.recognitionReady&&session.calibrationValid);session.verified=session.calibrationValid&&!session.measurementWarning&&engine.alignmentAmbiguity<=Math.max(1,(session.stats?.hits??0)*.05);session.segments=snap.measured?periods(engine.notes,engine.extraTimes,engine.startTime,engine.stoppedAt):[];session.tempoWindows=snap.measured&&(session.cfg.mode==='adaptive'||session.cfg.mode==='ladder')?measuredWindows(engine.notes,engine.extraTimes,engine.stoppedAt,session.cfg.beats):[];if(session.elapsed>=1)saveSession();runtime.requestedBpm=null;if(session.elapsed<1&&getContext().planRun){loadPlanStep(false);return;}showPage(session.elapsed>=1?'results':'setup');}
-return {start,stop,pauseForVisibility,togglePause,restart,fullscreen};
+return {start,stop,finish,pauseForVisibility,togglePause,restart,fullscreen};
 }

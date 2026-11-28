@@ -29,3 +29,8 @@ test('rapid opposite tempo requests preserve scheduled notes and use only the la
  ctx.currentTime=.5;schedule();expect(engine.notes.at(-1)?.bpm).toBe(140);
  expect(engine.notes.some(n=>n.bpm===141)).toBe(true);expect(engine.notes.every((n,i)=>i===0||n.time>engine.notes[i-1].time)).toBe(true);engine.stop();
 });
+
+test('manual measured finish holds the original cutoff while draining delayed input',async()=>{
+ const {engine,ctx}=fixture();vi.stubGlobal('window',{setInterval:()=>1,clearInterval(){},setTimeout:(fn:()=>void)=>{ctx.currentTime+=.2;fn();}});
+ engine.mic=true;await engine.start({...defaults,countIn:0,minutes:1});ctx.currentTime=2;await engine.finish();expect(engine.active).toBe(false);expect(engine.stoppedAt).toBe(2);expect(ctx.currentTime).toBe(2.2);
+});
