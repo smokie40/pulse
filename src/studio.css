@@ -7,3 +7,5 @@
 @import './studio/styles/choice-matrix.css';
 @import './studio/styles/practice-and-results.css';
 @import './studio/styles/live-notation.css';
+
+.bass-entry{display:inline-block;margin-top:12px;color:var(--muted);text-decoration:none;font-size:13px}.bass-entry:hover,.bass-entry:focus-visible{color:var(--accent)}
