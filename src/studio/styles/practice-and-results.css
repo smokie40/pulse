@@ -263,3 +263,25 @@
 #lab .cal-track.cal-seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#lab .cal-track.cal-seven button.done:disabled{opacity:1}#lab .cal-current strong.cal-complete{font-size:26px;color:#8bd5aa}#lab .cal-feedback{border:0;text-align:center;padding:0;margin:0 auto 12px;font-size:13px}#lab .cal-utilities{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}#lab #calReset{margin:0}#lab #calPhase:empty{display:none}@media(max-width:560px){#lab .cal-track.cal-seven{grid-template-columns:repeat(4,minmax(0,1fr))}}#lab.guided .lab-advanced{display:block}
 
 #results .rhythm-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;padding:12px 0 20px}#results .rhythm-primary>div{display:flex;flex-direction:column;gap:5px;min-width:0}#results .rhythm-primary span,#results .result-guidance span{font-size:13px;color:var(--muted)}#results .rhythm-primary strong{font-size:clamp(24px,3vw,36px);line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#results .rhythm-primary small{font-size:12px;color:var(--muted)}#results .result-guidance{border-top:1px solid var(--line);padding:15px 0 12px}#results .result-guidance p{margin:5px 0;font-size:15px;line-height:1.45}#results .result-technical{border-top:1px solid var(--line);padding:12px 0;margin-top:8px}#results .result-technical summary{cursor:pointer;color:var(--muted);font-size:13px}#results .result-technical .measured-chart{margin-top:18px}@media(max-width:560px){#results .rhythm-primary{gap:16px 12px}#results .rhythm-primary strong{font-size:24px}}
+
+#progress .observation-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:15px 0 20px}
+#progress .observation-metrics>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+#progress .observation-metrics span,#progress .tempo-observation small,#progress .analytics-heading>small{font-size:12px;color:var(--muted)}
+#progress .observation-metrics strong{font-size:clamp(20px,2.3vw,30px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#progress .observation-tempos,#progress .observation-trend{border-top:1px solid var(--line);padding:20px 0 8px}
+#progress .tempo-observation{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(70px,2fr) 65px 65px;gap:16px;align-items:center;width:100%;padding:12px 8px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;border-radius:0}
+#progress .tempo-observation[aria-pressed=true]{background:#ffffff08;box-shadow:inset 2px 0 #ff7840}
+#progress .tempo-observation>span:first-child{display:flex;flex-direction:column;gap:4px}
+#progress .observation-bar{height:5px;background:#383b40;display:block;border-radius:2px;overflow:hidden}
+#progress .observation-bar i{display:block;height:100%;background:#ff7840}
+#progress .observation-trend .observation-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#progress .observation-trend svg{width:100%;max-width:660px;display:block}
+#progress #practiceTotals .analytics-summary{margin:0;border:0}
+#progress #historyRows details.history-row{display:block;padding:0}
+#progress .history-row summary{display:grid;grid-template-columns:minmax(0,1fr) 65px 110px 65px;gap:14px;align-items:center;cursor:pointer;list-style:none;padding:14px 0}
+#progress .history-row summary::-webkit-details-marker{display:none}
+#progress .history-row summary .history-score{text-align:right;font-variant-numeric:tabular-nums}
+#progress .history-detail{padding:0 0 12px 0}
+#progress .history-detail p{color:var(--muted);font-size:12px}
+#progress #historyMore{margin-top:12px}
+@media(max-width:600px){#progress .observation-metrics,#progress .observation-trend .observation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#progress .tempo-observation{grid-template-columns:minmax(100px,1fr) minmax(40px,1fr) 48px;gap:8px}#progress .tempo-observation>small:last-child{display:none}#progress .history-row summary{grid-template-columns:minmax(0,1fr) 58px 64px;gap:8px}#progress .history-row summary>span:nth-child(2){display:none}}
