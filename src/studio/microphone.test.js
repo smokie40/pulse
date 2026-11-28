@@ -24,6 +24,7 @@ test('pad profile requires a fresh click-only capture and two held-out tests bef
  try{const {$,engine,mic,verified}=fixture();
  expect($('calCurrent').innerHTML).toContain('id="calLive">0');expect($('exportCal').disabled).toBe(true);
  for(let i=0;i<4;i++)await $('calStart').onclick();
+ expect($('calFeedback').textContent).toContain('Профиль построен');expect($('calStart').textContent).toContain('Клик повторно');
  expect(engine.setPadProfile).toHaveBeenCalledOnce();expect(verified()).toBe(false);expect($('calCounter').textContent).toBe('3 / 6');expect($('calCurrent').innerHTML).toContain('id="calLive">0');
  await $('calStart').onclick();expect(engine.measureLatency).toHaveBeenCalledOnce();await $('calStart').onclick();expect(verified()).toBe(false);
  await $('calStart').onclick();expect(verified()).toBe(true);expect(engine.capture.mock.calls.map(x=>x[0])).toEqual(['noise','leak','normal','quiet','leak','fast','mixed']);expect($('calCurrent').innerHTML).toContain('6 / 6');
@@ -33,7 +34,7 @@ test('pad profile requires a fresh click-only capture and two held-out tests bef
 test('insufficient spectral capture cannot certify recognition',async()=>{
  vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
  try{const {$,engine,verified}=fixture();engine.capture.mockImplementationOnce(async(step,seconds,expected)=>({step,expected,liveCount:0,frames:[]}));
- for(let i=0;i<4;i++)await $('calStart').onclick();expect(verified()).toBe(false);expect(engine.setPadProfile).not.toHaveBeenCalled();expect($('calMessage').textContent).toContain('Не удалось разделить');expect($('calStart').textContent).toBe('Начать заново');
+ await $('calStart').onclick();expect(verified()).toBe(false);expect(engine.setPadProfile).not.toHaveBeenCalled();expect($('calFeedback').textContent).toContain('Запись неполная');expect($('calStart').textContent).toContain('Повторить');expect(engine.capture.mock.calls.map(x=>x[0])).toEqual(['noise']);await $('calStart').onclick();expect(engine.capture.mock.calls.map(x=>x[0])).toEqual(['noise','noise']);
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
 });
 
@@ -51,5 +52,33 @@ test('temporary mute preserves profile and completed calibration; pagehide resto
  for(let i=0;i<3;i++)await $('calStart').onclick();expect(verified()).toBe(true);expect(engine.capture.mock.calls.slice(-3).map(x=>x[0])).toEqual(['leak','fast','mixed']);
  await $('micToggle').onclick();expect(wanted).toBe(false);expect(saved).not.toBeNull();
  const fresh=fixture({storage,connected:false});await fresh.$('micToggle').onclick();expect(fresh.engine.setPadProfile).toHaveBeenLastCalledWith(saved.profile);expect(fresh.$('calCounter').textContent).toBe('3 / 6');expect(fresh.verified()).toBe(false);
+ }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
+});
+
+test('failed joint learning retains all captures and retries just one stage',async()=>{
+ vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
+ try{
+ const {$,engine,verified}=fixture(),normalCapture=engine.capture.getMockImplementation();
+ engine.capture.mockImplementation(async(step,seconds,expected)=>{
+  const c=await normalCapture(step,seconds,expected);
+  if(step==='quiet'&&!engine.capture.mock.calls.some((x,i,a)=>x[0]==='quiet'&&i<a.length-1)){
+   c.frames=c.frames.map(f=>[f[0],0,0,1e-9,1,Array(6).fill(1e-9)]);c.liveCount=0;
+  }else c.liveCount=expected;
+  return c;
+ });
+ for(let i=0;i<4;i++)await $('calStart').onclick();
+ expect(verified()).toBe(false);expect($('calCounter').textContent).toBe('4 / 6');expect($('calFeedback').textContent).toContain('Не удалось разделить');expect($('calStart').textContent).toContain('Повторить');
+ await $('calStart').onclick();expect(engine.capture.mock.calls.map(x=>x[0])).toEqual(['noise','leak','normal','quiet','quiet']);expect($('calFeedback').textContent).toContain('Профиль построен');
+ }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
+},20000);
+test('a failed validation stays on that step and shows the actual and expected count',async()=>{
+ vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
+ try{
+ const {$,engine,verified}=fixture();
+ for(let i=0;i<4;i++)await $('calStart').onclick();
+ const capture=engine.capture.getMockImplementation();
+ engine.capture.mockImplementationOnce(async(...args)=>({...await capture(...args),liveCount:2}));
+ await $('calStart').onclick();expect($('calFeedback').textContent).toContain('Этап не пройден');expect($('calFeedback').textContent).toContain('2 / 0');expect($('calStart').textContent).toContain('Повторить');expect(verified()).toBe(false);expect(engine.measureLatency).not.toHaveBeenCalled();
+ await $('calStart').onclick();expect($('calFeedback').textContent).toContain('Этап пройден');expect(engine.capture.mock.calls.slice(-2).map(x=>x[0])).toEqual(['leak','leak']);
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
 });

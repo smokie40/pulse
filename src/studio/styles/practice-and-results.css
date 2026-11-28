@@ -257,3 +257,5 @@
 #lab .cal-track .cal-stage-result{font-size:11px}
 
 #results .rhythm-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:16px 0}#results .rhythm-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0}#results .rhythm-metrics span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}#results .rhythm-metrics strong{font-size:19px;font-variant-numeric:tabular-nums}
+
+#lab .cal-feedback{max-width:540px;margin:0 auto 16px;padding:10px 0;border-top:1px solid var(--line,#303236);line-height:1.5;font-size:14px;text-align:left;color:var(--text,#eee)}#lab .cal-feedback.passed,#lab .cal-feedback.learned{color:#8bd5aa}#lab .cal-feedback.failed,#lab .cal-feedback.learnFailed,#lab .cal-feedback.invalid,#lab .cal-feedback.interrupted{color:#ff9b75}#lab .cal-track .cal-stage-result{white-space:normal;overflow-wrap:anywhere}

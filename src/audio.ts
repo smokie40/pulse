@@ -47,7 +47,7 @@ export class PulseEngine{
  async capture(step:Step,seconds:number,expected:number,c:Config):Promise<Capture>{
   if(!this.mic||this.micMuted||this.active||this.testing||this.diagnostic||this.latencyTask||document.hidden)throw new Error('Diagnostic unavailable');
   await this.init();this.stop();this.configureSound(c);this.setSensitivity(c.sensitivity);
-  this.diagnostic=true;
+  this.diagnostic=true;this.diagnosticLiveCount=0;
   let interrupted=false;const track=this.stream?.getAudioTracks()[0],visibility=()=>{if(document.hidden)interrupted=true;},mute=()=>{interrupted=true;};
   document.addEventListener('visibilitychange',visibility);track?.addEventListener('mute',mute);
   try{
