@@ -105,7 +105,7 @@ function renderFreeControls(){
  stickingGuide.textContent=lang==='ru'?'Аппликатура рук':'Sticking guide';stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
  browse.textContent=lang==='ru'?'Отдельное упражнение':'Single exercise';
  clickMix.hidden=!free||!setupVisible;
- if(!free||!setupVisible)return;
+ if(!free||!setupVisible){if(setupVisible&&!plans.active&&navigation.practiceOrigin==='exercise')$('start').querySelector('span').textContent=config().mode==='adaptive'&&!(verified&&engine.mic)?t('checkMicToStart'):lang==='ru'?'Начать упражнение':'Start exercise';return;}
  $('drumClickLabel').textContent=lang==='ru'?'Метроном':'Metronome';$('drumClickLevel').value=config().volume;$('drumClickValue').textContent=config().volume+'%';$('drumClickLevel').disabled=runtime.starting||runtime.active;
  $('setup').querySelector('.legend').textContent=runtime.showSticking?t('legend'):(lang==='ru'?'Ритмическая сетка · играй свой рисунок':'Rhythm grid · play your own pattern');
  const cfg=config();$('setup').querySelector('h1').textContent=lang==='ru'?'Свободная практика':'Free practice';$('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'':' ';
