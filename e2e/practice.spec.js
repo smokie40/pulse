@@ -66,9 +66,9 @@ test('six recorded clicks can be auditioned and selection survives reload',async
 });
 
 test('manual latency compensation is saved in milliseconds without changing sound',async({page})=>{
- await page.goto('./');await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await page.locator('#soundBtn').click();await page.locator('[data-level="offset"]').fill('75');await expect(page.locator('#offsetVal')).toHaveText('75 ms');await page.keyboard.press('Escape');
+ await page.goto('./');await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await page.locator('#soundBtn').click();await page.locator('#soundAdvanced summary').click();await page.locator('[data-level="offset"]').fill('75');await expect(page.locator('#offsetVal')).toHaveText('75 ms');await page.keyboard.press('Escape');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-settings')).offset)).toBe(75);
- await page.reload();await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await page.locator('#soundBtn').click();await expect(page.locator('[data-level="offset"]')).toHaveValue('75');
+ await page.reload();await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await page.locator('#soundBtn').click();await page.locator('#soundAdvanced summary').click();await expect(page.locator('[data-level="offset"]')).toHaveValue('75');
 });
 
 test('visibility change pauses practice instead of ending it',async({page})=>{await page.goto('./');await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('#pause')).toContainText('Продолжить');await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('#playing')).toBeVisible();await expect(page.locator('#pause')).toContainText('Продолжить');await page.locator('#stop').click();});
