@@ -50,7 +50,7 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
  }
  const players=[],layers=[];
  // Reserve headroom at the output; reference and drums remain independent.
- const master=ctx.createGain();master.gain.value=.48;master.connect(ctx.destination);
+ const master=ctx.createGain();master.gain.value=.48*(options.masterVolume??100)/100;master.connect(ctx.destination);
  let remaining=DEFAULT_MEMORY_LIMIT;
  try{
   for(const entry of providers){
@@ -61,6 +61,6 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
    const player=new SamplePlayer(ctx,loaded,master,entry.volume/100);
    players.push(player);layers.push(new ScorePlayback(player,entry.provider));
   }
-  return {layer:new LayerGroup(ctx,layers),dispose(){for(const p of players)p.dispose();master.disconnect();}};
+  return {layer:new LayerGroup(ctx,layers),setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){for(const p of players)p.dispose();master.disconnect();}};
  }catch(error){for(const p of players)p.dispose();master.disconnect();throw error;}
 }
