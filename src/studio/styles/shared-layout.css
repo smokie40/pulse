@@ -143,3 +143,5 @@
 #setup .score-head:has(#stickingGuide:not([hidden])) .stroke-count{margin-left:auto}
 @media(max-width:900px){.drum-free-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:460px){.drum-free-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drum-free-mode-grid .free-mode{font-size:13px}.drum-bass-mix{flex:1 0 100%}}
+
+.activity-split{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.activity-split>div{display:flex;gap:10px;align-items:baseline;font-size:13px}.activity-split span{color:var(--muted)}.activity-split strong{font-variant-numeric:tabular-nums}
