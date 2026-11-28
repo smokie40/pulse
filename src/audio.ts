@@ -9,6 +9,19 @@ import {makeLatencyProbe,estimateLatency,TRIALS,SPACING,LEAD,MAX_DELAY_MS,type L
 export class PulseEngine{
  private rawHits:number[]=[];private liveCache:RhythmStats|null=null;private liveAt=-Infinity;private finalStats:RhythmStats|null=null;alignmentAmbiguity=0;
  recognitionReady=false;
+ private referenceRun=0;private referenceEvents:{id:number;scheduled:number;observed:number|null;correlation:number|null;reason:string}[]=[];
+ private referenceScheduled:{id:number;time:number}[]=[];private hitEvidence:{time:number;peak:number;energy:number|null;threshold:number|null;ratio:number|null}[]=[];
+ private skippedClicks:number[]=[];
+ get referenceSummary(){
+  const scheduled=this.referenceScheduled.filter(r=>r.time<this.stoppedAt),ids=new Set(scheduled.map(r=>r.id));
+  const observations=this.referenceEvents.filter(r=>ids.has(r.id)&&r.observed!==null);
+  const values=observations.map(r=>(r.observed!-r.scheduled)*1000).sort((a,b)=>a-b),median=values.length?(values[Math.floor((values.length-1)/2)]+values[Math.ceil((values.length-1)/2)])/2:null;
+  const spread=values.length>=5?values[Math.floor(.9*(values.length-1))]-values[Math.floor(.1*(values.length-1))]:null;
+  const disagreement=median!==null&&spread!==null&&values.length>=5&&values.length>=scheduled.length*.5&&spread<=6&&Math.abs(median-(this.cfg?.offset??0))>8;
+  return {scheduled:scheduled.length,observed:values.length,medianMs:median===null?null:Math.round(median*10)/10,spreadMs:spread===null?null:Math.round(spread*10)/10,disagreement,skippedClicks:this.skippedClicks.filter(t=>t<this.stoppedAt).length};
+ }
+ get measurementTrace(){return {schema:1,model:'pulse-rhythm-v3.0-experimental',sampleRate:this.ctx?.sampleRate??null,offsetMs:this.cfg?.offset??null,startTime:this.startTime,stoppedAt:this.stoppedAt,expected:this.notes.filter(n=>n.time<this.stoppedAt).map(n=>({time:n.time,interval:n.interval,bpm:n.bpm,sub:n.sub,silent:n.silent,matched:n.matched??null})),hits:this.hitEvidence.map(x=>({...x})),references:this.referenceScheduled.map(x=>({...x})),observations:this.referenceEvents.map(x=>({...x})),skippedClicks:[...this.skippedClicks],summary:this.referenceSummary};}
+
  private micRevision=0;
  private latency:LatencyEstimate|null=null;private latencyTask:AbortController|null=null;private latencyModule:Promise<void>|null=null;
  get micMuted(){return !!this.stream?.getAudioTracks().some(t=>t.muted||t.readyState!=='live');}
@@ -28,11 +41,11 @@ export class PulseEngine{
   if(this.mic)return;const revision=++this.micRevision;await this.init();if(revision!==this.micRevision)throw new Error('Microphone request cancelled');
   if(!navigator.mediaDevices?.getUserMedia||!this.ctx!.audioWorklet)throw new Error('Микрофон требует HTTPS и поддержки AudioWorklet.');
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
-  try{if(revision!==this.micRevision)throw new Error('Microphone request cancelled');await this.ctx!.audioWorklet.addModule(new URL('hit-detector.js?v=9',document.baseURI).href);
+  try{if(revision!==this.micRevision)throw new Error('Microphone request cancelled');await this.ctx!.audioWorklet.addModule(new URL('hit-detector.js?v=10',document.baseURI).href);
   if(revision!==this.micRevision)throw new Error('Microphone request cancelled');
   this.source=this.ctx!.createMediaStreamSource(stream);this.detector=new AudioWorkletNode(this.ctx!,'pulse-detector');this.sink=this.ctx!.createGain();this.sink.gain.value=0;
   this.detector.port.postMessage({sensitivity,frequencies:[...frequencies(this.sound)]});this.source.connect(this.detector);this.detector.connect(this.sink);this.sink.connect(this.ctx!.destination);
-  this.detector.port.onmessage=(e:MessageEvent<{kind:string;time:number;peak:number;rms:number;frames:Frame[];captured?:boolean}>)=>{if(e.data.kind==='capture-end'){this.captureDone?.();return;}if(e.data.kind==='meter'){this.meterRms=e.data.rms;this.meterPeak=e.data.peak;return;}if(e.data.kind==='frames'){this.captureFrames?.push(...e.data.frames);return;}if(e.data.kind!=='hit')return;this.micEvents++;if(e.data.captured&&this.captureFrames!==null){this.captureHits++;this.diagnosticLiveCount=this.captureHits;}if(this.testing){this.testEvents++;return;}if(!this.active||this.paused||!this.cfg||this.micMuted)return;const t=e.data.time-this.cfg.offset/1000;if(t<this.startTime-Math.min(.18,(this.notes[0]?.interval??60/this.cfg.bpm/this.cfg.sub)*.6)||t>=this.endTime)return;const stamp=e.data.time;if(Number.isFinite(stamp)&&stamp>=(this.rawHits.at(-1)??-Infinity))this.rawHits.push(stamp);};
+  this.detector.port.onmessage=(e:MessageEvent<{kind:string;time:number;peak:number;rms:number;frames:Frame[];captured?:boolean;run?:number;id?:number;scheduled?:number;observed?:number|null;correlation?:number|null;reason?:string;energy?:number;threshold?:number;ratio?:number}>)=>{if(e.data.kind==='reference'){const d=e.data;if(this.active&&d.run===this.referenceRun&&Number.isInteger(d.id)&&Number.isFinite(d.scheduled)&&(d.observed===null||Number.isFinite(d.observed))){this.referenceEvents.push({id:d.id!,scheduled:d.scheduled!,observed:d.observed??null,correlation:d.correlation??null,reason:d.reason??''});}return;}if(e.data.kind==='capture-end'){this.captureDone?.();return;}if(e.data.kind==='meter'){this.meterRms=e.data.rms;this.meterPeak=e.data.peak;return;}if(e.data.kind==='frames'){this.captureFrames?.push(...e.data.frames);return;}if(e.data.kind!=='hit')return;this.micEvents++;if(e.data.captured&&this.captureFrames!==null){this.captureHits++;this.diagnosticLiveCount=this.captureHits;}if(this.testing){this.testEvents++;return;}if(!this.active||this.paused||!this.cfg||this.micMuted)return;const t=e.data.time-this.cfg.offset/1000;if(t<this.startTime-Math.min(.18,(this.notes[0]?.interval??60/this.cfg.bpm/this.cfg.sub)*.6)||t>=this.endTime)return;const stamp=e.data.time;if(Number.isFinite(stamp)&&stamp>=(this.rawHits.at(-1)??-Infinity)){this.rawHits.push(stamp);const f=(v:number|undefined)=>typeof v==='number'&&Number.isFinite(v)?v:null;this.hitEvidence.push({time:stamp,peak:f(e.data.peak)??0,energy:f(e.data.energy),threshold:f(e.data.threshold),ratio:f(e.data.ratio)});}};
   this.stream=stream;this.mic=true;const track=stream.getAudioTracks()[0];track?.addEventListener('mute',()=>{if(this.stream===stream){this.latencyTask?.abort();if(this.active&&!this.paused)this.recognitionReady=false;}});navigator.mediaDevices?.addEventListener?.('devicechange',this.onDeviceChange);}catch(e){stream.getTracks().forEach(t=>t.stop());if(revision===this.micRevision)this.disableMic();throw e;}
  }
  private onDeviceChange=()=>this.invalidateLatency();
@@ -111,6 +124,7 @@ export class PulseEngine{
   if(!buffer){const wave=makeClick(ctx.sampleRate,kind,this.sound);buffer=ctx.createBuffer(1,wave.length,ctx.sampleRate);buffer.getChannelData(0).set(wave);this.clickBuffers.set(kind,buffer);}
   const source=ctx.createBufferSource();source.buffer=buffer;const level=ctx.createGain();level.gain.value=this.levels[accent?0:beat?1:2]/100;source.connect(level);level.connect(this.gain!);this.voices.add(source);
   source.onended=()=>{this.voices.delete(source);source.disconnect();level.disconnect();};source.start(t);
+  if(this.active&&this.measured&&this.timingCalibration&&this.detector&&t>=this.startTime&&this.gain!.gain.value>0&&level.gain.value>0){const id=this.referenceScheduled.length;this.referenceScheduled.push({id,time:t});const stride=Math.max(1,Math.floor(ctx.sampleRate/12000)),data=buffer.getChannelData(0),wave:number[]=[];for(let i=0;i<Math.min(data.length,ctx.sampleRate*.032);i+=stride)wave.push(data[i]);this.detector.port.postMessage({reference:{run:this.referenceRun,id,time:t,delayMs:this.cfg!.offset,wave}});}
  }
  async testLeakage(volume:number,sensitivity:number):Promise<number>{
   if(!this.mic||this.active||this.testing)throw new Error('Microphone test unavailable');
@@ -124,7 +138,7 @@ export class PulseEngine{
    return this.testEvents;
   }finally{this.testing=false;}
  }
- async start(c:Config){if(this.latencyTask)throw new Error('Latency measurement active');if(this.pauseTask)await this.pauseTask;await this.init();if(c.mode==='adaptive'&&!this.mic)throw new Error('Adaptive speed требует включённого микрофона.');this.stop();this.hadPause=false;this.configureSound(c);this.cfg={...c,offset:this.effectiveOffset(c.offset)};this.notes=[];this.rawHits=[];this.liveCache=null;this.liveAt=-Infinity;this.finalStats=null;this.alignmentAmbiguity=0;this.extra=0;this.extraTimes=[];this.stages=[];this.adaptiveBpm=c.bpm;this.measured=this.mic;this.bar=0;this.step=0;this.global=0;this.gain!.gain.value=c.volume/100*.45;this.setSensitivity(c.sensitivity);
+ async start(c:Config){if(this.latencyTask)throw new Error('Latency measurement active');if(this.pauseTask)await this.pauseTask;await this.init();if(c.mode==='adaptive'&&!this.mic)throw new Error('Adaptive speed требует включённого микрофона.');this.stop();this.hadPause=false;this.configureSound(c);this.cfg={...c,offset:this.effectiveOffset(c.offset)};this.notes=[];this.rawHits=[];this.referenceRun++;this.referenceEvents=[];this.referenceScheduled=[];this.hitEvidence=[];this.skippedClicks=[];this.detector?.port.postMessage({referenceRun:this.referenceRun});this.liveCache=null;this.liveAt=-Infinity;this.finalStats=null;this.alignmentAmbiguity=0;this.extra=0;this.extraTimes=[];this.stages=[];this.adaptiveBpm=c.bpm;this.measured=this.mic;this.bar=0;this.step=0;this.global=0;this.gain!.gain.value=c.volume/100*.45;this.setSensitivity(c.sensitivity);
   this.countStart=this.ctx!.currentTime+.15;this.countNext=this.countStart;this.countIndex=0;this.startTime=this.countStart+c.countIn*c.beats*60/c.bpm;this.next=this.startTime;this.endTime=c.minutes>0?this.startTime+c.minutes*60:Infinity;this.stoppedAt=this.startTime;this.active=true;this.schedule();this.timer=window.setInterval(()=>this.schedule(),25);}
  // Apply manual tempo to future notes only; already scheduled clicks are never moved.
  setLiveTempo(value:number):boolean{if(!this.active||this.paused||!this.ctx||!this.cfg||this.ctx.currentTime<this.startTime||this.cfg.mode==='adaptive'||this.cfg.mode==='ladder'||!Number.isFinite(value))return false;this.cfg.bpm=Math.max(30,Math.min(300,Math.round(value)));return true;}
@@ -139,9 +153,9 @@ export class PulseEngine{
  const stage=this.timingCalibration&&this.recognitionReady&&block&&block.ambiguousHits<=Math.max(1,block.stats.hits*.05)?assess(this.adaptiveBpm,block.notes,block.extraTimes.length,c.ladderStep,c.ladderMax):{bpm:this.adaptiveBpm,accuracy:0,expected:sample.length,extra:0,decision:'check' as const,next:this.adaptiveBpm};this.stages.push(stage);this.adaptiveBpm=stage.next;
  }const b=barSpec(c.mode==='adaptive'?{...c,bpm:this.adaptiveBpm}:c,this.bar),beat=this.step%b.sub===0,accent=this.step%b.sub===b.accent,interval=60/b.bpm/b.sub;
   const n:Note={time:this.next,interval,bar:this.bar,step:this.step,global:this.global++,sub:b.sub,bpm:b.bpm,silent:b.silent,accent};
-  this.notes.push(n);if(!b.silent&&(beat||c.clickSub||c.mode==='accent')&&this.next>=this.ctx.currentTime)this.click(this.next,c.mode==='accent'?accent:this.step===0,beat);
+  this.notes.push(n);if(!b.silent&&(beat||c.clickSub||c.mode==='accent')){if(this.next>=this.ctx.currentTime)this.click(this.next,c.mode==='accent'?accent:this.step===0,beat);else {this.skippedClicks.push(this.next);this.recognitionReady=false;}}
   this.next+=interval;this.step++;if(this.step>=c.beats*b.sub){this.step=0;this.bar++;}}
-  if(this.ctx.currentTime>=this.endTime+.18+(this.measured?Math.max(0,c.offset)/1000:0))this.stop();
+  if(this.ctx.currentTime>=this.endTime+.23+(this.measured?Math.max(0,c.offset)/1000:0))this.stop();
  }
  // AudioContext time freezes while suspended: no timestamp shifting or synthetic missed notes.
  async togglePause():Promise<boolean>{
@@ -157,7 +171,7 @@ export class PulseEngine{
   })();
   this.pauseTask=task;try{return await task;}finally{if(this.pauseTask===task)this.pauseTask=null;}
  }
- stop(){this.previewRevision++;const wasPaused=this.paused,ctx=this.ctx,pending=this.pauseTask;if(this.active){this.stoppedAt=Math.min(this.pausedAt??ctx!.currentTime,this.endTime);if(wasPaused&&this.stoppedAt>=this.startTime)this.hadPause=true;}if(this.active&&this.measured&&this.cfg){const final=evaluateRange(this.notes,this.rawHits,this.cfg.offset,this.startTime,this.stoppedAt,true);this.finalStats=final.stats;this.alignmentAmbiguity=final.ambiguousHits;this.extraTimes=final.extraTimes;this.extra=this.extraTimes.length;}this.active=false;this.pausedAt=null;window.clearInterval(this.timer);for(const o of this.voices){try{o.stop();}catch{}}this.voices.clear();if(wasPaused&&ctx&&this.mic){const resume=()=>{if(!this.active&&this.ctx===ctx&&ctx.state==='suspended')void ctx.resume().catch(()=>{});};if(pending)void pending.then(resume);else resume();}}
+ stop(){this.previewRevision++;const wasPaused=this.paused,ctx=this.ctx,pending=this.pauseTask;if(this.active){this.stoppedAt=Math.min(this.pausedAt??ctx!.currentTime,this.endTime);if(wasPaused&&this.stoppedAt>=this.startTime)this.hadPause=true;}if(this.active&&this.measured&&this.cfg){const final=evaluateRange(this.notes,this.rawHits,this.cfg.offset,this.startTime,this.stoppedAt,true);this.finalStats=final.stats;this.alignmentAmbiguity=final.ambiguousHits;this.extraTimes=final.extraTimes;this.extra=this.extraTimes.length;}this.active=false;this.detector?.port.postMessage({referenceRun:null});this.pausedAt=null;window.clearInterval(this.timer);for(const o of this.voices){try{o.stop();}catch{}}this.voices.clear();if(wasPaused&&ctx&&this.mic){const resume=()=>{if(!this.active&&this.ctx===ctx&&ctx.state==='suspended')void ctx.resume().catch(()=>{});};if(pending)void pending.then(resume);else resume();}}
  snapshot(){const now=this.active?(this.pausedAt??this.ctx!.currentTime):this.stoppedAt;let index=this.notes.length-1;while(index>=0&&this.notes[index].time>now)index--;const current=this.notes[index];
  const counting=this.active&&now<this.startTime;const countBeat=counting&&this.cfg?Math.max(0,Math.floor((now-this.countStart)*this.cfg.bpm/60))+1:0;
  let nextIndex=index+1;while(current&&nextIndex<this.notes.length&&this.notes[nextIndex].bar===current.bar)nextIndex++;

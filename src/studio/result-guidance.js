@@ -5,6 +5,7 @@ export function resultGuidance(session){
  if(session.paused)return {status:'pausedResult',advice:'resultRepeatContinuous'};
  if(session.volumeChanged)return {status:'volumeChangedResult',advice:'resultCheckAudio'};
  if(!session.verified&&session.calibrationValid!==true)return {status:'uncheckedTiming',advice:'checkBeforeAdvice'};
+ if(session.measurementWarning)return {status:'resultMeasurementWarning',advice:'resultRepeatSame'};
  if(!session.verified)return {status:'resultAmbiguous',advice:'resultRepeatSame'};
  if(s.expected<12||s.hits<s.expected*.5)return {status:'verifiedTiming',advice:'collecting'};
  const r=s.rhythm;
