@@ -153,7 +153,7 @@ export class PulseEngine{
  const stage=this.timingCalibration&&this.recognitionReady&&block&&block.ambiguousHits<=Math.max(1,block.stats.hits*.05)?assess(this.adaptiveBpm,block.notes,block.extraTimes.length,c.ladderStep,c.ladderMax):{bpm:this.adaptiveBpm,accuracy:0,expected:sample.length,extra:0,decision:'check' as const,next:this.adaptiveBpm};this.stages.push(stage);this.adaptiveBpm=stage.next;
  }const b=barSpec(c.mode==='adaptive'?{...c,bpm:this.adaptiveBpm}:c,this.bar),beat=this.step%b.sub===0,accent=this.step%b.sub===b.accent,interval=60/b.bpm/b.sub;
   const n:Note={time:this.next,interval,bar:this.bar,step:this.step,global:this.global++,sub:b.sub,bpm:b.bpm,silent:b.silent,accent};
-  this.notes.push(n);if(!b.silent&&(beat||c.clickSub||c.mode==='accent')){if(this.next>=this.ctx.currentTime)this.click(this.next,c.mode==='accent'?accent:this.step===0,beat);else {this.skippedClicks.push(this.next);this.recognitionReady=false;}}
+  this.notes.push(n);if(!b.silent&&(beat||c.clickSub||c.mode==='accent')){if(this.next>=this.ctx.currentTime)this.click(this.next,c.mode==='accent'?accent:(c.accentSteps?.includes(this.step)??this.step===0),beat);else {this.skippedClicks.push(this.next);this.recognitionReady=false;}}
   this.next+=interval;this.step++;if(this.step>=c.beats*b.sub){this.step=0;this.bar++;}}
   if(this.ctx.currentTime>=this.endTime+.23+(this.measured?Math.max(0,c.offset)/1000:0))this.stop();
  }

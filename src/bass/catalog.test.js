@@ -11,7 +11,7 @@ describe('bass patterns',()=>{
  });
  it('accents the meter and bounds subjective tempo recommendations',()=>{
   const e=exercises.find(x=>x.id==='odd-seven');expect(e.notes.map((_,i)=>clickKind(e,i))).toEqual(['accent','beat','accent','beat','accent','beat','beat']);
-  expect(recommendTempo(80,'clean')).toBe(85);expect(recommendTempo(80,'okay')).toBe(80);expect(recommendTempo(80,'hard')).toBe(75);expect(recommendTempo(249,'clean')).toBe(250);expect(recommendTempo(31,'hard')).toBe(30);
+  expect(recommendTempo(80,'clean')).toBe(85);expect(recommendTempo(80,'okay')).toBe(80);expect(recommendTempo(80,'hard')).toBe(75);expect(recommendTempo(299,'clean')).toBe(300);expect(recommendTempo(31,'hard')).toBe(30);
  });
 });
 describe('five-string bass',()=>{

@@ -36,4 +36,4 @@ const fiveOnly=[
 const fiveExercises=[...exercises.map(e=>({...e,notes:e.notes.map(n=>n?{...n,string:n.string+1}:null)})),...fiveOnly];
 export function exercisesFor(strings=4){return strings===5?fiveExercises:exercises;}
 export function getExercise(id,strings=4){const list=exercisesFor(strings);return list.find(e=>e.id===id)??list[0];}
-export function recommendTempo(bpm,rating){return Math.max(30,Math.min(250,bpm+(rating==='clean'?5:rating==='hard'?-5:0)));}
+export function recommendTempo(bpm,rating){return Math.max(30,Math.min(300,bpm+(rating==='clean'?5:rating==='hard'?-5:0)));}
