@@ -150,3 +150,5 @@
 
 .ensemble-controls:has(.drum-click-mix:not([hidden])):has(.ensemble-select[hidden]):has(.ensemble-preview[hidden]){display:flex}
 .sound-advanced{margin:12px 0;padding:10px 0;border-block:1px solid var(--line)}.sound-advanced summary{min-height:32px;cursor:pointer;font-size:13px;color:var(--ink)}.sound-advanced[open] summary{margin-bottom:12px}
+
+#setup.free-drum-setup .score:has(.pulse-grid){padding-block:9px 5px}#setup.free-drum-setup .score .pulse-grid{display:block;max-height:95px;width:100%}#setup.free-drum-setup .drum-free-modes{padding-block:12px}#setup.free-drum-setup .ensemble-controls{padding-block:10px}#setup.free-drum-setup .score+.action-area{margin-top:3px}@media(min-width:801px){#setup.free-drum-setup .setup-parameters{padding-block:12px}#setup.free-drum-setup .tempo{margin-top:5px;margin-bottom:12px}}
