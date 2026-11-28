@@ -1,3 +1,4 @@
+import {LayerGroup} from '../audio/scheduled-layer';
 import {PulseEngine} from '../audio';
 import {barSpec} from '../training';
 import {loadManifest,prepareBank} from '../audio/sample-loader';
@@ -6,7 +7,7 @@ import {ScorePlayback} from '../audio/score-playback';
 import {renderNotation} from '../studio-notation.js';
 import {referenceConfig,drumReferencePart} from './drum-reference-part.js';
 
-export function createDrumReference({button,staff,getConfig,getLang,canPreview,onError}){
+export function createDrumReference({button,staff,getConfig,getLang,canPreview,onError,drumBacking,canUseBacking=()=>false}){
  let current=null,state='idle';
  const label=(ru,en)=>getLang()==='ru'?ru:en;
  function render(){
@@ -17,13 +18,13 @@ export function createDrumReference({button,staff,getConfig,getLang,canPreview,o
  function restoreScore(old){if(old?.originalScore!==undefined)staff.innerHTML=old.originalScore;}
  function stop(){
   const old=current;current=null;state='idle';
-  if(old){old.abort.abort();cancelAnimationFrame(old.raf);old.engine.stop();old.player?.dispose();if(old.engine.ctx&&old.engine.ctx.state!=='closed')void old.engine.ctx.close().catch(()=>{});}
+  if(old){old.abort.abort();cancelAnimationFrame(old.raf);old.engine.stop();old.player?.dispose();old.backing?.dispose();if(old.engine.ctx&&old.engine.ctx.state!=='closed')void old.engine.ctx.close().catch(()=>{});}
   restoreScore(old);render();
  }
  async function start(){
   if(current){stop();return;}
   const cfg=referenceConfig(getConfig());if(!cfg||!canPreview())return;
-  const engine=new PulseEngine(),abort=new AbortController(),run={engine,abort,player:null,raf:0,originalScore:staff.innerHTML,lastNote:-1};
+  const engine=new PulseEngine(),abort=new AbortController(),run={engine,abort,player:null,backing:null,raf:0,originalScore:staff.innerHTML,lastNote:-1};
   current=run;state='loading';render();
   try{
    await engine.init();abort.signal.throwIfAborted();
@@ -34,7 +35,9 @@ export function createDrumReference({button,staff,getConfig,getLang,canPreview,o
    const loaded=await prepareBank(ctx,base,bank,parts.flatMap(p=>p.events),{signal:abort.signal});
    if(current!==run)return;
    run.player=new SamplePlayer(ctx,loaded,ctx.destination,.42);
-   await engine.start(cfg,new ScorePlayback(run.player,(bar,sub)=>drumReferencePart(cfg,bar,sub)));
+   const layers=[new ScorePlayback(run.player,(bar,sub)=>drumReferencePart(cfg,bar,sub))];
+   if(drumBacking?.enabled&&canUseBacking()){const backing=await drumBacking.prepare(engine,abort.signal);if(current!==run){backing.dispose();return;}run.backing=backing;layers.push(backing.layer);}
+   await engine.start(cfg,new LayerGroup(ctx,layers));
    if(current!==run){engine.stop();return;}
    state='playing';render();
    function frame(){
