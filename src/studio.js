@@ -79,7 +79,7 @@ function renderBacking(){
  }
 }
 backingButton.onclick=()=>{if(backingButton.hidden||backingButton.disabled)return;drumBacking.enabled=!drumBacking.enabled;render();};
-const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:()=>({...config(),referenceVoice:footTask()?'kick':'snare'}),drumBacking,getLang,canPreview:()=>navigation.page==='setup'&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
+const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:()=>({...config(),referenceVoice:footTask()?'kick':'snare'}),drumBacking,canUseBacking:()=>supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic}),getLang,canPreview:()=>navigation.page==='setup'&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
 document.addEventListener('pointerdown',e=>{if(drumReference.active&&!referenceButton.contains(e.target))drumReference.stop();},true);
 document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==referenceButton)drumReference.stop();},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
