@@ -1,9 +1,9 @@
 import {describe,it,expect} from 'vitest';
 import {exercises,exercisesFor,tunings,getExercise,groups,isSustain,clickKind,recommendTempo} from './catalog.js';
 describe('bass patterns',()=>{
- it('have unique IDs and a valid complete bar in standard tuning',()=>{
+ it('have unique IDs and complete bars in standard tuning',()=>{
   expect(new Set(exercises.map(x=>x.id)).size).toBe(exercises.length);
-  for(const e of exercises){expect(groups[e.group]).toBeDefined();expect(e.notes.length).toBe(e.beats*e.sub);for(const n of e.notes){if(n){expect(Number.isInteger(n.string)&&n.string>=0&&n.string<4).toBe(true);expect(Number.isInteger(n.fret)&&n.fret>=0&&n.fret<=24).toBe(true);}}}
+  for(const e of exercises){expect(groups[e.group]).toBeDefined();expect(e.notes.length%(e.beats*e.sub)).toBe(0);for(const n of e.notes){if(n){expect(Number.isInteger(n.string)&&n.string>=0&&n.string<4).toBe(true);expect(Number.isInteger(n.fret)&&n.fret>=0&&n.fret<=24).toBe(true);}}}
  });
  it('distinguishes sustained gallops from rests',()=>{
   for(const id of ['gallop','reverse-gallop']){const e=exercises.find(x=>x.id===id);expect(e.notes.filter(n=>n!==null)).toHaveLength(12);e.notes.forEach((n,i)=>expect(isSustain(e,i)).toBe(n===null));}
@@ -15,9 +15,9 @@ describe('bass patterns',()=>{
  });
 });
 describe('five-string bass',()=>{
- it('keeps original pitches and adds six five-string exercises',()=>{
+ it('keeps original pitches and adds seven five-string exercises',()=>{
   expect(tunings[4]).toEqual(['E','A','D','G']);expect(tunings[5]).toEqual(['B','E','A','D','G']);
-  expect(exercisesFor(5)).toHaveLength(21);
+  expect(exercisesFor(5)).toHaveLength(30);
   for(const original of exercises){const variant=getExercise(original.id,5);expect(variant.notes).toEqual(original.notes.map(n=>n?{...n,string:n.string+1}:null));}
   for(const e of exercisesFor(5)){expect(e.notes.length%(e.beats*e.sub)).toBe(0);for(const n of e.notes.filter(Boolean)){expect(n.string).toBeGreaterThanOrEqual(0);expect(n.string).toBeLessThan(5);}}
   expect(exercisesFor(4).some(e=>e.id==='low-b-gallop')).toBe(false);
