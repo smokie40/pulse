@@ -82,3 +82,17 @@ test('a failed validation stays on that step and shows the actual and expected c
  await $('calStart').onclick();expect($('calFeedback').textContent).toContain('Этап пройден');expect(engine.capture.mock.calls.slice(-2).map(x=>x[0])).toEqual(['leak','leak']);
  }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
 });
+
+test('failed final mixed stage keeps its instructions and retries without resetting',async()=>{
+ vi.useFakeTimers();vi.stubGlobal('window',{addEventListener(){}});
+ try{
+ const {$,engine,verified}=fixture();
+ for(let i=0;i<6;i++)await $('calStart').onclick();
+ const capture=engine.capture.getMockImplementation();
+ engine.capture.mockImplementationOnce(async(...args)=>({...await capture(...args),liveCount:8}));
+ await $('calStart').onclick();
+ expect(verified()).toBe(false);expect($('calCounter').textContent).toBe('6 / 6');expect($('calFeedback').textContent).toContain('8 / 10');
+ expect($('calCurrent').innerHTML).toContain('id="calLive">10');expect($('calStart').textContent).toContain('Повторить');
+ await $('calStart').onclick();expect(verified()).toBe(true);expect(engine.capture.mock.calls.slice(-2).map(x=>x[0])).toEqual(['mixed','mixed']);
+ }finally{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();}
+});
