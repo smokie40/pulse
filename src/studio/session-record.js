@@ -1,4 +1,4 @@
-import {MODEL_VERSION} from '../rhythm-model-v2.js';
+import {MODEL_VERSION} from '../rhythm-model-v3.js';
 import {localDay} from '../studio-state.js';
 import {advanceDiagnostic} from '../diagnostic.js';
 import {planMatches} from '../journey.js';

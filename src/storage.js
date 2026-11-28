@@ -1,4 +1,6 @@
-import {MODEL_VERSION} from './rhythm-model-v2.js';
+import {MODEL_VERSION} from './rhythm-model-v3.js';
+const OLD_MODEL='pulse-rhythm-v2.0-experimental';
+const knownModel=v=>v===MODEL_VERSION||v===OLD_MODEL;
 // Backups contain local exercise history, not microphone recordings.
 const modes=['steady','ghost','burst','morph','ladder','adaptive','accent'];
 const skills=['timing','pulse','speed','flexibility','dynamics','endurance'];
@@ -13,10 +15,11 @@ function stats(x){
  const s=Object.fromEntries(['expected','hits','missed','extra','accuracy','deviation','bias'].map(k=>[k,x[k]]));
  if(x.rhythm!==undefined){
   const r=x.rhythm;
-  if(!object(r)||r.version!==MODEL_VERSION||!Number.isInteger(r.adjacentPairs)||!finite(r.adjacentPairs,0,Math.max(0,x.hits-1)))throw Error('invalidRhythm');
+  if(!object(r)||!knownModel(r.version)||!Number.isInteger(r.adjacentPairs)||!finite(r.adjacentPairs,0,Math.max(0,x.hits-1)))throw Error('invalidRhythm');
   const ranges={coverage:[0,100],timing:[0,100],strict30:[0,100],centeredSdMs:[0,10000],maeMs:[0,10000],p90AbsMs:[0,10000],phaseRmsPct:[0,10000],intervalRmseMs:[0,10000],intervalRmsPct:[0,10000],pairCoverage:[0,100],drift:[-10000,10000]};
-  const clean={version:MODEL_VERSION,adjacentPairs:r.adjacentPairs};
+  const clean={version:r.version,adjacentPairs:r.adjacentPairs};
   for(const [key,[lo,hi]] of Object.entries(ranges)){if(r[key]!==null&&!finite(r[key],lo,hi))throw Error('invalidRhythm');clean[key]=r[key];}
+  if(r.version===MODEL_VERSION)for(const k of ['policyScore','policyCoverage','policyTiming']){if(r[k]!==null&&!finite(r[k],0,100))throw Error('invalidRhythm');clean[k]=r[k];}
   s.rhythm=clean;
  }
  return s;
@@ -25,7 +28,7 @@ export function cleanRecord(x){
  if(!object(x)||!date(x.date)||!modes.includes(x.mode)||!finite(x.bpm,30,300)||!finite(x.seconds,0,86400))throw Error('invalidRecord');
  const r={date:x.date,mode:x.mode,bpm:x.bpm,seconds:x.seconds,stats:x.stats==null?null:stats(x.stats)};
  for(const k of ['recognitionVerified','timingCalibrated','paused','volumeChanged','manualTempoChanged','tempoProbe','diagnosticResult','completed','controlTest','clickSub','skillSelfCheck'])if(typeof x[k]==='boolean')r[k]=x[k];
- if(x.modelVersion===MODEL_VERSION&&r.stats?.rhythm?.version===MODEL_VERSION)r.modelVersion=MODEL_VERSION;
+ if(knownModel(x.modelVersion)&&r.stats?.rhythm?.version===x.modelVersion)r.modelVersion=x.modelVersion;
  if(Number.isInteger(x.alignmentAmbiguity)&&finite(x.alignmentAmbiguity,0,10000000))r.alignmentAmbiguity=x.alignmentAmbiguity;
  if(finite(x.timingOffset,-200,500))r.timingOffset=x.timingOffset;
  if(day(x.practiceDay))r.practiceDay=x.practiceDay;

@@ -1,4 +1,4 @@
-import {MODEL_VERSION} from '../rhythm-model-v2.js';
+import {MODEL_VERSION} from '../rhythm-model-v3.js';
 // Observations are not control evidence and never feed progression.
 export function practiceObservations(records,rudiment,sub){
  const eligible=records.filter(s=>s.rudiment===rudiment&&s.sub===sub&&s.modelVersion===MODEL_VERSION&&s.stats?.rhythm?.version===MODEL_VERSION&&s.seconds>=20&&s.stats.expected>=40&&s.stats.hits>=s.stats.expected*.5).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));

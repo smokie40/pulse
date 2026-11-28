@@ -1,4 +1,4 @@
-import {rhythmQuality,type RhythmStats} from './rhythm-model-v2.js';
+import {rhythmQuality,type RhythmStats} from './rhythm-model-v3.js';
 import {type Mode,type Stats,type Note,summarize} from './training';
 export type Stage={bpm:number;accuracy:number;expected:number;extra:number;decision:'up'|'hold'|'down'|'check';next:number};
 export type Session={date:string;mode:Mode;bpm:number;seconds:number;stats:Stats|null;rudiment?:string;sub?:number;stages?:Stage[];recognitionVerified?:boolean;modelVersion?:string;timingCalibrated?:boolean;timingOffset?:number;paused?:boolean;manualTempoChanged?:boolean;tempoProbe?:boolean;diagnosticStage?:string;diagnosticResult?:boolean;completed?:boolean;tempoWindows?:import('./progression').TempoWindow[];controlTest?:boolean;clickSub?:boolean;beats?:number;practiceDay?:string;skillId?:import('./skills').SkillId;skillLevel?:number;skillBaseRudiment?:string;skillBaseSub?:number;skillTarget?:number;skillOutcome?:import('./skills').SkillOutcome;skillEvidence?:import('./skills').SkillEvidence;skillSelfCheck?:boolean;planSkill?:import('./skills').SkillId};

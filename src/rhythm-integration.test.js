@@ -1,6 +1,6 @@
 import {test,expect} from 'vitest';
 import {evaluateRange} from './rhythm-engine';
-import {rhythmQuality,MODEL_VERSION} from './rhythm-model-v2.js';
+import {rhythmQuality,MODEL_VERSION} from './rhythm-model-v3.js';
 import {assess} from './coach';
 import {summarize,defaults} from './training';
 import {quality,measuredWindows} from './progression';
@@ -20,7 +20,7 @@ test('live range never mutates authoritative notes, final excludes future notes'
 });
 test('quality uses relative phase and interval error, not legacy threshold alone',()=>{
  const n=notes(),e=n.map((x,i)=>x.time+(i%2?25:-25)/1000);
- const r=evaluateRange(n,e,0,1,25,true);expect(r.stats.accuracy).toBeCloseTo(83.4,1);expect(r.stats.rhythm.intervalRmseMs).toBe(50);expect(quality(r.stats)).toBe('repeat');
+ const r=evaluateRange(n,e,0,1,25,true);expect(r.stats.accuracy).toBeCloseTo(80.1,1);expect(r.stats.rhythm.intervalRmseMs).toBe(50);expect(quality(r.stats)).toBe('repeat');
  const perfect=evaluateRange(n,n.map(x=>x.time),0,1,25,true);expect(rhythmQuality(perfect.stats)).toBe('pass');expect(assess(50,n,0,5,100).next).toBe(55);
  const fast=notes(80,.075);const uneven=evaluateRange(fast,fast.map((x,i)=>x.time+(i%2?20:-20)/1000),0,1,7,true);expect(quality(uneven.stats)).toBe('reduce');
 });

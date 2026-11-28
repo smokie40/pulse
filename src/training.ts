@@ -1,4 +1,4 @@
-import {summarizeAligned,type RhythmMetrics} from './rhythm-model-v2.js';
+import {summarizeAligned,type RhythmMetrics} from './rhythm-model-v3.js';
 import type {ClickSound} from './click-wave';
 export type Mode = 'steady'|'ghost'|'burst'|'morph'|'ladder'|'accent'|'adaptive';
 export type VisualMode='grid'|'notation'|'pulse'|'timer';

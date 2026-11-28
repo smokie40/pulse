@@ -1,4 +1,4 @@
-import {rhythmQuality,type RhythmStats} from './rhythm-model-v2.js';
+import {rhythmQuality,type RhythmStats} from './rhythm-model-v3.js';
 import {summarize,type Note,type Stats} from './training';
 import type {Session,Drill} from './coach';
 export const quality=(s:Stats|null|undefined,minExpected=40):'pass'|'repeat'|'reduce'|'unknown'=>{

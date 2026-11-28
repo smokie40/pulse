@@ -1,4 +1,4 @@
-import {rhythmQuality,type RhythmStats} from './rhythm-model-v2.js';
+import {rhythmQuality,type RhythmStats} from './rhythm-model-v3.js';
 import {summarize,type Note,type Stats} from './training';
 export type Period={seconds:number;stats:Stats};
 export function periods(notes:Note[],extraTimes:number[],start:number,end:number,window=30):Period[]{

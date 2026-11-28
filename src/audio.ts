@@ -4,7 +4,7 @@ import {frequencies,makeClick,type ClickKind,type ClickSound} from './click-wave
 import {assess,type Stage} from './coach';
 import {barSpec,type Config,type Note} from './training';
 import {evaluateRange} from './rhythm-engine';
-import {summarizeAligned,type RhythmStats} from './rhythm-model-v2.js';
+import {summarizeAligned,type RhythmStats} from './rhythm-model-v3.js';
 import {makeLatencyProbe,estimateLatency,TRIALS,SPACING,LEAD,MAX_DELAY_MS,type LatencyEstimate} from './latency';
 export class PulseEngine{
  private rawHits:number[]=[];private liveCache:RhythmStats|null=null;private liveAt=-Infinity;private finalStats:RhythmStats|null=null;alignmentAmbiguity=0;

@@ -1,4 +1,4 @@
-import {alignPerformance,summarizeAligned,POLICY,type RhythmStats} from './rhythm-model-v2.js';
+import {alignPerformance,summarizeAligned,POLICY,type RhythmStats} from './rhythm-model-v3.js';
 import type {Note} from './training';
 // Raw events stay on the sample clock. Only the independently measured offset is subtracted.
 export function lowerBound<T>(xs:readonly T[],t:number,key:(x:T)=>number){let lo=0,hi=xs.length;while(lo<hi){const m=(lo+hi)>>>1;if(key(xs[m])<t)lo=m+1;else hi=m;}return lo;}
