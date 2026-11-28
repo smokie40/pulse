@@ -14,6 +14,7 @@ export function referenceConfig(cfg){
  if(!rudiments.some(r=>r.id===cfg.rudiment)||cfg.mode==='adaptive')return null;
  const mode=['accent','burst','morph'].includes(cfg.mode)?cfg.mode:'steady';
  const sub=barSpec({...cfg,mode},0).sub;
+ if(96%sub!==0||mode==='morph'&&(cfg.morphSequence??[2,3,4,6]).some(n=>96%n!==0))return null;
  const bars=mode==='accent'?sub:mode==='burst'?4:mode==='morph'?2*(cfg.morphSequence?.length||4):1;
  return {...cfg,mode,sub,minutes:bars*cfg.beats/cfg.bpm,countIn:0,volume:0,clickSub:false};
 }
