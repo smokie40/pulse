@@ -23,6 +23,6 @@ export const exercises=[
 ];
 // In gallops a null following the long note is a sustain, elsewhere it is a rest.
 export function isSustain(exercise,step){return exercise.id==='gallop'&&step%4===1||exercise.id==='reverse-gallop'&&step%4===3;}
-export function clickKind(exercise,step){if(step%exercise.sub)return 'sub';return step===0?'accent':'beat';}
+export function clickKind(exercise,step){if(step%exercise.sub)return 'sub';return step===0||exercise.beats===7&&(step===2||step===4)?'accent':'beat';}
 export function getExercise(id){return exercises.find(e=>e.id===id)??exercises[0];}
 export function recommendTempo(bpm,rating){return Math.max(30,Math.min(250,bpm+(rating==='clean'?5:rating==='hard'?-5:0)));}
