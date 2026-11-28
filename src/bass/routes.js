@@ -39,7 +39,7 @@ export function routeStages(id,strings){
  });
 }
 function matches(record,s,id,strings){
- return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&record.seconds>=s.seconds&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused;
+ return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&record.seconds>=s.seconds&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
 }
 export function routeProgress(id,strings,history){
  const stages=routeStages(id,strings);let index=0,bpm=stages[0].bpm,passed=0;
