@@ -1,6 +1,7 @@
 import {routeProgress} from './routes.js';
 import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions} from './lesson.js';
 import {groups,getExercise} from './catalog.js';
+import {barTicks} from '../music/timing';
 import {bassMaterial} from './material.js';
 import {drumPartFor} from './practice-sound.js';
 
@@ -8,17 +9,20 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 // Compact, real attack/hold/rest diagram. No decorative or invented notes.
 export function lessonArt(exercise,strings,mode='steady',backing=null){
  const sub=['burst','morph'].includes(mode)?2:exercise.sub;
- const {part,slots}=bassMaterial(exercise,strings,{mode,sub});
+ const {part,slots:allSlots}=bassMaterial(exercise,strings,{mode,sub});
+ const slots=allSlots.slice(0,exercise.beats*sub),length=barTicks(part.meter);
  const height= strings*12+12;
  const lines=Array.from({length:strings},(_,i)=>'<path d="M14 '+(10+i*12)+'H240" stroke="currentColor" opacity=".22"/>').join('');
  const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(13+i*12)+'" font-size="9" fill="currentColor" opacity=".65">'+n+'</text>').join('');
  const dx=226/slots.length;
  const notes=slots.map((slot,i)=>{
   if(slot.kind==='attack'){const x=14+(i+.5)*dx,y=10+(strings-1-slot.event.string)*12;return '<text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="'+Math.min(11,dx*.9)+'" font-weight="600" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
-  return slot.kind==='hold'?'<path d="M'+(14+i*dx)+' '+(height-4)+'h'+dx+'" stroke="currentColor" opacity=".55"/>':'';
+  const x=14+(i+.5)*dx;
+  if(slot.kind==='hold'){const y=10+(strings-1-slot.event.string)*12;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
+  return '<text x="'+x+'" y="'+(height-2)+'" text-anchor="middle" font-size="8" fill="currentColor" opacity=".6">×</text>';
  }).join('');
- const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick').map(e=>'<circle cx="'+(14+e.tick/part.length*226+dx/2)+'" cy="'+(height+6)+'" r="2" fill="var(--accent)"/>').join(''):'';
- return '<svg viewBox="0 0 242 '+(height+(backing?13:0))+'" aria-hidden="true">'+lines+names+notes+kicks+'</svg>';
+ const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick'&&e.tick<length).map(e=>'<circle cx="'+(14+e.tick/length*226+dx/2)+'" cy="'+(height+6)+'" r="2" fill="var(--accent)"/>').join(''):'';
+ return '<svg viewBox="0 0 242 '+(height+(backing?13:0))+'" aria-hidden="true">'+lines+names+notes+kicks+(part.bars>1?'<text x="240" y="'+(height-2)+'" text-anchor="end" font-size="8" fill="currentColor" opacity=".7">1/'+part.bars+'</text>':'')+'</svg>';
 }
 export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,onBack}){
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
