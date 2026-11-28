@@ -45,7 +45,8 @@ export function createScreenPresenter({$,doc,scrollTo,getBusy,render,getPractice
   const busy=getBusy();
   for(const [id,pg] of navPages){
    $(id).disabled=p==='playing'||busy;
-   $(id).setAttribute('aria-current',(p==='library'||p==='skills')?pg==='training':['setup','playing','results'].includes(p)?pg===getPracticeTab():p===pg?'page':'false');
+   const selected=(p==='library'||p==='skills')?pg==='training':['setup','playing','results'].includes(p)?pg===getPracticeTab():p===pg;
+   $(id).setAttribute('aria-current',selected?'page':'false');
   }
   scrollTo(0,0);render();
  };
