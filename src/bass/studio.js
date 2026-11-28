@@ -1,4 +1,4 @@
-import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonCriterion} from './lesson.js';
+import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonCriterion,lessonOptions} from './lesson.js';
 import {renderLesson,renderSkillProgress} from './lesson-view.js';
 import {drumPartFor,kickPositions} from './practice-sound.js';
 import {routeProgress} from './routes.js';
@@ -155,7 +155,7 @@ function planChange(key,value){
   dialog(labels('Исходный темп','Starting tempo'),'<label for="lessonBpm">BPM</label><input id="lessonBpm" type="number" min="30" max="300" value="'+draft.bpm+'"><button id="applyLessonBpm" class="primary">'+labels('Готово','Done')+'</button>');
   $('applyLessonBpm').onclick=()=>{const v=Math.round(Number($('lessonBpm').value));if(v<30||v>300||!Number.isFinite(v))return;draft.bpm=v;closeDialog();renderPlan();};return;
  }
- draft[key]=value;if(key==='focus')draft.bpm=routeProgress(draft.route,strings,history).stages[value].bpm;renderPlan();
+ draft[key]=value;if(key==='focus')draft.bpm=lessonOptions(draft.route,strings)[value].bpm;renderPlan();
 }
 function renderPlan(){
  if(!draft)return;
@@ -203,7 +203,7 @@ function renderGoals(){
   const caption=document.createElement('span');caption.className='choice-caption';caption.textContent=name(e);
   const arrow=document.createElement('span');arrow.className='choice-arrow';arrow.textContent='›';copy.append(title,caption,arrow);
   const meter=document.createElement('span');meter.className='bass-route-steps';meter.setAttribute('aria-label',routeText(route));
-  for(let i=0;i<route.stages.length;i++){const mark=document.createElement('i');mark.classList.toggle('done',i<route.passed);mark.classList.toggle('current',i===route.index&&!route.complete);meter.append(mark);}
+  for(let i=0;i<route.stages.length;i++){const mark=document.createElement('i');mark.classList.toggle('done',route.done[i]);mark.classList.toggle('current',i===route.index&&!route.complete);meter.append(mark);}
   button.append(copy,meter);button.onclick=()=>openRoute(id);root.append(button);
  }
 }
