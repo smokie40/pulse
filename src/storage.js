@@ -31,6 +31,7 @@ export function cleanRecord(x){
  if(x.accompaniment==='pedal-riff')r.accompaniment=x.accompaniment;
  if(typeof x.footTask==='boolean')r.footTask=x.footTask;
  if(typeof x.stickingGuided==='boolean')r.stickingGuided=x.stickingGuided;
+ if(['snare','kick'].includes(x.referenceVoice))r.referenceVoice=x.referenceVoice;
  for(const k of ['recognitionVerified','timingCalibrated','paused','volumeChanged','manualTempoChanged','tempoProbe','diagnosticResult','completed','controlTest','clickSub','skillSelfCheck'])if(typeof x[k]==='boolean')r[k]=x[k];
  if(knownModel(x.modelVersion)&&r.stats?.rhythm?.version===x.modelVersion)r.modelVersion=x.modelVersion;
  if(Number.isInteger(x.alignmentAmbiguity)&&finite(x.alignmentAmbiguity,0,10000000))r.alignmentAmbiguity=x.alignmentAmbiguity;
