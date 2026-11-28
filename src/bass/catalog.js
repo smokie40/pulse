@@ -1,4 +1,4 @@
-// One bar, standard four-string tuning (E A D G). Null = rest; strings indexed from E.
+// Base patterns use four-string EADG indices. Five-string patterns use BEADG indices.
 const n=(string,fret)=>({string,fret});
 const line=(string,frets)=>frets.map(f=>n(string,f));
 const repeat=(v,count)=>Array.from({length:count},()=>v);
@@ -22,7 +22,18 @@ export const exercises=[
  ex('odd-seven','metal','Рифф в 7/8','Riff in 7/8',1,110,[n(0,0),n(0,0),n(0,3),n(0,0),n(1,2),n(0,0),n(0,3)],'Считай восьмые группами 2+2+3. BPM здесь означает восьмые.','Count eighths as 2+2+3. BPM here denotes eighth notes.',7)
 ];
 // In gallops a null following the long note is a sustain, elsewhere it is a rest.
-export function isSustain(exercise,step){return exercise.id==='gallop'&&step%4===1||exercise.id==='reverse-gallop'&&step%4===3;}
-export function clickKind(exercise,step){if(step%exercise.sub)return 'sub';return step===0||exercise.beats===7&&(step===2||step===4)?'accent':'beat';}
-export function getExercise(id){return exercises.find(e=>e.id===id)??exercises[0];}
+export function isSustain(exercise,step){return ['gallop','low-b-gallop'].includes(exercise.id)&&step%4===1||exercise.id==='reverse-gallop'&&step%4===3;}
+export function clickKind(exercise,step){step%=exercise.beats*exercise.sub;if(step%exercise.sub)return 'sub';return step===0||exercise.beats===7&&(step===2||step===4)?'accent':'beat';}
+export const tunings={4:['E','A','D','G'],5:['B','E','A','D','G']};
+const fiveOnly=[
+ ex('five-chromatic','hands','Хроматика по пяти струнам','Five-string chromatic',4,55,[...line(0,[1,2,3,4]),...line(1,[1,2,3,4]),...line(2,[1,2,3,4]),...line(3,[1,2,3,4]),...line(4,[1,2,3,4]),...line(3,[4,3,2,1]),...line(2,[4,3,2,1]),...line(1,[4,3,2,1])],'Два такта: от B до G и обратно к E. Глуши низкие струны при переходах.','Two bars: B to G and back to E. Mute the low strings as you cross.'),
+ ex('low-b-crossing','hands','Переходы B–E–A','B–E–A crossing',2,65,[n(0,0),n(1,0),n(0,3),n(1,2),n(0,5),n(2,2),n(1,3),n(0,0)],'Контролируй смену опоры большого пальца и глушение B.','Control thumb position and mute the B string.'),
+ ex('low-b-muting','groove','Глушение нижней B','Low B muting',2,70,[n(0,0),null,n(1,2),null,n(0,3),null,n(2,2),null],'Останавливай звук B перед каждой паузой; слушай призвуки.','Stop the B string before each rest; listen for sympathetic ringing.'),
+ ex('low-b-sixteenths','metal','Шестнадцатые на B','Low B sixteenths',4,65,repeat(n(0,0),16),'Выравнивай атаку толстой струны без лишнего усилия.','Keep attacks even on the thick string without excess force.'),
+ ex('low-b-gallop','metal','Галоп на B','Low B gallop',4,80,[0,1,2,3].flatMap(()=>[n(0,0),null,n(0,0),n(0,0)]),'Восьмая и две шестнадцатые на B. Не зажимай кисть.','An eighth and two sixteenths on B. Keep the wrist relaxed.'),
+ ex('low-b-riff','metal','Рифф B–E','Low B–E riff',4,85,[n(0,0),n(0,0),n(0,3),null,n(0,0),n(1,2),n(0,0),null,n(0,5),n(0,0),n(0,3),null,n(1,2),n(0,0),n(0,0),null],'Чередуй низкую B и E, сохраняй чёткие паузы.','Alternate low B and E; keep rests clear.')
+];
+const fiveExercises=[...exercises.map(e=>({...e,notes:e.notes.map(n=>n?{...n,string:n.string+1}:null)})),...fiveOnly];
+export function exercisesFor(strings=4){return strings===5?fiveExercises:exercises;}
+export function getExercise(id,strings=4){const list=exercisesFor(strings);return list.find(e=>e.id===id)??list[0];}
 export function recommendTempo(bpm,rating){return Math.max(30,Math.min(250,bpm+(rating==='clean'?5:rating==='hard'?-5:0)));}
