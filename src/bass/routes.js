@@ -26,7 +26,7 @@ export const routes={
   stage('even','sixteenths','steady',45),
   stage('gallop','gallop','steady',60),
   stage('reverse','reverse-gallop','steady',60),
-  stage('riff','pedal-riff','steady',60,'lock')
+  stage('riff','pedal-riff','steady',60,'double-kick')
  ]
 };
 export function routeStages(id,strings){
@@ -42,13 +42,10 @@ function matches(record,s,id,strings){
  return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&record.seconds>=s.seconds&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
 }
 export function routeProgress(id,strings,history){
- const stages=routeStages(id,strings);let index=0,bpm=stages[0].bpm,passed=0;
- for(const s of stages){
-  // Only the latest qualifying self-assessment of this stage counts.
-  const recent=history.find(r=>matches(r,s,id,strings)&&r.rating);
-  bpm=recent?.rating==='hard'?Math.max(30,recent.bpm-5):recent?.bpm??s.bpm;
-  if(recent?.rating!=='clean')break;
-  passed++;index=Math.min(passed,stages.length-1);bpm=stages[index].bpm;
- }
- return {id,stages,index,passed,complete:passed===stages.length,next:stages[index],bpm};
+ const stages=routeStages(id,strings);
+ const recent=stages.map(s=>history.find(r=>matches(r,s,id,strings)&&r.rating));
+ const done=recent.map(r=>r?.rating==='clean'),passed=done.filter(Boolean).length;
+ const index=done.includes(false)?done.indexOf(false):stages.length-1,s=stages[index],r=recent[index];
+ const bpm=r?.rating==='hard'?Math.max(30,r.bpm-5):r?.bpm??s.bpm;
+ return {id,stages,index,passed,done,complete:passed===stages.length,next:s,bpm};
 }
