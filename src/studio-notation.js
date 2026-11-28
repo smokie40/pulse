@@ -11,7 +11,30 @@ export function notesIcon(n){
   return `<svg viewBox="0 0 80 40" aria-hidden="true">${a}</svg>`;
 }
 
+// A free rhythmic grid is not a prescribed sticking or sheet-music exercise.
+export function renderPulseGrid({beats,mode,width:viewportWidth},n,now=-1,bar=0,live=false){
+ const perRow=viewportWidth<=800?Math.min(4,beats):beats;
+ const width=viewportWidth<=800?440:880,rowHeight=50;
+ const height=Math.ceil(beats/perRow)*rowHeight,cell=(width-12)/perRow;
+ let out='';
+ for(let b=0;b<beats;b++){
+  const left=6+(b%perRow)*cell,y=Math.floor(b/perRow)*rowHeight;
+  out+='<text x="'+(left+cell/2)+'" y="'+(y+12)+'" font-size="11" text-anchor="middle" fill="#a8a9aa">'+(b+1)+'</text>';
+  if(b%perRow)out+='<path d="M'+left+' '+(y+16)+'v26" stroke="#414347" stroke-dasharray="2 3"/>';
+  for(let j=0;j<n;j++){
+   const x=left+8+(j+.5)*(cell-16)/n,k=b*n+j,active=k===now,accent=mode==='accent'&&j===bar%n;
+   if(live)out+='<g data-note-index="'+k+'">';
+   out+='<rect x="'+(x-7)+'" y="'+(y+17)+'" width="14" height="27" rx="3" fill="#ff7840" opacity=".25" '+(live?'data-note-highlight="" visibility="hidden"':active?'':'visibility="hidden"')+'/>';
+   out+='<circle cx="'+x+'" cy="'+(y+31)+'" r="'+(j===0?4:2.8)+'" fill="'+(active?'#ff7840':'#d7d9da')+'"/>';
+   if(accent)out+='<path d="M'+(x-4)+' '+(y+20)+'l8 2-8 2" fill="none" stroke="#ff7840" stroke-width="1.5"/>';
+   if(live)out+='</g>';
+  }
+ }
+ return '<svg class="staff pulse-grid" viewBox="0 0 '+width+' '+height+'" role="img">'+out+'</svg>';
+}
+
 export function renderNotation({beats,sticking,mode,width:viewportWidth},n,now=-1,bar=0,offset=bar*beats*n,live=false){
+  if(!sticking.trim())return renderPulseGrid({beats,mode,width:viewportWidth},n,now,bar,live);
   const perRow=viewportWidth<=800?Math.min(2,beats):beats;
   const width=viewportWidth<=800?440:Math.max(880,beats*n*22);
   const height=Math.ceil(beats/perRow)*127;
