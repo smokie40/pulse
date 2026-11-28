@@ -29,13 +29,21 @@ export class ScorePlayback{
   // The previous loop's end is the current loop's tick zero.
   if(tick<this.lastTick&&this.heldUntil>=0){this.player.releaseBass(at);this.heldUntil=-1;}
   this.lastTick=tick;
-  const events=part.events.filter(e=>e.tick===tick);
+  const width=subdivisionTicks(part.meter,note.sub),limit=tick+width;
+  const timeOf=(position:number)=>at+(position-tick)/width*note.interval;
+  const events=part.events.filter(e=>e.tick>=tick&&e.tick<limit&&timeOf(e.tick)<endTime);
   if(this.silent){this.silent=false;this.heldUntil=-1;}
-  if(this.heldUntil>=0&&tick>=this.heldUntil){this.player.releaseBass(at);this.heldUntil=-1;}
+  const releaseBefore=(position:number)=>{
+   if(this.heldUntil>=0&&this.heldUntil<=position){this.player.releaseBass(Math.min(endTime,timeOf(Math.max(tick,this.heldUntil))));this.heldUntil=-1;}
+  };
   for(const event of events){
-   this.player.attack(event,at);
-   if(event.kind==='bass')this.heldUntil=tick+(event as BassEvent).duration;
+   releaseBefore(event.tick);
+   this.player.attack(event,timeOf(event.tick));
+   if(event.kind==='bass')this.heldUntil=event.tick+(event as BassEvent).duration;
   }
+  // Releases exactly at the next boundary remain owned by that boundary.
+  // Interior releases and accompaniment attacks use the current scheduled interval.
+  if(this.heldUntil>=0&&this.heldUntil<limit)releaseBefore(this.heldUntil);
   if(at+note.interval>=endTime)this.player.silenceAt(endTime);
  }
  stop(){this.player.stop();this.heldUntil=-1;this.lastBar=-1;this.lastTick=-1;this.part=null;this.silent=false;}
