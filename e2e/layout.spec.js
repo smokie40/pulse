@@ -58,3 +58,15 @@ test('bass plan fields have a common height, aligned labels and centred fixed-si
   }
  }
 });
+
+
+test('open free-practice choice rules stop at internal column boundaries',async({page})=>{
+ for(const [width,cols] of [[1440,3],[768,3],[390,2]]){
+  await page.setViewportSize({width,height:900});await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+  const read=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el,'::after');return {visible:s.display!=='none',top:s.top,bottom:s.bottom,width:s.width};}));
+  const modes=await read('#freeModes > .free-mode');expect(modes.length).toBe(6);
+  for(const [i,r] of modes.entries()){expect(r.visible).toBe((i+1)%cols!==0&&i!==modes.length-1);if(r.visible){expect(r.top).toBe('10px');expect(r.bottom).toBe('10px');expect(r.width).toBe('1px');}}
+  const backing=await read('#freeBacking > .free-backing-choice');const count=width<=760?2:3;
+  for(const [i,r] of backing.entries())expect(r.visible).toBe((i+1)%count!==0&&i!==backing.length-1);
+ }
+});
