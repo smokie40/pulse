@@ -283,21 +283,6 @@
 .bass-workspace #setup #setupTab .bass-tab .count{font-size:12px}
 .bass-workspace #setup #setupTab .bass-tab .string,.bass-workspace #setup #setupTab .bass-tab .rest{font-size:13px}
 .bass-workspace #setup #setupTab .bass-tab .cell,.bass-workspace #setup #setupTab .bass-tab .string{border-bottom-color:#45484b}
-.bass-workspace #playing .play-stage{max-width:1080px;margin-top:10px}
-.bass-workspace #playing .bass-live-metrics{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr) minmax(100px,1fr);gap:12px;align-items:center;padding:12px 0}
-.bass-workspace #playing .bass-live-metrics .live-readout{display:flex;position:static;min-width:0;justify-content:flex-start;align-items:baseline;gap:6px;grid-column:auto;grid-row:auto}
-.bass-workspace #playing .live-readout strong{font-size:clamp(34px,4.6vw,58px);letter-spacing:-.045em}
-.bass-workspace #playing:not(.free-performance) .bass-live-metrics #beatLights{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.bass-workspace #playing .bass-live-metrics #beatLights i{width:40px;height:40px;font-size:16px}
-.bass-workspace #playing .bass-live-metrics .time-left{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0}
-.bass-workspace #playing .bass-live-metrics .time-left strong{font-size:clamp(32px,4.5vw,52px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.bass-workspace #playing .bass-live-metrics .time-left span{font-size:12px;color:var(--muted)}
-.bass-workspace #playing .bass-live-adjust{display:flex;justify-content:flex-start;align-items:center;gap:12px;padding-bottom:12px}
-.bass-workspace #playing .live-tempo-panel{width:min(280px,100%);padding:0;margin:0}
-.bass-workspace #playing .live-tempo-row{grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;max-width:none;margin:0}
-.bass-workspace #playing .live-tempo-row .round{width:44px;height:44px;font-size:20px}
-.bass-workspace #playing #liveTempoHint{font-size:12px;margin:0}
-.bass-workspace #playing.is-silent .bass-live-metrics,.bass-workspace #playing.is-silent .bass-live-adjust{visibility:hidden}
 .bass-workspace #playing #liveTabWrap{padding:14px 0 10px}
 .bass-workspace #playing #liveTab{overflow-x:auto;padding:8px 0}
 .bass-workspace #playing #liveTab .bass-tab{font-size:clamp(22px,2.5vw,32px);grid-template-columns:34px repeat(var(--steps),minmax(36px,1fr));min-width:max(100%,calc(var(--steps)*36px + 34px))}
@@ -325,15 +310,10 @@
  .bass-workspace #dailyPlan .bass-plan-tempo{grid-column:2;grid-row:1}
  .bass-workspace #dailySteps .bass-plan-step{grid-template-columns:20px minmax(0,1fr) 65px 40px;gap:8px 10px}
  .bass-workspace #setup.guided-setup .setup-parameters,.bass-workspace #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- .bass-workspace #playing .bass-live-metrics{grid-template-columns:1fr 1fr;gap:10px}
- .bass-workspace #playing .bass-live-metrics #beatLights{grid-row:2;grid-column:1/-1}
- .bass-workspace #playing .bass-live-metrics .time-left{grid-column:2;grid-row:1;gap:5px}
- .bass-workspace #playing .bass-live-metrics #beatLights i{width:34px;height:34px}
  .bass-workspace #playing #liveTab .bass-tab{font-size:22px}
  .bass-workspace #playing #liveTab .bass-tab>span{min-height:32px}
 }
 @media(max-width:460px){
- .bass-workspace #playing .bass-live-adjust{flex-wrap:wrap}
  .bass-workspace #playing .free-live-grid{min-height:100px;gap:1px}
  .bass-workspace #playing .free-live-grid i{width:5px;height:5px}
  .bass-workspace #playing .free-live-grid i.beat{width:10px;height:10px}
@@ -393,14 +373,11 @@
  #free #freeModeSettings{padding:8px}
  #free .free-mix-channel:has(#freeSubClick) .mix-channel>span{padding-right:140px}
 }
-.bass-workspace #playing .bass-live-metrics #beatLights{max-width:none}
 .bass-workspace #playing #liveTempoRange{grid-column:2;grid-row:1}
 .bass-workspace #playing #liveMinus{grid-column:1;grid-row:1}
 .bass-workspace #playing #livePlus{grid-column:3;grid-row:1}
 
 /* Free practice already shows the pulse in its own notation. Never duplicate it. */
-.bass-workspace #playing.free-performance .bass-live-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.bass-workspace #playing.free-performance .bass-live-metrics #beatLights{display:none}
 
 /* One string axis: the line crosses the centre of each fret number. */
 .bass-workspace .bass-tab .cell,.bass-workspace .bass-tab .string,
