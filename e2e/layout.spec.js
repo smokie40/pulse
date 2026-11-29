@@ -80,3 +80,18 @@ test('Repett identity and compact controls are available in each workspace',asyn
   await page.locator('#progressBtn').click();await page.locator('#homeLogo').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
  }
 });
+
+test('practice and plan controls share the same baseline and height',async({page})=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+  let boxes=await Promise.all(['#freePreview','#freeStart','[data-free-param=seconds]'].map(id=>page.locator(id).boundingBox()));
+  for(const b of boxes)expect(Math.abs(b.height-42)).toBeLessThan(1);
+  expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThan(1);
+  if(width===1440)expect(Math.abs(boxes[2].y-boxes[1].y)).toBeLessThan(1);
+  await page.goto('/index.html?instrument=drums&lang=ru');await page.locator('[data-skill=speed]').click();
+  boxes=await Promise.all(['#planLength','#planPattern','#planSub','#starterTempo'].map(id=>page.locator(id).boundingBox()));
+  for(const b of boxes)expect(Math.abs(b.height-42)).toBeLessThan(1);
+  if(width===1440)for(const b of boxes)expect(Math.abs(b.y-boxes[0].y)).toBeLessThan(1);
+  await page.locator('#starterTempo').click();await expect(page.locator('#starterInput')).toBeVisible();await page.keyboard.press('Escape');
+ }
+});

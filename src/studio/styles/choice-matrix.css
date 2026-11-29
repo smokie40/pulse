@@ -97,7 +97,7 @@
 
 /* Open choice surfaces: inset rules never meet horizontal rules. */
 #free .free-modes>.free-mode,#free .free-backing>.free-backing-choice,#setup .drum-free-mode-grid>.free-mode{position:relative}
-#free .free-modes>.free-mode::after,#free .free-backing>.free-backing-choice::after,#setup .drum-free-mode-grid>.free-mode::after{content:"";position:absolute;top:10px;bottom:10px;right:-6px;width:1px;background:var(--choice-rule);pointer-events:none}
+#free .free-modes>.free-mode::after,#free .free-backing>.free-backing-choice::after,#setup .drum-free-mode-grid>.free-mode::after{content:"";position:absolute;top:10px;bottom:10px;right:calc(var(--open-rule-gap,10px) / -2 - .5px);width:1px;background:var(--choice-rule);pointer-events:none}
 #free .free-modes>.free-mode:last-child::after,#free .free-backing>.free-backing-choice:last-child::after,#setup .drum-free-mode-grid>.free-mode:last-child::after{display:none}
 #setup .drum-free-mode-grid{gap:10px}
 #setup .drum-free-mode-grid>.free-mode{border:0;border-bottom:1px solid var(--choice-rule);border-radius:0;background:transparent}
@@ -110,3 +110,6 @@
 @media(min-width:901px){#setup .drum-free-mode-grid>.free-mode:nth-child(7n)::after{display:none}}
 @media(min-width:461px) and (max-width:900px){#setup .drum-free-mode-grid>.free-mode:nth-child(4n)::after{display:none}}
 @media(max-width:460px){#setup .drum-free-mode-grid>.free-mode:nth-child(2n)::after{display:none}}
+
+/* Match the actual gaps; a separator sits precisely on the midpoint. */
+#free .free-modes,#free .free-backing,#setup .drum-free-mode-grid{--open-rule-gap:10px;column-gap:var(--open-rule-gap)}

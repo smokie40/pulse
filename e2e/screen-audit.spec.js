@@ -12,7 +12,7 @@ async function capture(page,name,selector,width){
  const geometry=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('button,select,input,a[href]')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]')).map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {id:e.id||null,text:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,100),x:r.x,y:r.y,width:r.width,height:r.height,disabled:!!e.disabled,overflow:e.scrollWidth>e.clientWidth+2,display:s.display};})}));
  writeFileSync(dir+'/'+name+'-'+width+'.json',JSON.stringify(geometry,null,2));
 }
-for(const [instrument,width,lang] of [...['bass4','bass5','drums'].flatMap(i=>[390,1440].map(w=>[i,w,'ru'])),['bass5',1440,'en'],['drums',390,'en']]){
+for(const [instrument,width,lang] of [...['bass4','bass5','drums'].flatMap(i=>[390,1440].map(w=>[i,w,'ru'])),['bass5',1440,'en'],['drums',390,'en'],['bass5',390,'en'],['drums',1440,'en']]){
  test('screen audit '+instrument+' '+width+' '+lang,async({page})=>{
   test.setTimeout(150000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
