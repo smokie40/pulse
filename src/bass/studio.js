@@ -280,12 +280,14 @@ function renderGoals(){
  const root=$('skillPath');root.replaceChildren();let browse=$('browseExercises');if(!browse){browse=document.createElement('button');browse.id='browseExercises';browse.className='bass-browse exercise-browse';browse.type='button';root.after(browse);}browse.innerHTML='<span><strong>'+labels('Отдельное упражнение','Single exercise')+'</strong><small>'+labels('Выбери любое упражнение из каталога и настрой его самостоятельно.','Choose any exercise from the catalog and set it up yourself.')+'</small></span><span class="browse-arrow" aria-hidden="true">›</span>';browse.onclick=()=>openCatalog();
  const recent=history.find(x=>x.strings===strings&&x.route&&Object.hasOwn(groups,x.route)&&x.rating);
  const recommended=routeProgress(checkpoint?.route??recent?.route??'rhythm',strings,history),current=checkpoint?.items[checkpoint.index],pick=getExercise(current?.exercise??recommended.next.exercise,strings);
- $('homeKicker').textContent=checkpoint?labels('Продолжить тренировку','Continue training'):labels('Рекомендуемая тренировка','Recommended practice')+' · '+groups[recommended.id][lang==='ru'?0:1];
- $('homeTitle').textContent=checkpoint?groups[checkpoint.route][lang==='ru'?0:1]:name(pick);
- $('homeMeta').textContent=checkpoint?labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length+' · '+checkpoint.minutes+' '+labels('мин','min'):routeText(recommended)+' · '+recommended.bpm+' BPM';
- $('homeDesc').textContent=hint(pick);$('homeExerciseName').hidden=!checkpoint;$('homeExerciseName').textContent=checkpoint?name(pick):'';$('routeProgressNote').textContent=labels('Пройденные этапы отмечаются по самооценке.','Completed stages are based on self-ratings.');
+ $('homeKicker').textContent=checkpoint?labels('Незавершённая тренировка','Unfinished training'):labels('Рекомендуемая тренировка','Recommended training');
+ $('homeTitle').textContent=groups[recommended.id][lang==='ru'?0:1];
+ $('homeMeta').textContent=checkpoint?labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length+' · '+formatTime(checkpoint.items.slice(checkpoint.index).reduce((sum,x)=>sum+x.seconds,0)):lessonDraft(recommended.id,strings,history).minutes+' '+labels('мин','min')+' · '+recommended.bpm+' BPM';
+ $('homeDesc').textContent=hint(pick);$('homeExerciseName').hidden=false;$('homeExerciseName').textContent=name(pick);$('routeProgressNote').textContent=labels('Пройденные этапы отмечаются по самооценке.','Completed stages are based on self-ratings.');
  $('welcomeStart').textContent=checkpoint?labels('Продолжить тренировку','Continue training'):labels('Посмотреть план','View plan');
- $('welcomeStart').onclick=()=>openRoute(recommended.id);
+ $('welcomeStart').onclick=()=>checkpoint?loadLessonStage():openRoute(recommended.id);
+ $('homeViewPlan').hidden=!checkpoint;$('homeViewPlan').textContent=labels('Посмотреть план','View plan');$('homeViewPlan').onclick=()=>openRoute(recommended.id);
+ $('homeCancel').hidden=!checkpoint;$('homeCancel').textContent=labels('Завершить тренировку','End training');$('homeCancel').onclick=()=>{dialog(labels('Завершить незавершённую тренировку?','End unfinished training?'),'<button id="discardHomeLesson" class="option">'+labels('Завершить','End')+'</button><button id="keepHomeLesson" class="option">'+labels('Продолжить позже','Keep for later')+'</button>');$('discardHomeLesson').onclick=()=>{closeDialog();storeLesson(null);draft=null;renderGoals();};$('keepHomeLesson').onclick=closeDialog;};
  $('homeArt').hidden=false;const homeMode=current?.mode??recommended.next.mode;renderTab('homeArt',pick,0,variableMode(homeMode)?2:pick.sub,homeMode);
  for(const id of Object.keys(groups)){
   const route=routeProgress(id,strings,history),e=getExercise(route.next.exercise,strings),button=document.createElement('button');
