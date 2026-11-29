@@ -4,13 +4,13 @@ const dir='test-results/screen-audit';
 async function capture(page,name,selector,width){
  const visible=page.locator(selector);
  await expect(visible).toBeVisible();
- expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
  const duplicates=await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.filter((id,i)=>ids.indexOf(id)!==i);});
- expect(duplicates).toEqual([]);
  await page.screenshot({path:dir+'/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
  mkdirSync(dir,{recursive:true});
  const geometry=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('button,select,input,a[href]')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]')).map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {id:e.id||null,text:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,100),x:r.x,y:r.y,width:r.width,height:r.height,disabled:!!e.disabled,overflow:e.scrollWidth>e.clientWidth+2,display:s.display};})}));
  writeFileSync(dir+'/'+name+'-'+width+'.json',JSON.stringify(geometry,null,2));
+ expect.soft(geometry.documentWidth,name+' horizontal overflow').toBeLessThanOrEqual(width+1);
+ expect.soft(duplicates,name+' duplicate IDs').toEqual([]);
 }
 for(const [instrument,width,lang] of [...['bass4','bass5','drums'].flatMap(i=>[390,1440].map(w=>[i,w,'ru'])),['bass5',1440,'en'],['drums',390,'en'],['bass5',390,'en'],['drums',1440,'en']]){
  test('screen audit '+instrument+' '+width+' '+lang,async({page})=>{
@@ -54,6 +54,29 @@ for(const [instrument,width,lang] of [...['bass4','bass5','drums'].flatMap(i=>[3
    await page.waitForTimeout(1500);await page.locator('#stop').click();await shot('free-pattern-results','#results');
    await page.locator('#progressBtn').click();await shot('progress','#progress');
   }
+  expect(errors).toEqual([]);
+ });
+}
+
+/* Fast responsive coverage complements the complete musical journey above. */
+for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])for(const width of [320,390,768,1024,1280,1440,1920]){
+ test('responsive audit '+instrument+' '+lang+' '+width,async({page})=>{
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width,height:width===320?568:width===390?844:900});
+  await page.goto((instrument==='drums'?'/?instrument=drums':'/bass.html?instrument='+instrument)+'&lang='+lang);
+  const shot=(name,selector)=>capture(page,'responsive-'+instrument+'-'+lang+'-'+name,selector,width);
+  await shot('training','#training');
+  if(width<=800){
+   const controls=await page.locator('#homeLogo,#instrumentDrums,#instrumentBass,#bassStrings,#trainingBtn,#libraryBtn,#progressBtn,.top .icon-btn').evaluateAll(els=>els.filter(e=>e.getClientRects().length&&!e.closest('[hidden]')).map(e=>({id:e.id,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})));
+   for(const c of controls){expect.soft(c.w,c.id+' width').toBeGreaterThanOrEqual(44);expect.soft(c.h,c.id+' height').toBeGreaterThanOrEqual(44);}
+   if(instrument!=='drums'){
+    const a=await page.locator('.instrument-segments').boundingBox(),b=await page.locator('#bassStrings').boundingBox();
+    expect.soft(Math.abs(a.height-b.height),'string selector / instrument switch parity').toBeLessThan(1);
+   }
+  }
+  await page.locator('#libraryBtn').click();await shot('free',instrument==='drums'?'#setup':'#free');
+  await page.locator('#progressBtn').click();await shot('progress','#progress');
+  await page.locator('#homeLogo').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
   expect(errors).toEqual([]);
  });
 }
