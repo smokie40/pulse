@@ -59,3 +59,20 @@ test('choose advanced material immediately, change duration and technique, resum
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#trainingBtn')).toHaveAttribute('aria-current','page');
 });
+
+test('guided preparation puts score and criterion first, with explicit optional bass guide',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');
+ await page.locator('[data-route=rhythm]').click();
+ await expect(page.locator('#dailySteps .step-objective')).toHaveCount(4);
+ await expect(page.locator('#dailySteps .beat-number')).toHaveCount(16);
+ await expect(page.locator('#dailySteps .step-copy').last()).toContainText('Сохранять пульс в тишине');
+ await page.locator('#beginPlan').click();
+ await expect(page.locator('#guidedBacking')).toHaveText('Без барабанов');
+ await expect(page.locator('#setupBassLevel')).toBeEnabled();
+ await expect(page.locator('#setupBassLevel')).toHaveValue('0');
+ expect((await page.locator('#stageCue').boundingBox()).y).toBeLessThan((await page.locator('#setupTab').boundingBox()).y);
+ expect((await page.locator('#setupTab').boundingBox()).y).toBeLessThan((await page.locator('#bpm').boundingBox()).y);
+ await expect(page.locator('#start')).toBeInViewport();
+ await expect(page.locator('#previewBass')).toBeInViewport();
+});
