@@ -15,7 +15,7 @@
  #homeLogo .repett-logo{width:112px}
  .top .instrument-segments{padding:2px}
  .top:has(.instrument-control) .tools .icon-btn{width:44px;height:44px;flex-shrink:0}
- .top:has(.instrument-control) .main-nav button{min-height:44px;padding:8px 2px}
+ .top:has(.instrument-control) .main-nav button{min-width:44px;min-height:44px;padding:8px 2px}
 }
 @media(max-width:360px){
  .top:has(.instrument-control){margin-inline:-4px;gap:2px 6px}
