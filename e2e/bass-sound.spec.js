@@ -23,7 +23,7 @@ test.describe('real bass soundbank',()=>{
   await expect.poll(()=>page.evaluate(()=>window.__recordingStarts.length)).toBeGreaterThan(0);
   expect(downloaded.some(url=>url.includes('/bass-pick/')&&new URL(url).pathname.endsWith('.flac'))).toBe(true);
   await page.locator('#previewBass').click();
-  await expect(page.locator('#previewBass')).toHaveText('Прослушать');
+  await expect(page.locator('#previewBass')).toHaveText('Послушать');
   await expect(page.locator('#setup')).toBeVisible();
   await expect(page.locator('#setupTab .active')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse.bass.history.v1')||'[]'))).toEqual([]);
@@ -38,7 +38,7 @@ test.describe('real bass soundbank',()=>{
   await expect(page.locator('#previewBass')).toHaveText('Остановить образец',{timeout:60000});
   await page.locator('#trainingBtn').click();
   await expect(page.locator('#training')).toBeVisible();
-  await expect(page.locator('#previewBass')).toHaveText('Прослушать');
+  await expect(page.locator('#previewBass')).toHaveText('Послушать');
  });
  test('a missing bank does not break ordinary metronome practice',async({page})=>{
   await page.route('**/soundbanks/prototype/manifest.json',route=>route.fulfill({status:404}));
