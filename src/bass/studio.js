@@ -244,29 +244,35 @@ function nextLesson(){
  leaveGuided();storeLesson(null);completedLesson=next;draft=restoreDraft(next);show('training');
 }
 function routeText(route){return route.complete?labels('Все этапы пройдены · самооценка','All stages self-rated'):labels('Этап ','Stage ')+(route.index+1)+' / '+route.stages.length;}
+const directionDescriptions={
+ rhythm:['Устойчивый пульс, ровные деления и игра без клика.','Steady pulse, even subdivisions and playing without the click.'],
+ hands:['Чистота нот, глушение струн и координация рук.','Clean notes, string muting and hand coordination.'],
+ groove:['Длина нот, синкопы и совместная игра с барабанами.','Note lengths, syncopation and playing with drums.'],
+ metal:['Ровные шестнадцатые, галоп и игра под двойную педаль.','Even sixteenths, gallops and playing with double kick.']
+};
 function renderGoals(){
  if(draft){renderPlan();return;}
  $('welcomeTempo').hidden=false;$('dailyPlan').hidden=true;
- const root=$('skillPath');root.replaceChildren();let browse=$('browseExercises');if(!browse){browse=document.createElement('button');browse.id='browseExercises';browse.className='ensemble-preview';root.after(browse);}browse.textContent=labels('Отдельное упражнение','Single exercise');browse.onclick=()=>openCatalog();
+ const root=$('skillPath');root.replaceChildren();let browse=$('browseExercises');if(!browse){browse=document.createElement('button');browse.id='browseExercises';browse.className='bass-browse';browse.type='button';root.after(browse);}browse.innerHTML='<span><strong>'+labels('Отдельное упражнение','Single exercise')+'</strong><small>'+labels('Выбери любое упражнение из каталога и настрой его самостоятельно.','Choose any exercise from the catalog and set it up yourself.')+'</small></span><span class="browse-arrow" aria-hidden="true">›</span>';browse.onclick=()=>openCatalog();
  const recent=history.find(x=>x.strings===strings&&x.route&&Object.hasOwn(groups,x.route)&&x.rating);
  const recommended=routeProgress(checkpoint?.route??recent?.route??'rhythm',strings,history),current=checkpoint?.items[checkpoint.index],pick=getExercise(current?.exercise??recommended.next.exercise,strings);
- $('homeKicker').textContent=labels('Рекомендуемая тренировка','Recommended practice');
+ $('homeKicker').textContent=checkpoint?labels('Продолжить тренировку','Continue training'):labels('Рекомендуемая тренировка','Recommended practice');
  $('homeTitle').textContent=checkpoint?groups[checkpoint.route][lang==='ru'?0:1]:name(pick);
  $('homeMeta').textContent=checkpoint?labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length+' · '+checkpoint.minutes+' '+labels('мин','min'):routeText(recommended)+' · '+recommended.bpm+' BPM';
  $('homeDesc').textContent=hint(pick);
  $('welcomeStart').textContent=checkpoint?labels('Продолжить занятие','Resume lesson'):labels('Посмотреть план','View plan');
  $('welcomeStart').onclick=()=>openRoute(recommended.id);
- $('homeArt').hidden=false;renderTab('homeArt',pick,0,pick.sub,current?.mode??recommended.next.mode);
+ $('homeArt').hidden=false;const homeMode=current?.mode??recommended.next.mode;renderTab('homeArt',pick,0,variableMode(homeMode)?2:pick.sub,homeMode);
  for(const id of Object.keys(groups)){
   const route=routeProgress(id,strings,history),e=getExercise(route.next.exercise,strings),button=document.createElement('button');
   button.className='home-skill choice-tile';button.dataset.route=id;
   const copy=document.createElement('span');copy.className='choice-copy';
   const title=document.createElement('strong');title.textContent=groups[id][lang==='ru'?0:1];
-  const caption=document.createElement('span');caption.className='choice-caption';caption.textContent=name(e);
+  const caption=document.createElement('span');caption.className='choice-caption';caption.textContent=directionDescriptions[id][lang==='ru'?0:1];
   const arrow=document.createElement('span');arrow.className='choice-arrow';arrow.textContent='›';copy.append(title,caption,arrow);
-  const meter=document.createElement('span');meter.className='bass-route-steps';meter.setAttribute('aria-label',routeText(route));
+  const progress=document.createElement('span');progress.className='bass-route-progress';const meter=document.createElement('span');meter.className='bass-route-steps';meter.setAttribute('aria-hidden','true');
   for(let i=0;i<route.stages.length;i++){const mark=document.createElement('i');mark.classList.toggle('done',route.done[i]);mark.classList.toggle('current',i===route.index&&!route.complete);meter.append(mark);}
-  const graphic=document.createElement('span');graphic.className='route-notation';graphic.innerHTML=lessonArt(e,strings,route.next.mode,route.next.accompaniment);button.append(copy,graphic,meter);button.onclick=()=>openRoute(id);root.append(button);
+  const graphic=document.createElement('span');graphic.className='route-notation';graphic.innerHTML=lessonArt(e,strings,route.next.mode,route.next.accompaniment);const status=document.createElement('small');status.className='bass-route-caption';status.textContent=labels('Пройдено: ','Completed: ')+route.passed+' / '+route.stages.length+' · '+labels('самооценка','self-rated');progress.append(meter,status);button.append(copy,graphic,progress);button.onclick=()=>openRoute(id);root.append(button);
  }
 }
 function renderLanguage(){document.documentElement.lang=lang;renderInstrument($('instrumentSelect'),'bass'+strings,lang);$('trainingBtn').textContent=t('training');$('libraryBtn').querySelector('span').textContent=t('freePractice');$('progressBtn').textContent=t('progress');$('training').querySelector('h1').textContent=t('training');$('training').querySelector('.page-intro p').textContent=t('trainingIntro');$('training').querySelector('.home-goal-heading h2').textContent=labels('Что хочешь улучшить?','What do you want to improve?');$('library').querySelector('h1').textContent=t('freePractice');$('library').querySelector('p').textContent=labels('Выбери музыкальное задание или режим метронома.','Choose a musical task or a metronome mode.');$('progress').querySelector('h1').textContent=t('progress');$('progressIntro').textContent=labels('Время игры и результаты учебных заданий.','Playing time and training self-ratings.');$('practiceTotals').querySelector('h2').textContent=labels('Вся практика','All practice');const summary=$('practiceTotals').querySelectorAll('.progress-summary span');[labels('минут практики','practice minutes'),labels('дней с практикой','practice days'),labels('сессий','sessions')].forEach((v,i)=>{if(summary[i])summary[i].textContent=v;});$('progress').querySelector('.history-section h2').textContent=t('history');$('progressPractice').textContent=t('freePractice');$('start').querySelector('span').textContent=t('start');$('retry').textContent=t('retry');$('back').textContent=labels('Выбрать другое упражнение','Choose another exercise');$('adjustPractice').textContent=labels('Изменить настройки','Adjust settings');$('restartPlay').lastElementChild.textContent=t('restart');$('stop').lastElementChild.textContent=labels('Остановить','Stop');$('pauseLabel').textContent=t('pause');$('playing').querySelector('.live-volume span').textContent=t('volume');$('bassSilent').querySelector('h2').textContent=t('silentCue');$('bassSilent').querySelector('p').textContent=labels('Сохраняй пульс самостоятельно.','Keep the pulse yourself.');$('playing').querySelector('.play-shortcuts').textContent=labels('Пробел — пауза · R — сначала · F — полный экран','Space — pause · R — restart · F — fullscreen');$('soundBtn').title=t('sound');$('settingsBtn').title=labels('Настройки','Settings');for(const id of ['ru','en']){$(id).classList.toggle('on',id===lang);$(id).setAttribute('aria-pressed',String(id===lang));}renderCatalog();renderSetup();renderHistory();renderResult();renderGoals();if(screen==='free')renderFree();}

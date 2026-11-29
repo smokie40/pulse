@@ -6,12 +6,28 @@ import {renderMusicArt} from '../studio-notation.js';
 
 export const freeDefaults={bpm:80,beats:4,sub:4,seconds:0,mode:'steady',volume:55,drumVolume:0,drumEnabled:false,masterVolume:100,accompaniment:'groove',sound:'woodblock',countIn:1,subClick:false,audibleBars:2,silentBars:2,ladderStep:5,ladderMax:180,referenceVolume:0,exerciseId:null,bassBank:'bass-pick'};
 export const freeModes=['steady','ghost','ladder','burst','morph','accent'];
+const modeDescriptions={
+ steady:['Играй в постоянном темпе.','Play at a constant tempo.'],
+ ghost:['Сохраняй пульс, когда клик исчезает.','Keep the pulse when the click drops out.'],
+ ladder:['Темп постепенно увеличивается.','Gradually increase the tempo.'],
+ burst:['Чередуй восьмые и шестнадцатые.','Alternate eighths and sixteenths.'],
+ morph:['Меняй деление доли без смены темпа.','Change subdivisions at a fixed tempo.'],
+ accent:['Акцент смещается на следующую часть доли.','Move the accent to the next subdivision.']
+};
+const backingDescriptions={
+ off:['Играй без барабанного сопровождения.','Play without drum accompaniment.'],
+ groove:['Основной грув с бочкой и малым барабаном.','Basic kick and snare groove.'],
+ lock:['Бочка повторяет атаки баса.','Kick follows bass attacks.'],
+ 'half-time':['Ощущение темпа вдвое медленнее.','Feel the pulse in half time.'],
+ 'double-kick':['Рисунок с частыми ударами бочки.','Pattern with rapid kick hits.']
+};
+const choiceCopy=(title,description)=>'<span class="free-choice-title">'+title+'</span><small class="free-choice-description">'+description+'</small>';
 export function freeModeOptions(sub){return freeModes.filter(m=>m!=='accent'||sub>1);}
 export function backingArt(part){
  const w=256,span=barTicks(part.meter),voices=['closed-hat','snare','kick'];
  const names=['HH','SD','BD'];
  return '<svg viewBox="0 0 280 60" aria-hidden="true">'+voices.map((v,i)=>{
- const y=11+i*20;return '<text x="0" y="'+(y+3)+'" fill="currentColor" font-size="9">'+names[i]+'</text><path d="M22 '+y+'H278" stroke="currentColor" opacity=".18"/>'+part.events.filter(e=>e.voice===v&&e.tick<span).map(e=>'<circle cx="'+(22+(e.tick+span/64)/span*w)+'" cy="'+y+'" r="3" fill="currentColor"/>').join('');
+ const y=11+i*20;return '<text x="0" y="'+(y+3)+'" fill="currentColor" font-size="11">'+names[i]+'</text><path d="M22 '+y+'H278" stroke="currentColor" opacity=".18"/>'+part.events.filter(e=>e.voice===v&&e.tick<span).map(e=>'<circle cx="'+(22+(e.tick+span/64)/span*w)+'" cy="'+y+'" r="3.5" fill="currentColor"/>').join('');
  }).join('')+'</svg>';
 }
 export function mountFreeWorkspace(doc){
@@ -31,17 +47,19 @@ export function renderFreeWorkspace({$,cfg,exercise,strings,lang,t,onMaterial,on
  $('freeParams').querySelectorAll('[data-free-param]').forEach(el=>el.onclick=()=>{const key=el.dataset.freeParam;onChoose(key,params[key].title,params[key].choices);});
  $('freeModes').replaceChildren();
  for(const mode of freeModeOptions(cfg.sub).filter(m=>!exercise||supportsMode(exercise,m))){
-  const b=document.createElement('button');b.type='button';b.className='free-mode';b.dataset.freeMode=mode;b.setAttribute('aria-pressed',String(cfg.mode===mode));b.innerHTML='<span>'+modeLabel(mode,lang)+'</span>'+renderMusicArt(t,mode,{beats:cfg.beats,sub:cfg.sub,audibleBars:cfg.audibleBars,silentBars:cfg.silentBars,clickSub:cfg.subClick});b.onclick=()=>set('mode',mode);$('freeModes').append(b);
+  const b=document.createElement('button');b.type='button';b.className='free-mode';b.dataset.freeMode=mode;b.setAttribute('aria-pressed',String(cfg.mode===mode));b.innerHTML=choiceCopy(modeLabel(mode,lang),modeDescriptions[mode][lang==='ru'?0:1])+'<span class="free-choice-art">'+renderMusicArt(t,mode,{beats:cfg.beats,sub:cfg.sub,audibleBars:cfg.audibleBars,silentBars:cfg.silentBars,clickSub:cfg.subClick})+'</span>';b.onclick=()=>set('mode',mode);$('freeModes').append(b);
  }
  const fields=cfg.mode==='ghost'?[['audibleBars',t('audible'),1,16],['silentBars',t('silent'),1,16]]:cfg.mode==='ladder'?[['ladderStep',t('step'),1,30],['ladderMax',t('ceiling'),30,300]]:[];
  $('freeModeSettings').innerHTML=(cfg.mode==='ghost'?'<span class="free-mode-note">'+l('В тихих тактах все звуковые партии замолкают.','All audio layers stop during silent bars.')+'</span>':'')+fields.map(([k,title,min,max])=>'<label>'+title+' <input type="number" data-free-setting="'+k+'" min="'+min+'" max="'+max+'" value="'+cfg[k]+'"></label>').join('');
  $('freeModeSettings').querySelectorAll('input').forEach(el=>el.onchange=()=>set(el.dataset.freeSetting,Number(el.value)));
  $('freeBacking').replaceChildren();
  for(const [style,label] of [[null,l('Без барабанов','No drums')],['groove',l('Грув','Groove')],...(exercise?[['lock',l('Бочка с басом','Kick follows bass')]]:[]),['half-time',l('Брейкдаун','Breakdown')],['double-kick',l('Двойная педаль','Double kick')]]){
-  const b=document.createElement('button');b.type='button';b.className='free-backing-choice';b.dataset.freeBacking=style??'off';b.setAttribute('aria-pressed',String((cfg.drumEnabled?cfg.accompaniment:null)===style));b.innerHTML='<span>'+label+'</span>'+(style?backingArt(exercise?drumPartFor(exercise,strings,cfg.mode,0,variable?2:cfg.sub,style):freeDrumPart(cfg.beats,cfg.sub,style)):'<svg viewBox="0 0 280 60" aria-hidden="true"><path d="M24 11H278M24 31H278M24 51H278" stroke="currentColor" opacity=".18" stroke-dasharray="4 4"/><text x="151" y="35" fill="currentColor" opacity=".65" font-size="11" text-anchor="middle">'+l('Барабаны выключены','Drums off')+'</text></svg>');b.onclick=()=>set('backing',style);$('freeBacking').append(b);
+  const b=document.createElement('button');b.type='button';b.className='free-backing-choice';b.dataset.freeBacking=style??'off';b.setAttribute('aria-pressed',String((cfg.drumEnabled?cfg.accompaniment:null)===style));b.innerHTML=choiceCopy(label,backingDescriptions[style??'off'][lang==='ru'?0:1])+'<span class="free-choice-art">'+(style?backingArt(exercise?drumPartFor(exercise,strings,cfg.mode,0,variable?2:cfg.sub,style):freeDrumPart(cfg.beats,cfg.sub,style)):'<span class="free-backing-off" aria-hidden="true">—</span>')+'</span>';b.onclick=()=>set('backing',style);$('freeBacking').append(b);
  }
  $('freePreview').disabled=!cfg.drumVolume&&!cfg.referenceVolume;$('freePreview').onclick=onPreview;$('freePreview').setAttribute('aria-pressed',String(previewState!=='idle'));$('freePreview').textContent=previewState==='loading'?l('Загрузка · отменить','Loading · cancel'):previewState==='playing'?l('■ Остановить','■ Stop'):l('▶ Послушать','▶ Listen');
- $('freeMix').innerHTML='<div class="mix-channels">'+mixerChannel('freeClickLevel',l('Метроном','Metronome'),cfg.volume)+mixerChannel('freeDrumLevel',l('Барабаны','Drums'),cfg.drumVolume,{disabled:!cfg.drumEnabled})+(exercise?mixerChannel('freeReferenceLevel',l('Бас-гитара','Bass guitar'),cfg.referenceVolume):'')+'</div><button id="freeSubClick" class="ensemble-option" aria-pressed="'+cfg.subClick+'">'+l('Клик по сетке','Click on grid')+'</button>';
+ const channel=(markup,extra='')=>'<div class="free-mix-channel">'+markup+extra+'</div>';
+ const subdivision='<button id="freeSubClick" type="button" class="ensemble-option" aria-pressed="'+cfg.subClick+'">'+l('Клик по сетке','Click on grid')+'</button>';
+ $('freeMix').innerHTML='<div class="mix-channels">'+channel(mixerChannel('freeClickLevel',l('Метроном','Metronome'),cfg.volume),subdivision)+channel(mixerChannel('freeDrumLevel',l('Барабаны','Drums'),cfg.drumVolume,{disabled:!cfg.drumEnabled}))+(exercise?channel(mixerChannel('freeReferenceLevel',l('Бас-гитара','Bass guitar'),cfg.referenceVolume)):'')+'</div>';
  for(const [id,key] of [['freeClickLevel','volume'],['freeDrumLevel','drumVolume'],...(exercise?[['freeReferenceLevel','referenceVolume']]:[])])bindMixerChannel($(id),value=>{onAdjust();cfg[key]=value;$('freePreview').disabled=!cfg.drumVolume&&!cfg.referenceVolume;$('freeStart').disabled=!cfg.volume&&!cfg.drumVolume&&!cfg.referenceVolume&&!exercise;});
  $('freeSubClick').onclick=()=>set('subClick',!cfg.subClick);
  $('freeStart').textContent=l('Начать играть','Start playing');$('freeStart').onclick=onStart;$('freeStart').disabled=!cfg.volume&&!cfg.drumVolume&&!cfg.referenceVolume&&!exercise;

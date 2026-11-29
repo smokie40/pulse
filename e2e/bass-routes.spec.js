@@ -76,3 +76,18 @@ test('guided preparation puts score and criterion first, with explicit optional 
  await expect(page.locator('#start')).toBeInViewport();
  await expect(page.locator('#previewBass')).toBeInViewport();
 });
+
+ test('bass direction matrix is two by two with explained progress and a distinct catalog action',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/bass.html?instrument=bass4&lang=ru');
+  const cards=page.locator('#skillPath [data-route]');
+  await expect(cards).toHaveCount(4);
+  expect(await page.locator('#skillPath').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+  await expect(cards.first().locator('.choice-caption')).toContainText('Устойчивый пульс');
+  await expect(cards.first().locator('.bass-route-caption')).toContainText('0 / 4');
+  await expect(page.locator('#browseExercises small')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.locator('#skillPath').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.locator('#browseExercises').click();await expect(page.locator('[data-catalog-group=metal]')).toBeVisible();
+ });

@@ -136,13 +136,30 @@
 #free .free-param button{min-height:36px;font-size:13px;padding:7px 9px}
 #free .free-section{padding:10px 0}
 #free .free-section-head{margin:0 0 5px}
-#free .free-mode,#free .free-backing-choice{padding:8px 10px;gap:3px}
-#free .free-mode svg,#free .free-backing-choice svg{height:39px}
-#free .free-mode span,#free .free-backing-choice span{font-size:13px}
-#free .free-mix{display:block;margin:12px 0 0}
-#free .free-mix .mix-channel{min-width:0;display:grid;gap:6px 10px}
+/* Free-practice choices: shared text hierarchy, full-width musical art and adaptive mixer. */
+#free .free-section{padding:16px 0}
+#free .free-modes,#free .free-backing{gap:10px}
+#free .free-mode,#free .free-backing-choice{padding:12px;gap:5px;align-items:stretch;min-height:0}
+#free .free-choice-title{display:block;font-size:16px;font-weight:650;line-height:1.25}
+#free .free-choice-description{display:block;color:var(--muted);font-size:13px;line-height:1.4;font-weight:400;margin-bottom:4px}
+#free .free-choice-art{display:flex;align-items:center;justify-content:center;margin-top:auto;width:100%;min-width:0;min-height:44px}
+#free .free-mode .free-choice-art svg{display:block;width:100%;height:auto;max-width:none;max-height:100px;margin:0}
+#free .free-backing-choice .free-choice-art svg{display:block;width:100%;height:auto;max-width:none;max-height:68px;margin:0}
+#free .free-backing-off{font-size:30px;line-height:1;color:var(--muted);font-weight:400}
+#free .free-mix{display:block;margin:18px 0 0}
+#free .free-mix .mix-channels{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;width:100%;align-items:start}
+#free .free-mix .mix-channels:has(>.free-mix-channel:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#free .free-mix-channel{min-width:0}
+#free .free-mix .mix-channel{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-size:14px}
+#free .free-mix .mix-channel>span{grid-column:1/-1}
 #free .free-mix .mix-channel input{width:100%}
-#freeSubClick{margin-top:10px}
+#freeSubClick{margin-top:6px;min-height:38px;font-size:13px}
+@media(max-width:650px){
+ #free .free-mix .mix-channels,#free .free-mix .mix-channels:has(>.free-mix-channel:nth-child(3)){grid-template-columns:1fr;gap:14px}
+ #free .free-choice-title{font-size:15px}
+ #free .free-choice-description{font-size:12px}
+ #free .free-mode,#free .free-backing-choice{padding:10px 8px}
+}
 #free .free-actions{position:sticky;bottom:0;z-index:3;background:#131416;border-top:1px solid var(--line);padding:10px 0;min-height:60px;display:flex;justify-content:space-between}
 #free .free-actions p:empty{display:none}
 #free .free-actions .workspace-action-buttons{margin-left:auto}
@@ -174,3 +191,44 @@
 .bass-workspace #dailyPlan .plan-choice,.bass-workspace #dailyPlan #planLength{min-height:38px}
 .bass-workspace #dailyPlan #dailySteps{margin-top:12px}
 @media(max-width:800px){#free .free-material-select{max-width:100%}#free .free-top{grid-template-columns:1fr;gap:10px}#free .free-params{grid-template-columns:repeat(2,minmax(0,1fr))}#free .free-actions .workspace-action-buttons{margin:0}#free .free-actions{flex-wrap:wrap}.bass-workspace #setup .setup-parameters,.bass-workspace #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:1fr;gap:10px}.bass-workspace #setup .setup-tempo{border:0;padding:0}.bass-workspace #setup .workspace-action-buttons #start{min-width:0;flex:1}.bass-workspace #setup.guided-setup .setup-tempo .tempo{justify-content:center}}
+
+/* Bass training home: override the shared three-column choice matrix at equal specificity. */
+.bass-workspace #training #skillPath.choice-grid{--choice-cols:2;gap:0}
+.bass-workspace #training #skillPath .choice-tile{display:flex;flex-direction:column;gap:10px;padding:16px 20px;border-right:0}
+.bass-workspace #training #skillPath .choice-tile:nth-child(odd){border-right:1px solid var(--choice-rule)}
+.bass-workspace #training #skillPath .choice-tile::after{display:none}
+.bass-workspace #training #skillPath .choice-copy{min-height:0}
+.bass-workspace #training #skillPath .choice-copy strong{font-size:19px}
+.bass-workspace #training #skillPath .choice-caption{font-size:14px;line-height:1.4}
+.bass-workspace #training #skillPath .route-notation{display:block;width:100%;margin-top:auto;max-width:360px}
+.bass-workspace #training #skillPath .route-notation svg{display:block;width:100%;height:auto;max-height:100px}
+.bass-route-progress{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.bass-route-progress .bass-route-steps i{width:11px;height:11px}
+.bass-route-caption{color:var(--muted);font-size:12px;line-height:1.4}
+.bass-workspace #training .home-recommend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;padding:18px 0}
+.bass-workspace #training .home-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}
+.bass-workspace #training .home-main-action{grid-column:1;grid-row:auto;max-width:280px;margin-top:8px}
+.bass-workspace #training #homeArt{width:100%;max-width:460px;justify-self:center;overflow-x:auto}
+.bass-workspace #training #homeArt .bass-tab{min-width:max(100%,calc(var(--steps)*15px + 24px));font-size:13px}
+.bass-workspace #training #homeArt .bass-tab>span{min-height:18px}
+.bass-workspace #training #homeArt .bass-tab .count,.bass-workspace #training #homeArt .bass-tab .rest{display:grid;font-size:11px}
+.bass-workspace #browseExercises.bass-browse{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:16px 20px;border:1px solid var(--line);border-radius:4px;text-align:left;color:var(--ink);background:transparent}
+.bass-workspace #browseExercises.bass-browse:hover{border-color:var(--accent);background:#191b1d}
+.bass-browse strong,.bass-browse small{display:block}
+.bass-browse strong{font-size:18px;font-weight:650}
+.bass-browse small{margin-top:4px;color:var(--muted);font-size:14px;line-height:1.4}
+.bass-browse .browse-arrow{font-size:25px;color:var(--muted)}
+@media(max-width:650px){
+ .bass-workspace #training .home-recommend{grid-template-columns:minmax(0,1fr);gap:16px}
+ .bass-workspace #training #homeArt{justify-self:start}
+ .bass-workspace #training .home-main-action{max-width:none}
+ .bass-workspace #training #skillPath .choice-tile{padding:12px}
+ .bass-workspace #training #skillPath .choice-copy strong{font-size:17px}
+ .bass-workspace #training #skillPath .choice-caption{font-size:13px}
+}
+@media(max-width:460px){
+ .bass-workspace #training #skillPath.choice-grid{--choice-cols:1}
+ .bass-workspace #training #skillPath .choice-tile:nth-child(odd){border-right:0}
+ .bass-workspace #training #skillPath .choice-tile{padding-inline:8px}
+ .bass-workspace #browseExercises.bass-browse{padding:14px 10px}
+}

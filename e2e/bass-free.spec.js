@@ -109,3 +109,20 @@ test('selected phrase keeps Listen and Start together in the visible desktop wor
  await expect(page.locator('#freeMix .mix-channel')).toHaveCount(3);
  await expect(page.locator('#freeStart')).toBeInViewport();await expect(page.locator('#freePreview')).toBeInViewport();
 });
+
+ test('free practice cards and mixer stay readable and use all available channels',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/bass.html?instrument=bass4&lang=ru');
+  await page.locator('#libraryBtn').click();
+  await expect(page.locator('#freeModes .free-choice-description')).toHaveCount(6);
+  await expect(page.locator('[data-free-backing=off] svg')).toHaveCount(0);
+  await expect(page.locator('#freeMix .free-mix-channel').first().locator('#freeSubClick')).toBeVisible();
+  await expect(page.locator('#freeMix .free-mix-channel')).toHaveCount(2);
+  const cols=await page.locator('#freeMix .mix-channels').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(cols).toBe(2);
+  const click=page.locator('#freeSubClick'),before=await click.getAttribute('aria-pressed');
+  await click.click();await expect(click).toHaveAttribute('aria-pressed',String(before!=='true'));
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.locator('#freeMix .mix-channels').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ });
