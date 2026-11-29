@@ -110,3 +110,21 @@ test('recommended training exposes direction, first exercise and matching launch
   for(const b of boxes){expect(Math.abs(b.width-boxes[0].width)).toBeLessThan(1);expect(Math.abs(b.height-boxes[0].height)).toBeLessThan(1);}
  }
 });
+
+test('mobile free-practice and playback controls remain reachable after scrolling',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.setViewportSize({width:390,height:600});
+  await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#libraryBtn').click();
+  if(instrument==='drums')await page.locator('[data-free-mode=steady]').click();
+  const start=page.locator(instrument==='drums'?'#start':'#freeStart'),tempo=page.locator(instrument==='drums'?'#bpm':'#freeBpm');
+  await expect(start).toBeInViewport();
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect(start).toBeInViewport();await expect(tempo).toBeInViewport();
+  await start.click();await expect(page.locator('#playing')).toBeVisible();
+  await expect(page.locator('#pause')).toBeInViewport();await expect(page.locator('#stop')).toBeInViewport();
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect(page.locator('#pause')).toBeInViewport();await expect(page.locator('#stop')).toBeInViewport();
+  await page.locator('#stop').click();
+ }
+});
