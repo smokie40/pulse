@@ -4,4 +4,4 @@ const notes={1:['Четверти','Quarters'],2:['Восьмые','Eighths'],3:
 export const modeLabel=(mode,lang)=>modes[mode]?.[lang==='ru'?0:1]??mode;
 const eighthPulse={1:['Восьмые','Eighths'],2:['16-е','16ths'],3:['Триоли 16-х','16th-note triplets'],4:['32-е','32nds'],6:['Секстоли 32-х','32nd-note sextuplets']};
 export const noteLabel=(sub,lang,beats=4)=>(beats===7?eighthPulse:notes)[sub]?.[lang==='ru'?0:1]??'—';
-export const gridLabel=(sub,lang,beats=4)=>(lang==='ru'?'Сетка: ':'Grid: ')+noteLabel(sub,lang,beats);
+export const gridLabel=(sub,lang,beats=4)=>(lang==='ru'?'Деление доли: ':'Beat subdivision: ')+noteLabel(sub,lang,beats);
