@@ -207,3 +207,23 @@ body:not(.bass-workspace) #setup.guided-setup .mode-preview .glyph{max-height:44
 .dialog .dialog-head{position:sticky;top:0;z-index:1;background:var(--panel,#1b1d20)}
 .dialog .close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0}
 @media(max-width:800px){.popover{padding:12px}.dialog{max-height:calc(100dvh - 24px);padding:16px}}
+
+/* Shared history controls; period totals never change with the history filter. */
+#progress .history-filter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#progress .history-filter button,#progress #progressRange button{min-height:44px;padding:8px 12px;font-size:13px}
+#progress .history-filter button{border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+#progress .history-filter button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#progress .history-row summary{min-height:54px}
+#progress .history-row summary>div{min-width:0;overflow-wrap:anywhere}
+#progress .history-row summary::after{content:none}
+#progress .history-row summary .history-score{font-size:13px;font-weight:600;text-align:right}
+#progress .history-row summary .history-score.self-rating{color:var(--muted)}
+#progress .history-row .history-detail{font-size:13px;color:var(--muted)}
+#progress .history-row .history-detail p{margin:6px 0}
+#progress #historyMore{min-height:44px}
+@media(max-width:600px){
+ #progress .history-row summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ #progress .history-row summary>div{grid-column:1/-1}
+ #progress .history-row summary>span,#progress .history-row summary>.history-score{font-size:12px}
+ #progress .history-row summary>.history-score{grid-column:1/-1;text-align:left}
+}

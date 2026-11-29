@@ -85,11 +85,13 @@ test('browser Back during playing requires confirmation and never restarts a ses
  for(const instrument of ['drums','bass5']){
   await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
   await page.locator('#libraryBtn').click();
+  if(instrument==='drums'){await page.locator('#setupCount').click();await page.locator('[data-count-in="0"]').click();}else{await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();}
   await page.locator(instrument==='drums'?'#start':'#freeStart').click();
   await expect(page.locator('#playing')).toBeVisible();
+  await expect(page.locator(instrument==='drums'?'#liveStaff .note-current':'#liveTab .pulse-dot.active')).toBeVisible();
   await page.goBack();await expect(page.locator('#historyStay')).toBeVisible();
   await page.locator('#historyStay').click();await expect(page.locator('#playing')).toBeVisible();
-  await expect(page.locator('#overlay')).toBeHidden();await page.waitForTimeout(3000);
+  await expect(page.locator('#overlay')).toBeHidden();await expect.poll(async()=>{const v=await page.locator(instrument==='drums'?'#remaining':'#liveTimer').textContent();return v.split(':').reduce((n,x)=>n*60+Number(x),0);}).toBeGreaterThanOrEqual(2);
   await page.goBack();await expect(page.locator('#historyFinish')).toBeVisible();
   await page.locator('#historyFinish').click();await expect(page.locator('#playing')).toBeHidden();
   await expect(page.locator('#results')).toBeVisible();

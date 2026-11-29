@@ -213,7 +213,7 @@ browserNav=createBrowserNavigation({
  isModalOpen:()=>!$('overlay').hidden,closeModal:closeDialog,
  onBusyBack:()=>{
   if(!runtime.active){dialog(lang==='ru'?'Операция ещё выполняется':'Operation in progress','<p>'+(lang==='ru'?'Дождитесь завершения текущей операции.':'Wait for the current operation to finish.')+'</p>');return;}
-  dialog(lang==='ru'?'Завершить исполнение?':'Finish playing?','<p>'+(lang==='ru'?'Текущая сессия будет остановлена, результат сохранится.':'The current session will stop and its result will be saved.')+'</p><button class="option" id="historyStay">'+(lang==='ru'?'Продолжить играть':'Keep playing')+'</button><button class="option" id="historyFinish">'+(lang==='ru'?'Завершить исполнение':'Finish session')+'</button>');
+  dialog(lang==='ru'?'Завершить исполнение?':'Finish playing?','<p>'+(lang==='ru'?'Исполнение будет остановлено. Если игра уже началась и длилась не менее секунды, результат сохранится.':'Playback will stop. If at least one second of playing has elapsed, the result will be saved.')+'</p><button class="option" id="historyStay">'+(lang==='ru'?'Продолжить играть':'Keep playing')+'</button><button class="option" id="historyFinish">'+(lang==='ru'?'Завершить исполнение':'Finish session')+'</button>');
   $('historyStay').onclick=closeDialog;$('historyFinish').onclick=()=>{closeDialog();void playback.finish();};
  }
 });

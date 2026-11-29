@@ -44,9 +44,10 @@ export function mountBassWorkspace(){
  results.querySelector('#resultAnalysis').innerHTML='<section class="skill-review"><p id="selfQuestion"></p><div class="bass-ratings"><button class="text-action" data-rating="clean"></button><button class="text-action" data-rating="okay"></button><button class="text-action" data-rating="hard"></button></div></section>';
  results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
  results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;
- for(const id of ['progressRange','progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','activitySection','historyMore','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
+ for(const id of ['progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
  progress.querySelector('.analytics-filters').remove();
- progress.querySelector('#practiceTotals').insertAdjacentHTML('beforeend','<p id="bassActivitySplit" class="analytics-hint"></p>');progress.querySelector('[data-t="historyLimit"]').remove();
+ progress.querySelector('#activitySection').after(progress.querySelector('#progressSkillSection'));
+ progress.querySelector('#practiceTotals').insertAdjacentHTML('beforeend','<div id="bassActivitySplit" class="activity-split"></div>');progress.querySelector('[data-t="historyLimit"]').remove();
  progress.querySelector('.history-tools').remove();progress.querySelector('.history-section').insertAdjacentHTML('beforeend','<p id="storageWarning" role="status"></p>');
  progress.querySelector('.page-intro p').id='progressIntro';
  const overlay=clone('overlay');
