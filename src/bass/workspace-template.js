@@ -47,9 +47,6 @@ export function mountBassWorkspace(){
  playing.querySelector('#countdown').id='countIn';playing.querySelector('#silentStage').id='bassSilent';
  playing.querySelector('#liveScore').id='liveTabWrap';playing.querySelector('#liveStaff').id='liveTab';
  playing.querySelector('#liveAccuracy').id='liveHint';playing.querySelector('#liveHitCount').remove();
- const stage=playing.querySelector('.play-stage'),metrics=stage.querySelector('.play-metrics'),panel=stage.querySelector('.live-tempo-panel'),readout=panel.querySelector('.live-readout');
- const band=doc.createElement('div');band.className='bass-live-metrics';panel.before(band);band.append(readout,metrics.querySelector('#beatLights'),metrics.querySelector('.time-left'));metrics.remove();
- const adjust=doc.createElement('div');adjust.className='bass-live-adjust';panel.before(adjust);adjust.append(panel,stage.querySelector('#liveTempoHint'));
  results.querySelector('#resultAnalysis').innerHTML='<section class="skill-review"><p id="selfQuestion"></p><div class="bass-ratings"><button class="text-action" data-rating="clean"></button><button class="text-action" data-rating="okay"></button><button class="text-action" data-rating="hard"></button></div></section>';
  results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
  results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;
