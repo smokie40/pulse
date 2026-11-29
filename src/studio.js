@@ -4,7 +4,7 @@ import {lessonArt} from './bass/lesson-view.js';
 import {getExercise as getBassExercise} from './bass/catalog.js';
 import {createDrumReference} from './studio/drum-reference.js';
 import {createDrumBacking} from './studio/drum-backing.js';
-import {readInstrument,rememberInstrument,instrumentUrl,renderInstrument} from './studio/instrument-nav.js';
+import {readInstrument,rememberInstrument,instrumentUrl,renderInstrument,bindInstrument,setInstrumentDisabled} from './studio/instrument-nav.js';
 import {planningHistory} from './storage.js';
 import {createNavigation,createScreenPresenter} from './studio/navigation.js';
 import {createPlayback} from './studio/playback.js';
@@ -143,7 +143,7 @@ function render(){
  renderStorageNotice();
  if(!runtime.active)persist();
  document.documentElement.lang=lang;
- renderInstrument($('instrumentSelect'),'drums',lang);$('instrumentSelect').disabled=runtime.active||runtime.starting||microphone.busy||microphone.connecting;
+ renderInstrument($('instrumentSelect'),'drums',lang);setInstrumentDisabled($('instrumentSelect'),runtime.active||runtime.starting||microphone.busy||microphone.connecting);
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  ['ru','en'].forEach(l=>{$(l).classList.toggle('on',l===lang);$(l).setAttribute('aria-pressed',l===lang);});
  setup.renderFields();
@@ -165,5 +165,5 @@ $('start').onclick=start;$('stop').onclick=playback.finish;$('pause').onclick=pl
 document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('overlay').hidden||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;if(runtime.active){const action={Space:playback.togglePause,KeyR:playback.restart,KeyF:playback.fullscreen}[e.code];if(action){e.preventDefault();void action();}}else if(e.code==='Space'&&navigation.page==='setup'&&!['BUTTON','A'].includes(document.activeElement?.tagName)){e.preventDefault();void start();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){void playback.pauseForVisibility();}else if(!runtime.active){render();void microphone.onVisible();}});
 window.addEventListener('resize',()=>{if(!runtime.active) render()});
-$('instrumentSelect').onchange=()=>{const v=$('instrumentSelect').value;if(v==='drums'||runtime.active||runtime.starting||microphone.busy||microphone.connecting){renderInstrument($('instrumentSelect'),'drums',lang);return;}rememberInstrument(v);engine.disableMic();location.assign(instrumentUrl(v,lang));};
+bindInstrument($('instrumentSelect'),v=>{if(v==='drums'||runtime.active||runtime.starting||microphone.busy||microphone.connecting){renderInstrument($('instrumentSelect'),'drums',lang);return;}rememberInstrument(v);engine.disableMic();location.assign(instrumentUrl(v,lang));});
 showPage('training');

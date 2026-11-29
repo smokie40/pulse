@@ -38,7 +38,7 @@ test('free bass can play with drums and no target recording or click',async({pag
  await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
  const files=[];page.on('response',r=>{if(r.url().includes('/soundbanks/prototype/')&&r.ok())files.push(r.url());});
  await page.locator('#freeStart').click();
- await expect(page.locator('#liveTab [data-free-step].active')).toBeVisible({timeout:60000});
+ await expect(page.locator('#liveTab .pulse-dot.active')).toBeVisible({timeout:60000});await expect(page.locator('#liveTab .drum-mark.active')).toHaveCount(3);
  expect(files.some(u=>u.includes('/muldjord/'))).toBe(true);
  expect(files.some(u=>u.includes('/bass-pick/')||u.includes('/bass-finger/'))).toBe(false);
  await expect(page.locator('#liveBackingMix')).toBeVisible();await expect(page.locator('#liveVolume')).toHaveValue('0');await page.locator('#liveBackingVolume').evaluate(el=>{el.value='32';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#liveBackingValue')).toHaveText('32%');await expect(page.locator('#liveVolumeValue')).toHaveText('0%');

@@ -10,7 +10,7 @@ import {createBassPreview,supportsPreview} from './sound-preview.js';
 import {bassMaterial} from './material.js';
 import {repeatedNote,supportsMode,reviewCriteria,nextTempo,modeInstruction} from './pedagogy.js';
 import {mountBassWorkspace} from './workspace-template.js';
-import {rememberInstrument,instrumentUrl,renderInstrument} from '../studio/instrument-nav.js';
+import {rememberInstrument,instrumentUrl,renderInstrument,bindInstrument,setInstrumentDisabled} from '../studio/instrument-nav.js';
 import {createScreenAids} from '../studio/play-controls.js';
 import {createDialog} from '../studio/dialog.js';
 import {notesIcon} from '../studio-notation.js';
@@ -62,7 +62,7 @@ const oneNote=repeatedNote;
 const compatible=()=>list().filter(e=>supportsMode(e,config.mode));
 function show(id){if(id!=='free')stopBackingPreview();if(id!=='setup')preview?.stop();if(['library','training','progress','free'].includes(id))leaveGuided();if(id==='library'||id==='progress'||id==='free'){draft=null;completedLesson=null;}screen=id;for(const p of ['training','library','free','setup','playing','results','progress'])$(p).hidden=p!==id;
  document.body.classList.toggle('performing',id==='playing');for(const [button,target] of [['trainingBtn','training'],['libraryBtn','library'],['progressBtn','progress']]){$(button).disabled=id==='playing';$(button).setAttribute('aria-current',id===target&&id!=='library'||id==='library'&&target==='training'||id==='free'&&target==='library'||['setup','playing','results'].includes(id)&&target===((session?.kind==='free'||id==='results'&&lastResult?.kind==='free')?'library':'training')?'page':'false');}
- for(const button of ['instrumentSelect','soundBtn','settingsBtn'])$(button).disabled=id==='playing';window.scrollTo(0,0);if(id==='training'&&draft)renderPlan();if(id==='free')renderFree();}
+ setInstrumentDisabled($('instrumentSelect'),id==='playing');for(const button of ['soundBtn','settingsBtn'])$(button).disabled=id==='playing';window.scrollTo(0,0);if(id==='training'&&draft)renderPlan();if(id==='free')renderFree();}
 function formatTime(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function cell(parent,value,cls,step){const span=document.createElement('span');span.className=cls;if(step!==undefined)span.dataset.step=step;if(value!==null){if(cls==='cell'){const b=document.createElement('b');b.textContent=value;span.append(b);}else span.textContent=value;}parent.append(span);}
 // All rows use the same subdivision columns and preserve fractional hit offsets.
@@ -307,7 +307,7 @@ $('start').onclick=start;$('stop').onclick=()=>{if(starting){const isFree=sessio
 $('bpm').onchange=e=>setTempo(e.target.value);$('bpmRange').oninput=e=>setTempo(e.target.value);$('minus').onclick=()=>setTempo(Number($('bpm').value)-1);$('plus').onclick=()=>setTempo(Number($('bpm').value)+1);
 $('patternBtn').onclick=patternDialog;$('prevPattern').onclick=()=>stepPattern(-1);$('nextPattern').onclick=()=>stepPattern(1);$('stageBack').onclick=()=>{if(guided&&checkpoint){draft=restoreDraft(checkpoint);show('training');}else show('library');};
 $('durationBtn').onclick=()=>optionsDialog(t('duration'),[30,60,120,300,600,0],config.seconds,v=>v?formatTime(v):t('unlimited'),v=>config.seconds=v);$('setupCount').onclick=()=>optionsDialog(t('countIn'),[0,1,2],config.countIn,String,v=>config.countIn=v);$('setupClick').onclick=()=>{config.subClick=!config.subClick;renderSetup();};$('setupModeSettings').onclick=modeSettings;$('soundBtn').onclick=()=>screen==='free'?freeSoundDialog():soundDialog();$('settingsBtn').onclick=()=>screen==='free'?freeSettingsDialog():settingsDialog();
-$('instrumentSelect').onchange=()=>{if(starting||session)return;const v=$('instrumentSelect').value;rememberInstrument(v);location.assign(instrumentUrl(v,lang));};
+bindInstrument($('instrumentSelect'),v=>{if(starting||session){renderInstrument($('instrumentSelect'),'bass'+strings,lang);return;}rememberInstrument(v);location.assign(instrumentUrl(v,lang));});
 $('trainingBtn').onclick=()=>{draft=null;completedLesson=null;show('training');renderGoals();};$('libraryBtn').onclick=()=>show('free');$('progressBtn').onclick=()=>{renderHistory();show('progress');};$('progressPractice').onclick=()=>show('free');
 function liveTempo(value){if(!session)return;const bpm=Math.max(30,Math.min(300,Math.round(Number(value))));if(Number.isFinite(bpm)&&clock.setTempo(bpm)){session.target=bpm;$('liveTempo').textContent=bpm;$('liveTempoRange').value=bpm;}}
 $('liveMinus').onclick=()=>liveTempo(Number($('liveTempo').textContent)-1);$('livePlus').onclick=()=>liveTempo(Number($('liveTempo').textContent)+1);$('liveTempoRange').oninput=e=>liveTempo(e.target.value);$('liveVolume').oninput=e=>{if(!session)return;const v=Number(e.target.value);session.volume=v/100;(session.kind==='free'?freeConfig:config).volume=v;if(v===0)session.audioMuted=true;clock.setClick(v);$('liveVolumeValue').textContent=v+'%';};
