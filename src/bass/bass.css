@@ -130,7 +130,7 @@
 #free .free-top{grid-template-columns:minmax(190px,.8fr) minmax(0,1.6fr);gap:24px;padding:6px 0 12px}
 #free .free-tempo .bpm-box input,.bass-workspace #setup .bpm-box input{font-size:clamp(44px,5vw,64px);letter-spacing:-.065em}
 #free .free-tempo .bpm-box,.bass-workspace #setup .bpm-box{width:112px;min-width:0}
-#free .free-tempo .round,.bass-workspace #setup .tempo .round{width:34px;height:34px;font-size:22px;flex-shrink:0}
+#free .free-tempo .round,.bass-workspace #setup .tempo .round{width:44px;height:44px;font-size:22px;flex-shrink:0}
 #free .free-tempo .tempo{gap:10px;justify-content:center;margin:0 0 5px}
 #free .free-params{gap:6px 12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 #free .free-param button{min-height:36px;font-size:13px;padding:7px 9px}
@@ -294,8 +294,8 @@
 .bass-workspace #playing .bass-live-metrics .time-left span{font-size:12px;color:var(--muted)}
 .bass-workspace #playing .bass-live-adjust{display:flex;justify-content:flex-start;align-items:center;gap:12px;padding-bottom:12px}
 .bass-workspace #playing .live-tempo-panel{width:min(280px,100%);padding:0;margin:0}
-.bass-workspace #playing .live-tempo-row{grid-template-columns:30px minmax(0,1fr) 30px;gap:10px;max-width:none;margin:0}
-.bass-workspace #playing .live-tempo-row .round{width:30px;height:30px;font-size:20px}
+.bass-workspace #playing .live-tempo-row{grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;max-width:none;margin:0}
+.bass-workspace #playing .live-tempo-row .round{width:44px;height:44px;font-size:20px}
 .bass-workspace #playing #liveTempoHint{font-size:12px;margin:0}
 .bass-workspace #playing.is-silent .bass-live-metrics,.bass-workspace #playing.is-silent .bass-live-adjust{visibility:hidden}
 .bass-workspace #playing #liveTabWrap{padding:14px 0 10px}
