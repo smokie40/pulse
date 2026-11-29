@@ -72,3 +72,18 @@ test('manual latency compensation is saved in milliseconds without changing soun
 });
 
 test('visibility change pauses practice instead of ending it',async({page})=>{await page.goto('./');await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('#pause')).toContainText('Продолжить');await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('#playing')).toBeVisible();await expect(page.locator('#pause')).toContainText('Продолжить');await page.locator('#stop').click();});
+
+test('drum material selection is explicit and saved independently of the selected instrument',async({page})=>{
+ await page.goto('/?instrument=drums&lang=ru');await page.locator('#libraryBtn').click();
+ const own=page.locator('#drumOwnPart'),pattern=page.locator('#stickingGuide');
+ await expect(own).toHaveAttribute('aria-pressed','true');
+ expect((await pattern.boundingBox()).y).toBeLessThan((await page.locator('#bpm').boundingBox()).y);
+ await pattern.click();await expect(pattern).toHaveAttribute('aria-pressed','true');
+ await pattern.click();await expect(pattern).toHaveAttribute('aria-pressed','true');
+ await page.locator('#drumRefKick').click();
+ await page.reload();await page.locator('#libraryBtn').click();
+ await expect(pattern).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#drumRefKick')).toHaveAttribute('aria-pressed','true');
+ await own.click();await expect(own).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#patternBtn')).toBeHidden();
+});

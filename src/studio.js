@@ -29,6 +29,10 @@ import {translate} from './i18n';
 const $=id=>document.getElementById(id);
 const engine=new PulseEngine(),drumBacking=createDrumBacking();
 const freeBacking={enabled:false,volume:65};
+const freeMaterial={showSticking:false,referenceVolume:70,referenceVoice:'snare'};
+const freeExtrasKey='pulse.drums.free.v1';
+try{const raw=JSON.parse(localStorage.getItem(freeExtrasKey)||'null');if(raw){if(typeof raw.enabled==='boolean')freeBacking.enabled=raw.enabled;if(Number.isFinite(raw.volume))freeBacking.volume=Math.max(0,Math.min(100,Math.round(raw.volume)));if(typeof raw.showSticking==='boolean')freeMaterial.showSticking=raw.showSticking;if(Number.isFinite(raw.referenceVolume))freeMaterial.referenceVolume=Math.max(0,Math.min(100,Math.round(raw.referenceVolume)));if(['snare','kick'].includes(raw.referenceVoice))freeMaterial.referenceVoice=raw.referenceVoice;}}catch{}
+function saveFreeExtras(){try{localStorage.setItem(freeExtrasKey,JSON.stringify({...freeBacking,...freeMaterial}));}catch{}}
 function restoreFree(){practice.restoreFree();drumBacking.enabled=freeBacking.enabled;drumBacking.volume=freeBacking.volume;drumBacking.feet=false;}
 const storage=createStudioStorage({getStorage:()=>localStorage,onStatus:()=>renderStorageNotice()});
 const query=new URLSearchParams(location.search);
@@ -42,9 +46,9 @@ function renderStorageNotice(){const el=$('storageNotice');if(!el)return;const s
 
 const practice=createPracticeState(storage.readSettings());
 const plans=createPlanJourney({initialCheckpoint:storage.readCheckpoint(),saveCheckpoint:storage.saveCheckpoint,restoreFreePractice:practice.restoreFree});
-const runtime={active:false,starting:false,runVerified:false,requestedBpm:null,session:null,showSticking:false,referenceVolume:70,referenceVoice:'snare'};
+const runtime={active:false,starting:false,runVerified:false,requestedBpm:null,session:null,...freeMaterial};
 const config=()=>practice.config(plans.active?.items[plans.active.index]?.morphSequence);
-function persist(){const isolated=!!plans.active||navigation.practiceOrigin==='exercise';storage.saveSettings(practice.persistedConfig(isolated,plans.active?.items[plans.active.index]?.morphSequence));storage.saveLanguage(lang);if(!isolated)practice.rememberFree();}
+function persist(){const isolated=!!plans.active||navigation.practiceOrigin==='exercise';storage.saveSettings(practice.persistedConfig(isolated,plans.active?.items[plans.active.index]?.morphSequence));storage.saveLanguage(lang);if(!isolated){practice.rememberFree();Object.assign(freeMaterial,{showSticking:runtime.showSticking,referenceVoice:runtime.referenceVoice,referenceVolume:runtime.referenceVolume});saveFreeExtras();}}
 const focus=createTrainingFocus({initial:storage.readFocus(),initialBpm:practice.values.bpm,getHistory:()=>planningHistory(storage.history),save:storage.saveFocus});
 const {open:dialog,close:closeDialog}=createDialog($);
 const patternNames=()=>rudiments.map(r=>tr(r.name));
@@ -59,7 +63,7 @@ const training=createTrainingController({$,t,focus,plans,navigation,dialog,close
 const progress=createProgress({$,t,getState:()=>({historyData:storage.history,lang,active:runtime.active,starting:runtime.starting,calBusy:microphone.busy}),initialRudiment:focus.values.rudiment,initialSub:focus.values.sub,stickings,subdivisions,patternNames,exercises,importBackup:storage.importBackup,exportBackup:storage.exportBackup,renderStorageNotice,startProbe:training.startProbe});
 const results=createSessionResults({$,doc:document,t,tr,engine,runtime,plans,storage,getLang,exercises,patternNames,stickings,subdivisions,routeArt,suggestion:training.suggestion,navigation,loadPlanStep});
 const microphone=createMicrophone({$,t,tr,engine,getState:()=>({page:navigation.page,active:runtime.active,guidePurpose:navigation.guidePurpose,guideReturnSetup:navigation.guideReturnSetup,verified,...practice.values,planRun:plans.active}),setSensitivity:v=>practice.patch({sensitivity:v}),setVolume:v=>practice.patch({volume:v}),setVerified:v=>{verified=v;},setRunVerified:v=>{runtime.runVerified=v;},config,persist,render,stop,openGuide,storage,onDone:()=>showPage('training')});
-const playback=createPlayback({$,t,engine,runtime,drumBacking,getLang,getContext:()=>({page:navigation.page,planRun:plans.active,origin:navigation.practiceOrigin,showSticking:runtime.showSticking,referenceVolume:runtime.referenceVolume,referenceVoice:runtime.referenceVoice,verified,micBusy:microphone.busy,micConnecting:microphone.connecting}),config,setBpm,setActualBpm:value=>practice.patch({bpm:value}),showPage,loadPlanStep,openGuide,setGuideReturnProgress:navigation.setGuideReturnProgress,saveSession:results.saveSession,render,subdivisions,restoreConfig:cfg=>practice.apply(cfg),setBackingVolume:value=>{drumBacking.volume=value;if(navigation.practiceOrigin==='free')freeBacking.volume=value;},setVolume:value=>{practice.patch({volume:value});microphone.reset();}});
+const playback=createPlayback({$,t,engine,runtime,drumBacking,getLang,getContext:()=>({page:navigation.page,planRun:plans.active,origin:navigation.practiceOrigin,showSticking:runtime.showSticking,referenceVolume:runtime.referenceVolume,referenceVoice:runtime.referenceVoice,verified,micBusy:microphone.busy,micConnecting:microphone.connecting}),config,setBpm,setActualBpm:value=>practice.patch({bpm:value}),showPage,loadPlanStep,openGuide,setGuideReturnProgress:navigation.setGuideReturnProgress,saveSession:results.saveSession,render,subdivisions,restoreConfig:cfg=>practice.apply(cfg),setBackingVolume:value=>{drumBacking.volume=value;if(navigation.practiceOrigin==='free'){freeBacking.volume=value;saveFreeExtras();}},setVolume:value=>{practice.patch({volume:value});microphone.reset();}});
 function start(){drumReference.stop();return playback.start();}
 function stop(){playback.stop();}
 bindSettingsDialogs({$,t,tr,dialog,drumBacking,getLang,closeDialog,config,patchPractice:practice.patch,getContext:()=>({active:runtime.active,starting:runtime.starting,planRun:plans.active,micBusy:microphone.busy}),engine,persist,render,resetCal:microphone.reset,previewError:microphone.previewError});
@@ -74,7 +78,8 @@ function renderBacking(){
  const available=supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic});
  backingGroup.hidden=!available;backingButton.hidden=!available;backingButton.disabled=backingOff.disabled=runtime.starting||runtime.active;
  backingLabel.textContent=lang==='ru'?'Басовое сопровождение':'Bass accompaniment';backingOff.textContent=lang==='ru'?'Без баса':'No bass';
- if(!available&&!plans.active&&navigation.page==='setup'){drumBacking.enabled=false;if(navigation.practiceOrigin==='free')freeBacking.enabled=false;}
+ if(!plans.active&&navigation.page==='setup'&&navigation.practiceOrigin==='free')drumBacking.enabled=available&&freeBacking.enabled;
+ else if(!available&&!plans.active&&navigation.page==='setup')drumBacking.enabled=false;
  backingOff.setAttribute('aria-pressed',String(!drumBacking.enabled));
  if(drumBacking.feet&&!footTask())drumBacking.feet=false;
  backingButton.textContent=lang==='ru'?'Басовый рифф E':'E bass riff';
@@ -87,7 +92,7 @@ function renderBacking(){
   $('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'Играй шестнадцатые ногами R/L. Сохраняй ровную атаку независимо от риффа.':'Alternate R/L feet on sixteenths; keep the attacks even independently of the riff.';
  }
 }
-backingButton.onclick=()=>{if(backingButton.hidden||backingButton.disabled)return;drumBacking.enabled=true;if(navigation.practiceOrigin==='free')freeBacking.enabled=true;render();};backingOff.onclick=()=>{drumBacking.enabled=false;if(navigation.practiceOrigin==='free')freeBacking.enabled=false;render();};$('drumBassLevel').oninput=e=>{drumReference.stop();drumBacking.volume=Number(e.target.value);if(navigation.practiceOrigin==='free')freeBacking.volume=drumBacking.volume;$('drumBassValue').textContent=drumBacking.volume+'%';};
+backingButton.onclick=()=>{if(backingButton.hidden||backingButton.disabled)return;drumBacking.enabled=true;if(navigation.practiceOrigin==='free'){freeBacking.enabled=true;saveFreeExtras();}render();};backingOff.onclick=()=>{drumBacking.enabled=false;if(navigation.practiceOrigin==='free'){freeBacking.enabled=false;saveFreeExtras();}render();};$('drumBassLevel').oninput=e=>{drumReference.stop();drumBacking.volume=Number(e.target.value);if(navigation.practiceOrigin==='free'){freeBacking.volume=drumBacking.volume;saveFreeExtras();}$('drumBassValue').textContent=drumBacking.volume+'%';};
 const drumReference=createDrumReference({button:referenceButton,staff:$('staff'),getConfig:()=>({...config(),referenceVoice:footTask()?'kick':navigation.practiceOrigin==='free'?runtime.referenceVoice:'snare'}),drumBacking,canUseBacking:()=>supportsDrumBacking(config(),{planRun:plans.active,mic:engine.mic}),getLang,canPreview:()=>navigation.page==='setup'&&(navigation.practiceOrigin==='exercise'||!!plans.active||runtime.showSticking)&&!runtime.active&&!runtime.starting&&!engine.mic&&!microphone.busy&&!microphone.connecting,onError:()=>{$('practiceError').textContent=getLang()==='ru'?'Звук образца недоступен. Метроном работает.':'Reference audio unavailable. Metronome remains available.';}});
 document.addEventListener('pointerdown',e=>{if(drumReference.active&&!referenceButton.contains(e.target))drumReference.stop();},true);
 document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==referenceButton)drumReference.stop();},true);
@@ -99,10 +104,11 @@ const clickMix=document.createElement('label');clickMix.className='drum-click-mi
 $('drumClickLevel').oninput=e=>{drumReference.stop();const value=Number(e.target.value);practice.patch({volume:value});engine.configureSound(config());microphone.reset();persist();$('drumClickValue').textContent=value+'%';};
 const freeModes=document.createElement('section');freeModes.id='drumFreeModes';freeModes.className='drum-free-modes';$('setup').querySelector('.setup-parameters').after(freeModes);
 const referenceMix=document.createElement('section');referenceMix.id='drumReferenceSetup';referenceMix.className='drum-reference-setup';referenceMix.innerHTML='<div class="ensemble-options"><button type="button" id="drumRefSnare" class="ensemble-option"></button><button type="button" id="drumRefKick" class="ensemble-option"></button></div><label class="drum-click-mix"><span id="drumRefLabel"></span><input id="drumRefLevel" type="range" min="0" max="100"><output id="drumRefValue"></output></label><p id="drumRefHint" class="subtle"></p>';scoreActions.after(referenceMix);
-$('drumRefSnare').onclick=()=>{runtime.referenceVoice='snare';render();};$('drumRefKick').onclick=()=>{runtime.referenceVoice='kick';render();};$('drumRefLevel').oninput=e=>{drumReference.stop();runtime.referenceVolume=Number(e.target.value);$('drumRefValue').textContent=runtime.referenceVolume+'%';$('drumRefLevel').style.setProperty('--fill',runtime.referenceVolume+'%');};
+$('drumRefSnare').onclick=()=>{runtime.referenceVoice='snare';render();};$('drumRefKick').onclick=()=>{runtime.referenceVoice='kick';render();};$('drumRefLevel').oninput=e=>{drumReference.stop();runtime.referenceVolume=Number(e.target.value);freeMaterial.referenceVolume=runtime.referenceVolume;saveFreeExtras();$('drumRefValue').textContent=runtime.referenceVolume+'%';$('drumRefLevel').style.setProperty('--fill',runtime.referenceVolume+'%');};
 const stickingGuide=document.createElement('button');stickingGuide.type='button';stickingGuide.id='stickingGuide';stickingGuide.className='ensemble-option';$('setup').querySelector('.pattern-nav').before(stickingGuide);
-stickingGuide.onclick=()=>{runtime.showSticking=!runtime.showSticking;render();};
+stickingGuide.onclick=()=>{runtime.showSticking=true;render();};
 const ownPart=document.createElement('button');ownPart.id='drumOwnPart';ownPart.type='button';ownPart.className='ensemble-option';stickingGuide.before(ownPart);ownPart.onclick=()=>{runtime.showSticking=false;render();};
+const drumMaterial=document.createElement('div');drumMaterial.className='free-material-select';drumMaterial.id='drumFreeMaterial';const materialTitle=document.createElement('h2');const materialOptions=document.createElement('div');materialOptions.className='ensemble-options';materialOptions.append(ownPart,stickingGuide);drumMaterial.append(materialTitle,materialOptions);$('setup').querySelector('.setup-intro').append(drumMaterial);
 // Use the same action strip and channel appearance as the bass workspace.
 const drumActions=$('setup').querySelector('.action-area'),drumActionButtons=document.createElement('div');
 drumActionButtons.className='workspace-action-buttons';drumActionButtons.append(referenceButton,$('start'));drumActions.append(drumActionButtons);
@@ -114,7 +120,7 @@ for(const [label,input] of [[bassMix,$('drumBassLevel')],[clickMix,$('drumClickL
 const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview exercise-browse';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
 function renderFreeControls(){
  const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';
- if(setupVisible){const panel=$('setup').querySelector('.setup-parameters'),score=$('setup').querySelector('.score');if(free){if(score.nextElementSibling!==drumActions)drumActions.before(score);}else if(score.nextElementSibling!==panel)panel.before(score);}freeModes.hidden=!free;stickingGuide.hidden=!free;ownPart.hidden=!free;referenceMix.hidden=!free||!runtime.showSticking||!setupVisible;$('setup').classList.toggle('free-drum-setup',free);
+ if(setupVisible){const panel=$('setup').querySelector('.setup-parameters'),score=$('setup').querySelector('.score'),strip=$('setup').querySelector('.setup-parameter-strip');if(free){if(strip.parentElement!==panel)panel.append(strip);if(score.nextElementSibling!==freeModes)freeModes.before(score);if(scoreActions.previousElementSibling!==freeModes)freeModes.after(scoreActions);if(referenceMix.previousElementSibling!==scoreActions)scoreActions.after(referenceMix);}else{if(score.nextElementSibling!==panel)panel.before(score);if(scoreActions.previousElementSibling!==panel)panel.after(scoreActions);if(referenceMix.previousElementSibling!==scoreActions)scoreActions.after(referenceMix);}}drumMaterial.hidden=!free;materialTitle.textContent=lang==='ru'?'Что играть':'What to play';freeModes.hidden=!free;stickingGuide.hidden=!free;ownPart.hidden=!free;referenceMix.hidden=!free||!runtime.showSticking||!setupVisible;$('setup').classList.toggle('free-drum-setup',free);
  $('setup').querySelector('.pattern-nav').hidden=free&&!runtime.showSticking;
  stickingGuide.textContent=lang==='ru'?'Готовый рисунок':'Ready-made pattern';ownPart.textContent=lang==='ru'?'Своя партия':'Own part';ownPart.setAttribute('aria-pressed',String(!runtime.showSticking));stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
  browse.innerHTML='<span><strong>'+(lang==='ru'?'Отдельное упражнение':'Single exercise')+'</strong><small>'+(lang==='ru'?'Выбери любое упражнение из каталога и настрой его самостоятельно.':'Choose any exercise from the catalog and set it up yourself.')+'</small></span><span class="browse-arrow" aria-hidden="true"></span>';
@@ -129,7 +135,7 @@ function renderFreeControls(){
  freeModes.querySelectorAll('button').forEach(b=>{b.disabled=runtime.starting;b.onclick=()=>{practice.patch({mode:b.dataset.freeMode});render();};});
  if(engine.mic){$('setupMic').textContent+=lang==='ru'?' · анализ по ритмической сетке':' · rhythm-grid analysis';}
 }
-function openFree(){if(runtime.active||runtime.starting||microphone.busy||microphone.connecting)return;drumBacking.enabled=freeBacking.enabled;drumBacking.volume=freeBacking.volume;drumBacking.feet=false;navigation.openFree();}
+function openFree(){if(runtime.active||runtime.starting||microphone.busy||microphone.connecting)return;drumBacking.enabled=freeBacking.enabled;drumBacking.volume=freeBacking.volume;drumBacking.feet=false;Object.assign(runtime,freeMaterial);navigation.openFree();}
 function renderDrumLibrary(){
  renderLibrary({$,t,lang,musicArt});$('library').querySelector('h1').textContent=lang==='ru'?'Упражнения':'Exercises';
  let section=$('ensembleLibrary');if(!section){section=document.createElement('section');section.id='ensembleLibrary';section.className='music-library';$('exerciseLibrary').before(section);}
@@ -174,5 +180,5 @@ $('start').onclick=start;$('stop').onclick=playback.finish;$('pause').onclick=pl
 document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('overlay').hidden||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;if(runtime.active){const action={Space:playback.togglePause,KeyR:playback.restart,KeyF:playback.fullscreen}[e.code];if(action){e.preventDefault();void action();}}else if(e.code==='Space'&&navigation.page==='setup'&&!['BUTTON','A'].includes(document.activeElement?.tagName)){e.preventDefault();void start();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){void playback.pauseForVisibility();}else if(!runtime.active){render();void microphone.onVisible();}});
 window.addEventListener('resize',()=>{if(!runtime.active) render()});
-bindInstrument($('instrumentSelect'),v=>{if(v==='drums'||runtime.active||runtime.starting||microphone.busy||microphone.connecting){renderInstrument($('instrumentSelect'),'drums',lang);return;}rememberInstrument(v);engine.disableMic();location.assign(instrumentUrl(v,lang));});
+bindInstrument($('instrumentSelect'),v=>{if(v==='drums'||runtime.active||runtime.starting||microphone.busy||microphone.connecting){renderInstrument($('instrumentSelect'),'drums',lang);return;}saveFreeExtras();rememberInstrument(v);engine.disableMic();location.assign(instrumentUrl(v,lang));});
 showPage('training');
