@@ -113,7 +113,8 @@ for(const [label,input] of [[bassMix,$('drumBassLevel')],[clickMix,$('drumClickL
 }
 const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview exercise-browse';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
 function renderFreeControls(){
- const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';freeModes.hidden=!free;stickingGuide.hidden=!free;ownPart.hidden=!free;referenceMix.hidden=!free||!runtime.showSticking||!setupVisible;$('setup').classList.toggle('free-drum-setup',free);
+ const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';
+ if(setupVisible){const panel=$('setup').querySelector('.setup-parameters'),score=$('setup').querySelector('.score');if(free){if(score.nextElementSibling!==drumActions)drumActions.before(score);}else if(score.nextElementSibling!==panel)panel.before(score);}freeModes.hidden=!free;stickingGuide.hidden=!free;ownPart.hidden=!free;referenceMix.hidden=!free||!runtime.showSticking||!setupVisible;$('setup').classList.toggle('free-drum-setup',free);
  $('setup').querySelector('.pattern-nav').hidden=free&&!runtime.showSticking;
  stickingGuide.textContent=lang==='ru'?'Готовый рисунок':'Ready-made pattern';ownPart.textContent=lang==='ru'?'Своя партия':'Own part';ownPart.setAttribute('aria-pressed',String(!runtime.showSticking));stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
  browse.innerHTML='<span><strong>'+(lang==='ru'?'Отдельное упражнение':'Single exercise')+'</strong><small>'+(lang==='ru'?'Выбери любое упражнение из каталога и настрой его самостоятельно.':'Choose any exercise from the catalog and set it up yourself.')+'</small></span><span class="browse-arrow" aria-hidden="true"></span>';
@@ -165,7 +166,7 @@ function render(){
 
 $('libraryBtn').onclick=openFree;
 $('exerciseLibrary').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;navigation.openExercise(()=>{drumBacking.enabled=false;practice.patch({mode:b.dataset.mode});})};
-$('repeatPractice').onclick=()=>{if(!runtime.session)return;if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');};$('otherExercise').onclick=()=>{if(runtime.session?.origin==='free')openFree();else showPage('library');};$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
+$('repeatPractice').onclick=()=>{if(!runtime.session)return;const free=runtime.session.origin==='free';if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');if(free)void start();};$('otherExercise').onclick=()=>{if(runtime.session?.origin==='free')openFree();else showPage('library');};$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
 $('trainingBtn').onclick=()=>showPage('training');$('homeLogo').onclick=$('catalogBack').onclick=()=>{if(runtime.active||runtime.starting||microphone.busy||microphone.connecting)return;showPage('training');};$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('labBack').onclick=()=>{if(!runtime.active&&!runtime.starting&&!microphone.busy&&!microphone.connecting)navigation.backFromLab();};$('progressPractice').onclick=openFree;
 $('stageBack').onclick=()=>navigation.backFromPractice();
 $('start').onclick=start;$('stop').onclick=playback.finish;$('pause').onclick=playback.togglePause;

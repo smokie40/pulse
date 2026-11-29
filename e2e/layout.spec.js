@@ -95,3 +95,18 @@ test('practice and plan controls share the same baseline and height',async({page
   await page.locator('#starterTempo').click();await expect(page.locator('#starterInput')).toBeVisible();await page.keyboard.press('Escape');
  }
 });
+
+// Both instruments must use the same recommendation layout, not merely the same colours.
+test('recommended training exposes direction, first exercise and matching launch geometry',async({page})=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});const boxes=[];
+  for(const instrument of ['drums','bass4','bass5']){
+   await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument='+instrument+'&lang=ru');
+   await expect(page.locator('#homeTitle')).toBeVisible();await expect(page.locator('#homeExerciseName')).toBeVisible();await expect(page.locator('#homeArt')).toBeVisible();
+   expect((await page.locator('#homeExerciseName').textContent()).trim().length).toBeGreaterThan(0);
+   boxes.push(await page.locator('#welcomeStart').boundingBox());
+   await page.locator('#welcomeStart').click();await expect(page.locator('#dailyPlan')).toBeVisible();
+  }
+  for(const b of boxes){expect(Math.abs(b.width-boxes[0].width)).toBeLessThan(1);expect(Math.abs(b.height-boxes[0].height)).toBeLessThan(1);}
+ }
+});

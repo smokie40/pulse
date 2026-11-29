@@ -85,9 +85,9 @@ test('bass performance prioritizes large notation and keeps live controls operab
  await page.locator('[data-route=rhythm]').click();await page.locator('#beginPlan').click();
  await page.locator('#start').click();
  await expect(page.locator('#liveTab .active').first()).toBeVisible({timeout:15000});
- await expect(page.locator('.bass-live-metrics #liveTempo')).toBeVisible();
- await expect(page.locator('.bass-live-metrics #beatLights')).toBeVisible();
- await expect(page.locator('.bass-live-metrics #liveTimer')).toBeVisible();
+ await expect(page.locator('.live-metrics #liveTempo')).toBeVisible();
+ await expect(page.locator('.live-metrics #beatLights')).toBeVisible();
+ await expect(page.locator('.live-metrics #liveTimer')).toBeVisible();
  const font=await page.locator('#liveTab .bass-tab').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
  expect(font).toBeGreaterThanOrEqual(22);
  await expect(page.locator('#liveMicStatus')).toContainText('самостоятельно');

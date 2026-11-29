@@ -43,7 +43,7 @@ function renderHome(){
  const firstItem=checkpoint?.items[checkpoint.index]??planItems(skill)[0];
  $('homeTitle').textContent=t('skill_'+skill);
  $('homeExerciseName').hidden=!firstItem;$('homeExerciseName').textContent=firstItem?t(firstItem.name):'';
- $('homeDesc').textContent=checkpoint?t('resumeStage')+' '+(checkpoint.index+1)+' / '+checkpoint.items.length+' · '+t(checkpoint.items[checkpoint.index].name):first?'':t('rec_'+rec.reason);
+ $('homeDesc').textContent=checkpoint?t('resumeStage')+' '+(checkpoint.index+1)+' / '+checkpoint.items.length:first?'':t('rec_'+rec.reason);
  $('homeMeta').textContent=checkpoint?t('remainingHome')+' '+remaining+' '+t('min'):remaining+' '+t('min')+(firstItem?' · '+firstItem.bpm+' BPM':'');
  $('homeArt').innerHTML=firstItem?routeArt(firstItem):'';
  $('homeArt').hidden=!firstItem;
