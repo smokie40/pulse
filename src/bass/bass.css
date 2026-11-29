@@ -514,3 +514,7 @@
  #free .free-top .free-actions{align-self:end}
  #free .free-top .free-actions .workspace-action-buttons{align-items:stretch}
 }
+
+@media(max-width:800px){
+ #free .free-top .free-actions .primary,#free .free-top .free-actions .ensemble-preview,#free .free-param button:not(:disabled),#free .free-param button:disabled{height:48px;min-height:48px}
+}
