@@ -136,11 +136,28 @@ test('free accompaniment has a dedicated off control and nonoverlapping actions'
  expect(await page.locator('#free .free-actions').evaluate(el=>getComputedStyle(el).position)).toBe('static');
  await page.setViewportSize({width:1440,height:900});
  await expect(page.locator('#freeStart')).toBeInViewport();
- const scroll=await page.locator('#free .free-scroll').boundingBox(),actions=await page.locator('#free .free-actions').boundingBox();
- expect(scroll.y+scroll.height).toBeLessThanOrEqual(actions.y+1);
+ await expect(page.locator('#free .free-scroll')).toHaveCount(0);
+ expect(await page.locator('#free').evaluate(el=>getComputedStyle(el).overflowY)).toBe('visible');
+ await expect(page.locator('#free .free-top #freeStart')).toBeVisible();
  await page.locator('[data-free-backing=groove]').click();
  await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
  await page.locator('#freeBackingOff').click();
  await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#freeDrumLevel')).toBeDisabled();
+});
+
+test('free practice scrolls the page, retains the tempo and distinguishes selected cards',async({page})=>{
+ await page.setViewportSize({width:1440,height:650});await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('[data-free-mode=ghost]').click();
+ await expect(page.locator('#freeModeSettings .free-mode-settings-title')).toHaveText('Клик и тишина');
+ await expect(page.locator('[data-free-setting=audibleBars]')).toBeVisible();
+ const hover=page.locator('[data-free-mode=morph]'),selected=page.locator('[data-free-mode=ghost]');
+ await hover.hover();await expect(hover).toHaveAttribute('aria-pressed','false');await expect(selected).toHaveAttribute('aria-pressed','true');
+ await expect(hover).not.toHaveCSS('color','rgb(255, 120, 64)');
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+ await expect(page.locator('#freeBpm')).toBeInViewport();await expect(page.locator('#freeStart')).toBeInViewport();
+ await expect(page.locator('#freeBackingLegend')).toContainText('HH — хай-хэт');
+ await page.locator('#freeSubClick').click();await expect(page.locator('#freeSubClick')).toHaveAttribute('aria-pressed','true');
+ await page.locator('[data-free-mode=morph]').click();await expect(page.locator('#freeModeSettings')).toBeHidden();
 });
