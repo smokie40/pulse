@@ -109,3 +109,16 @@ test('selected phrase keeps Listen and Start together in the visible desktop wor
  await expect(page.locator('#freeMix .mix-channel')).toHaveCount(3);
  await expect(page.locator('#freeStart')).toBeInViewport();await expect(page.locator('#freePreview')).toBeInViewport();
 });
+
+test('readable mode illustrations and explanatory choices, click control belongs to full width mixer',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await expect(page.locator('#freeModes .choice-explanation')).toHaveCount(6);
+ await expect(page.locator('[data-free-backing=off] svg')).toHaveCount(0);
+ await expect(page.locator('.free-click-channel #freeSubClick')).toBeVisible();
+ const mixer=await page.locator('#freeMix .mix-channels').boundingBox(),drums=await page.locator('label[for=freeDrumLevel]').boundingBox();
+ expect(Math.abs((mixer.x+mixer.width)-(drums.x+drums.width))).toBeLessThan(2);
+ expect((await page.locator('[data-free-mode=steady] svg').boundingBox()).height).toBeGreaterThanOrEqual(64);
+ await expect(page.locator('#freeStart')).toBeInViewport();
+ await page.locator('#freeSubClick').click();await expect(page.locator('#freeSubClick')).toHaveAttribute('aria-pressed','true');
+});
