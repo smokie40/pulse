@@ -39,7 +39,7 @@ export function restoreLesson(raw,strings){
 export function advanceLesson(plan,record){
  if(!plan||record?.lessonId!==plan.id||record.lessonIndex!==plan.index||!record.completed||!['clean','okay','hard'].includes(record.rating))return null;
  const item=plan.items[plan.index];
- if(record.exercise!==item.exercise||record.mode!==item.mode||record.seconds<item.seconds||record.reference!==false||record.accompaniment!==item.accompaniment)return null;
+ if(record.exercise!==item.exercise||record.mode!==item.mode||record.seconds<item.seconds||typeof record.reference!=='boolean'||record.accompaniment!==item.accompaniment)return null;
  const results=[...plan.results,{stage:item.id,rating:record.rating,seconds:record.seconds,bpm:record.bpm}];
  return {...plan,index:plan.index+1,results};
 }
