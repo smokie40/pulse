@@ -104,7 +104,7 @@ test('selected phrase keeps Listen and Start together in the visible desktop wor
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
  await page.locator('#freePattern').click();await page.locator('[data-free-group=hands]').click();await page.locator('[data-free-exercise=reverse]').click();
- await expect(page.locator('#freePattern')).toContainText('Хроматика');
+ await expect(page.locator('#freePatternName')).toContainText('Хроматика');await expect(page.locator('#freePattern')).toContainText('Готовый рисунок');
  await expect(page.locator('#freePatternChange')).toBeHidden();
  await expect(page.locator('#freeMix .mix-channel')).toHaveCount(3);
  await expect(page.locator('#freeStart')).toBeInViewport();await expect(page.locator('#freePreview')).toBeInViewport();
@@ -131,7 +131,7 @@ test('free accompaniment has a dedicated off control and nonoverlapping actions'
  await page.goto('/bass.html?instrument=bass4&lang=ru');
  await page.locator('#libraryBtn').click();
  await expect(page.locator('#freeBackingTitle')).toHaveText('Барабанное сопровождение');
- await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#freeBacking [data-free-backing=off]')).toHaveCount(0);
  expect(await page.locator('#free .free-actions').evaluate(el=>getComputedStyle(el).position)).toBe('static');
  await page.setViewportSize({width:1440,height:900});
@@ -140,9 +140,9 @@ test('free accompaniment has a dedicated off control and nonoverlapping actions'
  expect(await page.locator('#free').evaluate(el=>getComputedStyle(el).overflowY)).toBe('visible');
  await expect(page.locator('#free .free-top #freeStart')).toBeVisible();
  await page.locator('[data-free-backing=groove]').click();
- await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
- await page.locator('#freeBackingOff').click();
  await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#freeBackingOff').click();
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#freeDrumLevel')).toBeDisabled();
 });
 
@@ -160,4 +160,13 @@ test('free practice scrolls the page, retains the tempo and distinguishes select
  await expect(page.locator('#freeBackingLegend')).toContainText('HH — хай-хэт');
  await page.locator('#freeSubClick').click();await expect(page.locator('#freeSubClick')).toHaveAttribute('aria-pressed','true');
  await page.locator('[data-free-mode=morph]').click();await expect(page.locator('#freeModeSettings')).toBeHidden();
+});
+
+test('free pulse and all drum voices share the same timing columns',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('[data-free-backing=double-kick]').click();await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();await page.locator('#freeStart').click();
+ await expect(page.locator('#liveTab .pulse-dot.active')).toBeVisible({timeout:60000});
+ await expect(page.locator('#liveTab .drum-mark.active')).toHaveCount(3);
+ const aligned=await page.locator('#liveTab .free-live-grid').evaluate(grid=>Array.from(grid.querySelectorAll('.pulse-dot')).every(dot=>Array.from(grid.querySelectorAll('.drum-mark[data-free-step="'+dot.dataset.freeStep+'"]')).every(mark=>Math.abs(dot.getBoundingClientRect().x+dot.getBoundingClientRect().width/2-mark.getBoundingClientRect().x-mark.getBoundingClientRect().width/2)<1)));
+ expect(aligned).toBe(true);await page.locator('#stop').click();
 });

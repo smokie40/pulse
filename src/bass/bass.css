@@ -401,3 +401,43 @@
 /* Free practice already shows the pulse in its own notation. Never duplicate it. */
 .bass-workspace #playing.free-performance .bass-live-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .bass-workspace #playing.free-performance .bass-live-metrics #beatLights{display:none}
+
+/* One string axis: the line crosses the centre of each fret number. */
+.bass-workspace .bass-tab .cell,.bass-workspace .bass-tab .string,
+.bass-workspace #setup #setupTab .bass-tab .cell,.bass-workspace #setup #setupTab .bass-tab .string,
+.bass-workspace #playing #liveTab .bass-tab .cell,.bass-workspace #playing #liveTab .bass-tab .string{border-bottom:0}
+.bass-workspace .bass-tab .cell::before{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px solid #55595d;pointer-events:none}
+.bass-workspace .bass-tab .cell.active::before{border-color:var(--accent)}
+.bass-workspace .bass-tab .cell b{position:relative;z-index:1;line-height:1.15;background:var(--bg)}
+.bass-workspace .bass-tab .cell.active b{background:#38241d}
+.bass-workspace #playing #liveTab .bass-tab .cell.active b{background:var(--accent)}
+.bass-tab .drum-string,.free-live-grid .drum-string{font-size:12px;color:var(--muted);display:grid;place-items:center}
+.bass-tab .drum-mark,.free-live-grid .drum-mark{position:relative;display:grid;place-items:center;min-width:0;min-height:26px;font-size:12px;color:var(--muted);background-image:linear-gradient(#3c3f43,#3c3f43);background-size:100% 1px;background-position:center;background-repeat:no-repeat}
+.bass-tab .drum-mark.active,.free-live-grid .drum-mark.active{background-color:#ff784022;color:var(--accent);background-image:linear-gradient(var(--accent),var(--accent))}
+.drum-between{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;z-index:1;pointer-events:none}
+.bass-tab:has(.drum-between){padding-right:18px}
+.bass-workspace #playing #liveTab .free-live-grid{display:grid;grid-template-columns:34px repeat(var(--count),minmax(24px,1fr));gap:0;align-items:stretch;justify-items:stretch;width:100%;min-width:calc(34px + var(--count)*24px);max-width:none;min-height:0;padding:34px 18px 12px 0;box-sizing:content-box;width:auto}
+.bass-workspace #playing #liveTab .free-live-grid .pulse-dot{justify-self:center;align-self:center;margin:12px 0 24px}
+.bass-workspace #playing #liveTab .free-live-grid .drum-mark{min-height:36px;font-size:15px}
+.bass-workspace #playing #liveTab .free-live-grid .drum-string{font-size:14px}
+.bass-workspace #playing #liveTab .bass-tab .drum-mark{font-size:15px;min-height:30px}
+.bass-workspace #playing #liveTab .bass-tab .drum-string{font-size:14px}
+.bass-workspace #training #skillPath .choice-tile{position:relative;padding-right:30px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.bass-workspace #training #skillPath .choice-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:block}
+.bass-workspace #training #skillPath .route-notation svg{max-height:116px}
+.bass-workspace #setup.guided-setup .guided-mode-label,.bass-workspace #setup.guided-setup #durationBtn,.bass-workspace #setup.guided-setup .setup-controls button{font-size:16px;font-weight:500;line-height:1.35}
+.bass-workspace #setup.guided-setup #durationBtn svg{display:none}
+.bass-workspace #setup.guided-setup .bpm-box input{font-size:18px;font-weight:500;letter-spacing:0;width:58px}
+.bass-workspace #setup.guided-setup .bpm-box .unit{font-size:11px}
+.bass-workspace #setup.guided-setup #guidedBacking{color:var(--ink)}
+#free .free-sound{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+#free .free-sound h2{font-size:18px;margin:0 0 4px}
+#free .free-sound .free-mix{margin:0}
+#free #freeBackingOff{display:flex;align-items:center;gap:8px;border:0;color:var(--muted);padding:4px 0}
+#free #freeBackingOff i{position:relative;display:block;width:28px;height:16px;border-radius:10px;background:#45484b;border:1px solid #62666a}
+#free #freeBackingOff i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+#free #freeBackingOff[aria-pressed=true]{color:var(--ink)}
+#free #freeBackingOff[aria-pressed=true] i{background:var(--accent);border-color:var(--accent)}
+#free #freeBackingOff[aria-pressed=true] i::after{left:14px;background:#131416}
+@media(min-width:1150px){#free .free-top{grid-template-columns:minmax(210px,1.05fr) minmax(0,2.4fr) auto}}
+@media(max-width:760px){.bass-workspace #training #skillPath .choice-tile{grid-template-columns:minmax(0,1fr)}}

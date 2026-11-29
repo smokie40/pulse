@@ -11,14 +11,14 @@ export function lessonArt(exercise,strings,mode='steady',backing=null){
  const sub=['burst','morph'].includes(mode)?2:exercise.sub;
  const {part,slots:allSlots}=bassMaterial(exercise,strings,{mode,sub});
  const slots=allSlots.slice(0,exercise.beats*sub),length=barTicks(part.meter);
- const height=strings*12+23;const width=340,left=22,right=334;
+ const height=strings*16+23;const width=340,left=22,right=334;
  const dx=(right-left)/slots.length;const beats=Array.from({length:exercise.beats},(_,i)=>'<text class="beat-number" x="'+(left+(i*sub+.5)*dx)+'" y="10" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">'+(i+1)+'</text>').join('');
- const lines=Array.from({length:strings},(_,i)=>'<path d="M'+left+' '+(20+i*12)+'H'+right+'" stroke="currentColor" opacity=".38"/>').join('');
- const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(24+i*12)+'" font-size="11" fill="currentColor" opacity=".8">'+n+'</text>').join('');
+ const lines=Array.from({length:strings},(_,i)=>'<path d="M'+left+' '+(20+i*16)+'H'+right+'" stroke="currentColor" opacity=".55"/>').join('');
+ const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(24+i*16)+'" font-size="11" fill="currentColor" opacity=".8">'+n+'</text>').join('');
  const notes=slots.map((slot,i)=>{
-  if(slot.kind==='attack'){const x=left+(i+.5)*dx,y=20+(strings-1-slot.event.string)*12;return '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="'+Math.min(14,dx*.85)+'" font-weight="600" stroke="var(--score-bg,var(--bg))" stroke-width="4" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
+  if(slot.kind==='attack'){const x=left+(i+.5)*dx,y=20+(strings-1-slot.event.string)*16;return '<text x="'+x+'" y="'+y+'" dominant-baseline="central" text-anchor="middle" font-size="'+Math.min(17,dx*.9)+'" font-weight="600" stroke="var(--score-bg,var(--bg))" stroke-width="4" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
   const x=left+(i+.5)*dx;
-  if(slot.kind==='hold'){const y=20+(strings-1-slot.event.string)*12;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
+  if(slot.kind==='hold'){const y=20+(strings-1-slot.event.string)*16;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
   return '<text x="'+x+'" y="'+(height-2)+'" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">×</text>';
  }).join('');
  const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick'&&e.tick<length).map(e=>'<circle cx="'+(left+e.tick/length*(right-left)+dx/2)+'" cy="'+(height+6)+'" r="2.5" fill="var(--accent)"/>').join(''):'';

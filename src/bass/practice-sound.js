@@ -57,14 +57,15 @@ function buildDrumPart(meter,bars,sub,style,events){
  }
  return compileDrumGrid(part.meter,grid,part.bars,hits);
 }
-export function kickPositions(part,sub){
+export function drumPositions(part,sub,voice){
  const width=subdivisionTicks(part.meter,sub);
- const positions=part.events.filter(e=>e.voice==='kick').map(e=>e.tick/width);
+ const positions=part.events.filter(e=>e.voice===voice).map(e=>e.tick/width);
  const count=part.length/width;
  const groups=Array.from({length:count},()=>[]);
  for(const p of positions){const slot=Math.floor(p);groups[slot].push(p-slot);}
  return groups;
 }
+export const kickPositions=(part,sub)=>drumPositions(part,sub,'kick');
 export function practiceSubdivisions(exercise,mode){
  return mode==='burst'?[2,4]:mode==='morph'?[2,3,4,6]:[exercise.sub];
 }

@@ -68,7 +68,7 @@ test('guided preparation puts score and criterion first, with explicit optional 
  await expect(page.locator('#dailySteps .beat-number')).toHaveCount(16);
  await expect(page.locator('#dailySteps .step-copy').last()).toContainText('Сохранять пульс в тишине');
  await page.locator('#beginPlan').click();
- await expect(page.locator('#guidedBacking')).toHaveText('Без барабанов');
+ await expect(page.locator('#guidedBacking')).toHaveText('Выключено');
  await expect(page.locator('#setupBassLevel')).toBeEnabled();
  await expect(page.locator('#setupBassLevel')).toHaveValue('0');
  expect((await page.locator('#stageCue').boundingBox()).y).toBeLessThan((await page.locator('#setupTab').boundingBox()).y);
