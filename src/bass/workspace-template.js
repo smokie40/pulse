@@ -18,8 +18,6 @@ export function mountBassWorkspace(){
  for(const id of ['planMic','probeAction','autoFocus','recommendationReason','levelInfo','planNotice','routeLegend'])plan.querySelector('#'+id)?.remove();
  const home=training.querySelector('#welcomeTempo');home.hidden=false;
  home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
- home.querySelector('#homeViewPlan').remove();home.querySelector('#homeCancel').remove();
- home.querySelector('#homeTitle').insertAdjacentHTML('afterend','<p id="homeExerciseName" hidden></p>');
  home.querySelector('.home-goal-heading').insertAdjacentHTML('beforeend','<p id="routeProgressNote" class="subtle"></p>');
  const library=clone('library'),setup=clone('setup'),playing=clone('playing'),results=clone('results'),progress=clone('progress');
  setup.querySelector('#setupMic').remove();
