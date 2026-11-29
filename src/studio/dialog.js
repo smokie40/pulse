@@ -2,19 +2,22 @@
 // optional so dialogs can be tested independently of the workspace.
 export function createDialog($,{onOpen=()=>{},onClose=()=>{}}={}){
  let lastFocus=null;
- const overlay=$('overlay'),content=$('dialogContent');
+ const overlay=$('overlay'),content=$('dialogContent'),shell=document.querySelector('.shell');
  function dialog(title,html){
   const wasOpen=!overlay.hidden;
   if(!wasOpen)lastFocus=document.activeElement;
   $('dialogTitle').textContent=title;
   $('close').setAttribute('aria-label',document.documentElement.lang==='ru'?'Закрыть':'Close');
   content.innerHTML=html;overlay.hidden=false;
+  if(shell)shell.inert=true;
+  overlay.querySelector('.dialog').scrollTop=0;
   $('close').focus();
   if(!wasOpen)onOpen();
  }
  function closeDialog(){
   if(overlay.hidden)return;
   overlay.hidden=true;
+  if(shell)shell.inert=false;
   const opener=lastFocus?.isConnected?lastFocus:lastFocus?.id?document.getElementById(lastFocus.id):null;
   if(opener&&!opener.disabled&&opener.getClientRects().length)opener.focus();
   else if($('homeLogo')&&!$('homeLogo').disabled)$('homeLogo').focus();

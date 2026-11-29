@@ -80,3 +80,38 @@ for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])
   expect(errors).toEqual([]);
  });
 }
+
+/* Low-height windows: landscape phones and the effective 720x450 CSS
+   viewport of a 1440x900 desktop at 200% browser zoom. */
+for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])for(const [width,height] of [[568,320],[844,390],[720,450]]){
+ test('short window audit '+instrument+' '+lang+' '+width+'x'+height,async({page})=>{
+  test.setTimeout(60000);
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width,height});await page.goto((instrument==='drums'?'/?instrument=drums':'/bass.html?instrument='+instrument)+'&lang='+lang);
+  const shot=(name,selector)=>capture(page,'short-'+instrument+'-'+lang+'-'+height+'-'+name,selector,width);
+  await shot('training','#training');
+  await page.locator('#libraryBtn').click();
+  const free=instrument==='drums'?'#setup':'#free',start=page.locator(instrument==='drums'?'#start':'#freeStart'),tempo=page.locator(instrument==='drums'?'#bpm':'#freeBpm');
+  await shot('free',free);await expect(start).toBeInViewport({ratio:1});
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect(start).toBeInViewport({ratio:1});await expect(tempo).toBeInViewport({ratio:1});
+  await shot('free-scrolled',free);
+  await page.locator('#soundBtn').click();
+  await expect(page.locator('#close')).toBeInViewport({ratio:1});
+  expect(await page.locator('.shell').evaluate(el=>el.inert)).toBe(true);
+  await shot('sound','#overlay');
+  await page.locator('.dialog').evaluate(el=>el.scrollTop=el.scrollHeight);
+  await expect(page.locator('#close')).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');await expect(page.locator('#overlay')).toBeHidden();
+  expect(await page.locator('.shell').evaluate(el=>el.inert)).toBe(false);
+  await expect(page.locator('#soundBtn')).toBeFocused();
+  await start.click();await expect(page.locator('#playing')).toBeVisible({timeout:60000});
+  await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
+  await shot('playing','#playing');
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
+  await page.locator('#stop').click();await expect(page.locator('#playing')).toBeHidden();
+  await page.locator('#progressBtn').click();await shot('progress','#progress');
+  expect(errors).toEqual([]);
+ });
+}

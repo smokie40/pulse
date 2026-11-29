@@ -235,3 +235,48 @@ body:not(.bass-workspace) #setup.guided-setup .mode-preview .glyph{max-height:44
  #progress .history-row summary>.history-score{grid-column:1/3;text-align:left;grid-row:3}
  #progress #historyAllTime{margin-left:0}
 }
+
+/* Shared free-practice heading and short-window controls. */
+#setup.free-drum-setup .setup-intro,#free.free-workspace .page-intro{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;text-align:left
+}
+#setup #drumFreeMaterial,#free .free-material-select{
+ display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0;max-width:100%;min-width:0
+}
+#setup #drumFreeMaterial h2,#free .free-material-select h2{
+ display:block;font-size:12px;font-weight:500;color:var(--muted);margin:0;line-height:1.4
+}
+#setup #drumFreeMaterial .ensemble-option,#free .free-material-select .ensemble-option{min-height:44px}
+#progress #storageWarning:not(.storage-failed){color:var(--muted)}
+#progress #storageWarning.storage-failed{color:var(--accent)}
+#overlay .dialog-head{align-items:center;gap:12px}
+#overlay .dialog-head h2{margin:0;min-width:0;overflow-wrap:anywhere}
+#overlay .dialog-head .close{margin:0;flex-shrink:0}
+#overlay .dialog-head{padding-bottom:10px}
+html:has(#overlay:not([hidden])){overflow:hidden}
+@media(max-width:800px){
+ #setup.free-drum-setup .setup-intro,#free.free-workspace .page-intro{flex-direction:column;align-items:flex-start;gap:10px}
+ #setup .workspace-back,#setup .setup-back,#planBack,#catalogBack,#labBack{min-height:44px}
+}
+/* Landscape phones and desktop windows reduced by browser zoom. Keep the
+   tempo bar shallow and transport reachable without obstructing the score. */
+@media(max-width:1024px) and (max-height:500px){
+ #setup.free-drum-setup .setup-tempo,body.bass-workspace #free .free-tempo{
+  display:flex;align-items:center;gap:12px;padding:4px 0;min-height:60px;position:sticky;top:0;z-index:7
+ }
+ #setup.free-drum-setup .setup-tempo .tempo,body.bass-workspace #free .free-tempo .tempo{
+  flex:0 0 auto;margin:0;gap:6px;min-width:0
+ }
+ #setup.free-drum-setup .setup-tempo .bpm-box,body.bass-workspace #free .free-tempo .bpm-box{width:82px;min-width:0}
+ #setup.free-drum-setup .setup-tempo .bpm-box input,body.bass-workspace #free .free-tempo .bpm-box input{font-size:36px;line-height:1.1}
+ #setup.free-drum-setup .setup-tempo .round,body.bass-workspace #free .free-tempo .round{width:44px;height:44px;min-width:44px}
+ #setup.free-drum-setup .setup-tempo .tempo-slider,body.bass-workspace #free .free-tempo #freeRange{flex:1;min-width:0;margin:0}
+ body.bass-workspace #free .free-top{display:contents;position:static}
+ #playing .play-actions button{flex-direction:row;min-height:48px;font-size:13px;gap:6px}
+ #playing .play-actions{margin:0}
+ .top:has(.instrument-control) .tools .icon-btn{width:44px;height:44px;flex-shrink:0}
+ .top:has(.instrument-control) .main-nav button{min-height:44px;min-width:44px}
+ .top .instrument-choice{min-height:44px}
+ #homeLogo{min-height:44px}
+ #overlay .dialog{max-height:calc(100dvh - 24px)}
+}

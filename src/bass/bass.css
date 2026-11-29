@@ -14,8 +14,6 @@
 .bass-workspace .setup-rhythm #modeHint{font-size:12px}
 .bass-workspace .bass-ratings{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .bass-workspace .bass-ratings button[aria-pressed=true]{color:var(--accent);text-decoration:underline}
-.bass-workspace .bass-history-row{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
-.bass-workspace .bass-history-row span:not(:first-child){color:var(--muted)}
 .bass-workspace .dialog .bass-dialog-group{font-size:12px;color:var(--muted);margin-top:12px}
 .bass-workspace .dialog{max-height:85dvh;overflow:auto}
 .bass-workspace .dialog select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;padding:9px;border-radius:5px}
@@ -23,7 +21,7 @@
 .bass-workspace #homeArt .bass-tab{width:100%;min-width:0;font-size:12px}
 .bass-workspace #homeArt .bass-tab>span{min-height:15px}
 .bass-workspace #homeArt .bass-tab .count,.bass-workspace #homeArt .bass-tab .rest{display:none}
-.bass-workspace #error,#storageWarning{color:var(--accent)}
+.bass-workspace #error{color:var(--accent)}
 
 .bass-tab .accent-mark{font-size:16px;color:var(--accent);font-weight:750;min-height:17px}.bass-tab .accent-mark.active{background:transparent;border:0}
 
@@ -120,7 +118,7 @@
 
 /* Score-first preparation. A selected phrase takes priority over parameters. */
 .bass-workspace #free .page-intro{margin-bottom:12px;align-items:center}
-#free .free-material-select h2{display:none}
+#free .free-material-select h2{display:block}
 #free .free-material-select{max-width:55%}
 #free #freePattern{max-width:100%;overflow-wrap:anywhere}
 #freePatternDetail{padding:10px 0 8px;margin-bottom:10px}

@@ -43,6 +43,7 @@ export function createBassProgress({$,getState,t,name,accompanimentName,renderSk
    row.append(summary,detail);root.append(row);
   }
   $('historyMore').hidden=visible.length<=8;$('historyMore').textContent=(expanded?l('Свернуть','Show less'):l('Показать все','Show all'))+' ('+visible.length+')';
+  $('storageWarning').classList.toggle('storage-failed',storageFailed);
   $('storageWarning').textContent=storageFailed?t('storageError'):l('История хранится в этом браузере: до 200 последних сессий бас-гитары.','History is stored in this browser: up to 200 most recent bass sessions.');
  }
  $('progressRange').onclick=e=>{const b=e.target.closest('[data-days]');if(b){days=Number(b.dataset.days);expanded=false;render();}};
