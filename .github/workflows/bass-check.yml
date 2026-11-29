@@ -40,3 +40,29 @@ jobs:
           path: test-results/screen-audit/
           if-no-files-found: warn
           retention-days: 7
+
+  browser-compatibility:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e -- e2e/browser-compatibility.spec.js
+        env:
+          REPETT_TEST_BROWSER: ${{ matrix.browser }}
+      - name: Retain compatibility screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-compatibility-${{ matrix.browser }}
+          path: test-results/browser-compatibility/
+          if-no-files-found: warn
+          retention-days: 7

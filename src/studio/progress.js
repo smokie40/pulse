@@ -1,4 +1,4 @@
-import {createHistoryFilter} from './history-filter.js';
+import {createHistoryFilter,sessionCategory} from './history-filter.js';
 import {practiceObservations} from './progress-observations.js';
 import {currentModelHistory} from '../storage.js';
 import {progressOverview,periodHistory,practiceSummary} from '../analytics';
@@ -43,8 +43,8 @@ function renderProgress(){
  $('activityGraph').innerHTML=activityChart(p.activity);
  const rows=periodHistory(historyData,localDay(),progressDays);renderObservations(rows);const historyRows=historyFilter.apply(rows,historyData);historyFilter.render(rows,historyData);
  let split=$('drumActivitySplit');if(!split){split=document.createElement('div');split.id='drumActivitySplit';split.className='activity-split';$('practiceTotals').append(split);}
- const kinds=[['free',lang==='ru'?'Свободная игра':'Free playing'],['training',lang==='ru'?'Тренировки':'Training'],['legacy',lang==='ru'?'Прежние записи':'Earlier records']];
- const totals=kinds.map(([kind,label])=>({label,seconds:rows.filter(r=>kind==='free'?r.kind==='free':kind==='training'?['exercise','plan'].includes(r.kind):!r.kind).reduce((n,r)=>n+r.seconds,0)}));
+ const kinds=[['free',lang==='ru'?'Свободная практика':'Free practice'],['training',lang==='ru'?'Тренировки':'Training'],['legacy',lang==='ru'?'Прежние записи':'Earlier records']];
+ const totals=kinds.map(([kind,label])=>({label,seconds:rows.filter(r=>sessionCategory(r)===kind).reduce((n,r)=>n+r.seconds,0)}));
  split.innerHTML=totals.filter(x=>x.seconds>0).map(x=>'<div><span>'+x.label+'</span><strong>'+fmt(x.seconds)+'</strong></div>').join('');split.hidden=!totals.some(x=>x.seconds>0);
  $('progressPattern').innerHTML=stickings.map((r,i)=>'<option value="'+r+'" '+(r===progressRudiment?'selected':'')+'>'+patternNames()[i]+'</option>').join('');
  $('progressSub').innerHTML=subdivisions.map((n,i)=>'<option value="'+n+'" '+(n===progressSub?'selected':'')+'>'+t('notes')[i]+'</option>').join('');

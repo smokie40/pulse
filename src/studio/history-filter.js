@@ -1,8 +1,10 @@
+// Use the same mutually exclusive classification for totals and history.
+export const sessionCategory=x=>x.kind==='free'?'free':['exercise','plan','training'].includes(x.kind)||x.route?'training':'legacy';
 // History-only filter. Totals and skill assessments remain independent.
 export function createHistoryFilter({$,getLang,onChange}){
  let kind='all',allTime=false;
  const root=document.createElement('div');root.id='historyFilter';root.className='history-filter';root.setAttribute('role','group');$('historyRows').before(root);
- const category=x=>x.kind==='free'?'free':['exercise','plan','training'].includes(x.kind)||x.route?'training':'legacy';
+ const category=sessionCategory;
  function source(rows,all){return allTime?all:rows;}
  function apply(rows,all=rows){const records=source(rows,all);return kind==='all'?records:records.filter(x=>category(x)===kind);}
  function render(rows,all=rows){

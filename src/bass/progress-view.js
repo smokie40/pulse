@@ -1,4 +1,4 @@
-import {createHistoryFilter} from '../studio/history-filter.js';
+import {createHistoryFilter,sessionCategory} from '../studio/history-filter.js';
 import {practiceSummary,periodHistory} from '../analytics';
 import {renderActivityChart} from '../studio-charts.js';
 import {localDay,fmt} from '../studio-state.js';
@@ -19,7 +19,7 @@ export function createBassProgress({$,getState,t,name,accompanimentName,renderSk
   for(const b of $('progressRange').querySelectorAll('button')){b.querySelector('span').textContent=l('дн.','d');b.setAttribute('aria-pressed',String(Number(b.dataset.days)===days));}
   const split=$('bassActivitySplit');split.replaceChildren();
   for(const [kind,label] of [['free',l('Свободная практика','Free practice')],['training',l('Тренировки','Training')],['legacy',l('Прежние записи','Earlier records')]]){
-   const seconds=rows.filter(x=>kind==='free'?x.kind==='free':kind==='training'?x.kind==='exercise'||x.kind==='plan'||x.route:!x.kind&&!x.route).reduce((n,x)=>n+x.seconds,0);
+   const seconds=rows.filter(x=>sessionCategory(x)===kind).reduce((n,x)=>n+x.seconds,0);
    if(!seconds)continue;const row=el('div');row.append(el('span',label),el('strong',fmt(seconds)));split.append(row);
   }
   split.hidden=!split.children.length;
