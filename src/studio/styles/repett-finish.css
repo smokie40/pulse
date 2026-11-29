@@ -37,12 +37,7 @@ body:not(.bass-workspace) #dailyPlan .plan-controls{display:grid;grid-template-c
 body:not(.bass-workspace) #dailyPlan .plan-context{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);min-width:0}
 body:not(.bass-workspace) #dailyPlan #planLength{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:4px}
 body:not(.bass-workspace) #dailyPlan #starterTempo:not([hidden]){min-height:42px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:4px;text-align:left}
-body:not(.bass-workspace) #playing .live-readout strong{font-size:clamp(40px,5vw,60px);letter-spacing:-.045em}
-body:not(.bass-workspace) #playing .play-stage{margin-top:10px}
-body:not(.bass-workspace) #playing .play-metrics strong{font-size:clamp(32px,4vw,48px)}
-body:not(.bass-workspace) #playing .live-tempo-panel{padding:4px 0}
 body:not(.bass-workspace) #playing .score svg.staff{max-height:240px}
-body:not(.bass-workspace) #playing .play-metrics{margin:6px auto 12px;padding-bottom:10px}
 #results .result-actions{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;gap:8px;margin:16px 0 20px}
 #results .result-actions>button:not([hidden]){flex:1 1 180px;min-width:0;min-height:44px;max-width:none;margin:0;padding:10px 12px;text-align:center;border-radius:4px}
 #results .result-actions>.text-action:not([hidden]){border:1px solid var(--line);color:var(--ink)}
@@ -95,4 +90,31 @@ body:not(.bass-workspace) #dailyPlan .plan-context>label{align-content:end}
  body:not(.bass-workspace) #dailyPlan .plan-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
  body:not(.bass-workspace) #dailyPlan .plan-controls:has([data-field=starterTempo][hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
  body:not(.bass-workspace) #dailyPlan [data-field=starterTempo]{grid-column:2;grid-row:1}
+}
+
+/* Shared performance transport. The score itself remains instrument-specific. */
+#playing .play-stage{max-width:1080px;margin-top:10px}
+#playing .live-metrics{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr) minmax(100px,1fr);gap:12px;align-items:center;padding:12px 0}
+#playing .live-metrics .live-readout{display:flex;position:static;min-width:0;justify-content:flex-start;align-items:baseline;gap:6px;grid-column:auto;grid-row:auto}
+#playing .live-metrics .live-readout strong{font-size:clamp(34px,4.6vw,58px);letter-spacing:-.045em}
+#playing .live-metrics .time-left{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0}
+#playing .live-metrics .time-left strong{font-size:clamp(32px,4.5vw,52px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#playing .live-metrics .time-left span{font-size:12px;color:var(--muted)}
+#playing .live-metrics #beatLights:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:none}
+#playing .live-metrics #beatLights i{width:40px;height:40px;font-size:16px}
+#playing.free-performance .live-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#playing.free-performance .live-metrics #beatLights{display:none}
+#playing .live-adjust{display:flex;justify-content:flex-start;align-items:center;gap:12px;padding-bottom:12px}
+#playing .live-adjust .live-tempo-panel{width:min(280px,100%);padding:0;margin:0}
+#playing .live-adjust .live-tempo-row{grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;max-width:none;margin:0}
+#playing .live-adjust .live-tempo-row .round{width:44px;height:44px;font-size:20px}
+#playing .live-adjust #liveTempoHint{font-size:12px;margin:0}
+#playing.tempo-locked .live-adjust .live-tempo-panel{display:none}
+#playing.is-silent .live-metrics,#playing.is-silent .live-adjust{visibility:hidden}
+@media(max-width:760px){
+ #playing .live-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ #playing .live-metrics #beatLights{grid-row:2;grid-column:1/-1}
+ #playing .live-metrics .time-left{grid-column:2;grid-row:1;gap:5px}
+ #playing .live-metrics #beatLights i{width:34px;height:34px}
+ #playing .live-adjust{flex-wrap:wrap}
 }
