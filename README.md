@@ -10,6 +10,10 @@ Browser-based practice studio for drummers and four-/five-string bassists. JavaS
 
 These documents define planned work, not a claim that every feature is shipped. Existing release notes below describe historical implementation.
 
+## RC30 acceptance
+
+See [RC30 acceptance report](docs/RC30_ACCEPTANCE.md) for the verified changes, browser matrix, test evidence and remaining device-specific checks.
+
 ## Run locally
 
 ```sh
