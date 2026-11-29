@@ -30,8 +30,9 @@ export function createNavigation({plans,present,loadPlanStep,restoreFree=()=>{}}
  }
  function backFromPractice(fromResults=false){
   if(plans.active?.probe){const fromProgress=plans.active.fromProgress;plans.leave();showPage(fromProgress?'progress':'training');}
-  else if(fromResults)showPage('training',true);
-  else if(plans.active)showPage('training',true);else if(practiceOrigin==='exercise')showPage('library');else showPage('training');
+  else if(plans.active)showPage('training',true);
+  else if(practiceOrigin==='exercise')showPage('library');
+  else if(fromResults)openFree();else showPage('training');
  }
  function showLab(){clearGuide();showPage('lab');}
  return {openFree,openExercise,get practiceOrigin(){return practiceOrigin;},get page(){return page;},get trainingDetail(){return trainingDetail;},get guidePurpose(){return guidePurpose;},get guideReturnSetup(){return guideReturnSetup;},get guideReturnProgress(){return guideReturnProgress;},get guideProbeContext(){return guideProbeContext;},setGuideReturnProgress:value=>{guideReturnProgress=value;},clearGuide,showPage,openGuide,returnFromGuide,backFromPractice,showLab};
