@@ -11,29 +11,29 @@ export function lessonArt(exercise,strings,mode='steady',backing=null){
  const sub=['burst','morph'].includes(mode)?2:exercise.sub;
  const {part,slots:allSlots}=bassMaterial(exercise,strings,{mode,sub});
  const slots=allSlots.slice(0,exercise.beats*sub),length=barTicks(part.meter);
- const height= strings*12+12;
- const lines=Array.from({length:strings},(_,i)=>'<path d="M14 '+(10+i*12)+'H240" stroke="currentColor" opacity=".22"/>').join('');
- const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(13+i*12)+'" font-size="9" fill="currentColor" opacity=".65">'+n+'</text>').join('');
- const dx=226/slots.length;
+ const height=strings*14+17;const width=340,left=22,right=334;
+ const lines=Array.from({length:strings},(_,i)=>'<path d="M'+left+' '+(12+i*14)+'H'+right+'" stroke="currentColor" opacity=".38"/>').join('');
+ const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(16+i*14)+'" font-size="11" fill="currentColor" opacity=".8">'+n+'</text>').join('');
+ const dx=(right-left)/slots.length;
  const notes=slots.map((slot,i)=>{
-  if(slot.kind==='attack'){const x=14+(i+.5)*dx,y=10+(strings-1-slot.event.string)*12;return '<text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="'+Math.min(11,dx*.9)+'" font-weight="600" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
-  const x=14+(i+.5)*dx;
-  if(slot.kind==='hold'){const y=10+(strings-1-slot.event.string)*12;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
-  return '<text x="'+x+'" y="'+(height-2)+'" text-anchor="middle" font-size="8" fill="currentColor" opacity=".6">×</text>';
+  if(slot.kind==='attack'){const x=left+(i+.5)*dx,y=12+(strings-1-slot.event.string)*14;return '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="'+Math.min(14,dx*.85)+'" font-weight="600" stroke="var(--score-bg,var(--bg))" stroke-width="4" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
+  const x=left+(i+.5)*dx;
+  if(slot.kind==='hold'){const y=12+(strings-1-slot.event.string)*14;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
+  return '<text x="'+x+'" y="'+(height-2)+'" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">×</text>';
  }).join('');
- const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick'&&e.tick<length).map(e=>'<circle cx="'+(14+e.tick/length*226+dx/2)+'" cy="'+(height+6)+'" r="2" fill="var(--accent)"/>').join(''):'';
- return '<svg viewBox="0 0 242 '+(height+(backing?13:0))+'" aria-hidden="true">'+lines+names+notes+kicks+(part.bars>1?'<text x="240" y="'+(height-2)+'" text-anchor="end" font-size="8" fill="currentColor" opacity=".7">1/'+part.bars+'</text>':'')+'</svg>';
+ const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick'&&e.tick<length).map(e=>'<circle cx="'+(left+e.tick/length*(right-left)+dx/2)+'" cy="'+(height+6)+'" r="2.5" fill="var(--accent)"/>').join(''):'';
+ return '<svg class="lesson-score" viewBox="0 0 '+width+' '+(height+(backing?13:0))+'" aria-hidden="true">'+lines+names+notes+kicks+(part.bars>1?'<text x="334" y="'+(height-2)+'" text-anchor="end" font-size="8" fill="currentColor" opacity=".7">1/'+part.bars+'</text>':'')+'</svg>';
 }
 export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,onBack}){
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
- $('planBack').textContent=l('← Направления','← Directions');$('planBack').onclick=onBack;
+ $('planBack').textContent=l('← К направлениям','← Directions');$('planBack').onclick=onBack;
  $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
- $('planLengthText').textContent=plan.minutes+' '+l('мин','min');$('planLength').disabled=locked;
+ $('planLength').setAttribute('aria-label',l('Продолжительность занятия','Lesson duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));$('planLengthText').textContent=plan.minutes+' '+l('мин','min');$('planLength').disabled=locked;
  $('planLength').onclick=()=>onChange('minutes',lessonLengths);
  const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):'');
- $('planPattern').previousElementSibling.textContent=l('Начать с','Start with');
+ $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
  $('planPattern').textContent=focusLabel(stages[draft.focus])+' ⌄';
  $('planPattern').disabled=locked;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
  $('planSub').previousElementSibling.textContent=l('Техника','Technique');
@@ -48,7 +48,7 @@ export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,
  }).join('');
  $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить занятие','Resume lesson'):l('Начать занятие','Start lesson');$('beginPlan').onclick=onStart;
  $('planBasis').textContent=done?plan.results.length+' / '+plan.items.length+' · '+l('Самооценки сохранены','Self-ratings saved'):l('После каждого этапа — самооценка.','Self-rate each stage.');
- $('chooseDirection').textContent=l('Изменить направление','Change direction')+' ↗';$('chooseDirection').onclick=onBack;
+ $('chooseDirection').hidden=true;
  $('cancelPlan').hidden=!locked||done;$('cancelPlan').textContent=l('Завершить план','End lesson');$('cancelPlan').onclick=onCancel;
 }
 export function renderSkillProgress({$,strings,history,lang}){

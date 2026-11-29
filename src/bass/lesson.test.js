@@ -13,7 +13,7 @@ describe('guided bass lesson journey',()=>{
     const plan=makeLesson({route,strings,focus,minutes,bank,bpm:option.bpm});
     expect(plan.items[0].exercise).toBe(option.exercise);
     expect(plan.items.reduce((n,s)=>n+s.seconds,0)).toBe(minutes*60);
-    expect(plan.items.every(s=>supportsMode(getExercise(s.exercise,strings),s.mode)&&s.seconds>0)).toBe(true);
+    expect(plan.items.every(s=>supportsMode(getExercise(s.exercise,strings),s.mode)&&s.seconds>0&&s.seconds%15===0)).toBe(true);
     expect(restoreLesson(JSON.parse(JSON.stringify(plan)),strings)).toEqual(plan);
    }
   }
@@ -36,3 +36,4 @@ describe('guided bass lesson journey',()=>{
   expect(progress.done).toEqual([false,false,true,false]);expect(progress.passed).toBe(1);
  });
 });
+it('preserves an existing v1 checkpoint with non-rounded durations',()=>{const old=makeLesson({...lessonDraft('groove',5,[]),version:1});expect(old.version).toBe(1);expect(restoreLesson(old,5)).toEqual(old);expect(makeLesson(lessonDraft('groove',5,[])).items.every(s=>s.seconds%15===0)).toBe(true);});

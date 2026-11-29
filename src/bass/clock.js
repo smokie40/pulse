@@ -9,8 +9,8 @@ export function createClock(onFrame,onEnd,onError){
  async function start(options,onLoading=()=>{}){
   const {exercise,bpm,seconds,volume,subClick,mode='steady',sound=defaults.sound,countIn=1,audibleBars=2,silentBars=2,ladderStep=5,ladderMax=180}=options;
   const beats=exercise?.beats??options.beats,sub=exercise?.sub??options.sub;
-  stop();const token=epoch,e=new PulseEngine();engine=e;const current={exercise,bpm,seconds,clickVolume:volume,abort:new AbortController(),sound:null};run=current;try{
-   if(options.referenceVolume||options.drumVolume){onLoading(true);const prepared=await preparePracticeSound(e,{...options,mode},current.abort.signal);if(token!==epoch){prepared?.dispose();return false;}current.sound=prepared;}
+  stop();const token=epoch,e=new PulseEngine();engine=e;const current={exercise,bpm,seconds,clickVolume:volume,masterVolume:options.masterVolume??100,abort:new AbortController(),sound:null};run=current;try{
+   if(options.referenceVolume||options.drumVolume||options.referenceEnabled||options.accompanimentEnabled){onLoading(true);const prepared=await preparePracticeSound(e,{...options,mode},current.abort.signal);if(token!==epoch){prepared?.dispose();return false;}current.sound=prepared;}
    onLoading(false);
    await e.start({...defaults,bpm,beats,sub,minutes:seconds/60,volume:Math.round(volume*(options.masterVolume??100)),clickSub:subClick,mode,sound,countIn,audibleBars,silentBars,ladderStep,ladderMax,accentSteps:beats===7?[0,2,4]:undefined},current.sound?.layer);
    if(token!==epoch){e.stop();if(e.ctx&&e.ctx.state!=='closed')void e.ctx.close().catch(()=>{});return false;}
@@ -24,7 +24,10 @@ export function createClock(onFrame,onEnd,onError){
  function finish(){if(!engine||!run){stop();return;}if(!engine.active){stop();onEnd(0,false);return;}const elapsed=engine.snapshot().elapsed;stop();onEnd(elapsed,false);}
  function setTempo(bpm){return !!engine?.setLiveTempo(bpm);}
  function setVolume(volume){if(engine?.cfg)engine.configureSound({...engine.cfg,volume});}
- function setMaster(volume){if(engine?.cfg&&run){engine.configureSound({...engine.cfg,volume:Math.round(run.clickVolume*volume)});run.sound?.setMaster(volume);}}
+ function setClick(value){if(engine?.cfg&&run){run.clickVolume=value/100;engine.configureSound({...engine.cfg,volume:Math.round(run.clickVolume*run.masterVolume)});}}
+ function setReference(value){run?.sound?.setReference(value);}
+ function setDrums(value){run?.sound?.setDrums(value);}
+ function setMaster(volume){if(engine?.cfg&&run){run.masterVolume=volume;engine.configureSound({...engine.cfg,volume:Math.round(run.clickVolume*volume)});run.sound?.setMaster(volume);}}
  async function togglePause(){return engine?engine.togglePause():false;}
- return {start,finish,stop,setTempo,setVolume,setMaster,togglePause,get paused(){return !!engine?.paused;}};
+ return {start,finish,stop,setTempo,setVolume,setMaster,setClick,setDrums,setReference,togglePause,get paused(){return !!engine?.paused;}};
 }

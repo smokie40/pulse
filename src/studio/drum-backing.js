@@ -13,7 +13,7 @@ export function createDrumBacking(){
  let enabled=false,feet=false,volume=65;
  return {
   get enabled(){return enabled;},set enabled(value){enabled=!!value;if(!enabled)feet=false;},
-  get volume(){return volume;},set volume(v){volume=Math.max(1,Math.min(100,Number(v)||65));},
+  get volume(){return volume;},set volume(v){volume=Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):65;},
   get feet(){return feet;},set feet(value){feet=!!value;if(feet)enabled=true;},
   async prepare(engine,signal){
    await engine.init();signal.throwIfAborted();

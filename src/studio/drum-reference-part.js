@@ -18,3 +18,7 @@ export function referenceConfig(cfg){
  const bars=mode==='accent'?sub:mode==='burst'?4:mode==='morph'?2*(cfg.morphSequence?.length||4):1;
  return {...cfg,mode,sub,minutes:bars*cfg.beats/cfg.bpm,countIn:0,volume:0,clickSub:false};
 }
+
+export function supportsLiveDrumReference(cfg){
+ return cfg.mode!=='adaptive'&&!!referenceConfig(cfg);
+}

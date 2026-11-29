@@ -285,3 +285,24 @@
 #progress .history-detail p{color:var(--muted);font-size:12px}
 #progress #historyMore{margin-top:12px}
 @media(max-width:600px){#progress .observation-metrics,#progress .observation-trend .observation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#progress .tempo-observation{grid-template-columns:minmax(100px,1fr) minmax(40px,1fr) 48px;gap:8px}#progress .tempo-observation>small:last-child{display:none}#progress .history-row summary{grid-template-columns:minmax(0,1fr) 58px 64px;gap:8px}#progress .history-row summary>span:nth-child(2){display:none}}
+
+/* Shared performance hierarchy: one musical display, concise transport, visible mix. */
+#playing .play-head h1{font-size:clamp(24px,3vw,36px);margin:0 0 6px;letter-spacing:-.035em}
+#playing #liveModeLabel{color:var(--ink);font-size:15px;font-weight:600;margin:0 0 5px}
+#playing #liveBackingLabel{font-size:12px}
+#playing .play-tools{gap:14px;flex-wrap:wrap;justify-content:flex-end}
+#playing.free-performance #beatLights{display:none}
+#playing.free-performance .play-metrics{justify-content:center;margin-block:4px 16px}
+#playing.free-performance .time-left{display:flex;align-items:baseline;gap:10px}
+#playing.free-performance .play-stage{margin-top:14px}
+#playing.free-performance .score{padding:12px 0 8px}
+#playing.free-performance .score .pulse-grid{width:100%;max-height:110px}
+#playing.free-performance .live-feedback{min-height:0;margin-top:10px}
+#playing.free-performance .live-feedback:has(> :only-child[hidden]){display:none}
+#playing.free-performance .play-actions{margin-top:14px}
+#playing .pause-control:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#playing .pause-control:focus:not(:focus-visible){outline:none}
+@media(max-width:760px){#playing .play-tools{justify-content:flex-start}#playing .live-volume{min-width:0;flex:1 1 140px}#playing .play-tools .play-tool{flex:none}#playing.free-performance .play-metrics{margin-block:4px 10px}#playing.free-performance .score{padding-top:6px}#playing #liveBackingLabel{margin-bottom:0}}
+
+/* A three-channel mix must fit the phone without widening the document. */
+@media(max-width:760px){#playing .play-head>div{min-width:0;max-width:100%}#playing .play-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}#playing .live-volume{grid-column:1;grid-template-columns:minmax(84px,auto) minmax(0,1fr) 38px;min-width:0;width:100%}#playing .live-volume input{min-width:0;max-width:100%}#playing .live-volume span{white-space:normal}#playing .play-tool{grid-column:2;grid-row:1;justify-self:end}#playing .score,#playing .staff-container{min-width:0;max-width:100%;box-sizing:border-box}}
