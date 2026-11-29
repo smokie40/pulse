@@ -117,3 +117,60 @@
 #free .free-mix{align-items:center}
 #free .free-mix label{min-width:0}
 @media(max-width:760px){#free .page-intro{align-items:flex-start;flex-direction:column;gap:12px}#free .free-backing:has([data-free-backing=lock]){grid-template-columns:repeat(2,minmax(0,1fr))}#free .free-mix label{min-width:140px}}
+
+/* Score-first preparation. A selected phrase takes priority over parameters. */
+.bass-workspace #free .page-intro{margin-bottom:12px;align-items:center}
+#free .free-material-select h2{display:none}
+#free .free-material-select{max-width:55%}
+#free #freePattern{max-width:100%;overflow-wrap:anywhere}
+#freePatternDetail{padding:10px 0 8px;margin-bottom:10px}
+#freePatternScore,#setupTab{max-width:900px;margin-inline:auto}
+#freePatternDetail .free-pattern-heading{margin-bottom:2px}
+#freePatternDetail .subtle,#setupLegend{font-size:12px}
+#free .free-top{grid-template-columns:minmax(190px,.8fr) minmax(0,1.6fr);gap:24px;padding:6px 0 12px}
+#free .free-tempo .bpm-box input,.bass-workspace #setup .bpm-box input{font-size:clamp(44px,5vw,64px);letter-spacing:-.065em}
+#free .free-tempo .bpm-box,.bass-workspace #setup .bpm-box{width:112px;min-width:0}
+#free .free-tempo .round,.bass-workspace #setup .tempo .round{width:34px;height:34px;font-size:22px;flex-shrink:0}
+#free .free-tempo .tempo{gap:10px;justify-content:center;margin:0 0 5px}
+#free .free-params{gap:6px 12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#free .free-param button{min-height:36px;font-size:13px;padding:7px 9px}
+#free .free-section{padding:10px 0}
+#free .free-section-head{margin:0 0 5px}
+#free .free-mode,#free .free-backing-choice{padding:8px 10px;gap:3px}
+#free .free-mode svg,#free .free-backing-choice svg{height:39px}
+#free .free-mode span,#free .free-backing-choice span{font-size:13px}
+#free .free-mix{display:block;margin:12px 0 0}
+#free .free-mix .mix-channel{min-width:0;display:grid;gap:6px 10px}
+#free .free-mix .mix-channel input{width:100%}
+#freeSubClick{margin-top:10px}
+#free .free-actions{position:sticky;bottom:0;z-index:3;background:#131416;border-top:1px solid var(--line);padding:10px 0;min-height:60px;display:flex;justify-content:space-between}
+#free .free-actions p:empty{display:none}
+#free .free-actions .workspace-action-buttons{margin-left:auto}
+#free .free-actions .primary{margin:0}
+.bass-workspace #setup .setup-intro{margin-bottom:14px}
+.bass-workspace #setup .setup-intro .stage-cue{margin:8px 0 0;color:var(--muted);line-height:1.5;font-size:14px}
+.bass-workspace #setup .score{margin-top:0;padding:10px 0}
+.bass-workspace #setup .setup-parameters,.bass-workspace #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:minmax(160px,.8fr) minmax(0,1.6fr);gap:18px;padding:12px 0}
+.bass-workspace #setup .setup-tempo{padding:0 14px 0 0}
+.bass-workspace #setup .tempo{margin:0 auto 6px;gap:10px}
+.bass-workspace #setup .tempo-slider{margin:0 auto}
+.bass-workspace #setup.guided-setup .setup-rhythm,.bass-workspace #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-rhythm{display:flex}
+.bass-workspace #setup.guided-setup .setup-tempo .tempo{justify-content:flex-start}
+.bass-workspace #setup.guided-setup .score-head{display:flex;justify-content:space-between}
+.bass-workspace #setup .ensemble-controls{padding:10px 0;align-items:center}
+.bass-workspace #setup .ensemble-controls .ensemble-select{flex:0 1 auto}
+.fixed-backing{font-size:14px;color:var(--ink)}
+.setup-mix{padding:12px 0;border-bottom:1px solid var(--line)}
+.guide-mix-note{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}
+.bass-workspace #setup .action-area{display:flex;flex-wrap:wrap;justify-content:space-between;position:sticky;bottom:0;background:#131416;z-index:3;padding:10px 0}
+.bass-workspace #setup .action-area #error:empty{display:none}
+.bass-workspace #setup .workspace-action-buttons{margin-left:auto}
+.bass-workspace #setup .workspace-action-buttons #start{min-width:200px;width:auto;margin:0}
+.bass-workspace #dailySteps .bass-plan-step{padding:7px 0;gap:12px}
+.bass-workspace #dailySteps .bass-plan-step .step-score svg{max-height:84px}
+.bass-workspace #dailySteps .bass-plan-step .step-objective{color:var(--ink);font-size:13px;margin:4px 0}
+.bass-workspace #dailySteps .bass-plan-step .step-backing{font-size:11px;margin:2px 0}
+.bass-workspace #dailyPlan .plan-controls{margin-top:12px}
+.bass-workspace #dailyPlan .plan-choice,.bass-workspace #dailyPlan #planLength{min-height:38px}
+.bass-workspace #dailyPlan #dailySteps{margin-top:12px}
+@media(max-width:800px){#free .free-material-select{max-width:100%}#free .free-top{grid-template-columns:1fr;gap:10px}#free .free-params{grid-template-columns:repeat(2,minmax(0,1fr))}#free .free-actions .workspace-action-buttons{margin:0}#free .free-actions{flex-wrap:wrap}.bass-workspace #setup .setup-parameters,.bass-workspace #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:1fr;gap:10px}.bass-workspace #setup .setup-tempo{border:0;padding:0}.bass-workspace #setup .workspace-action-buttons #start{min-width:0;flex:1}.bass-workspace #setup.guided-setup .setup-tempo .tempo{justify-content:center}}
