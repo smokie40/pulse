@@ -93,6 +93,7 @@ document.addEventListener('pointerdown',e=>{if(drumReference.active&&!referenceB
 document.addEventListener('keydown',e=>{if(drumReference.active&&e.target!==referenceButton)drumReference.stop();},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drumReference.stop();});
 window.addEventListener('pagehide',()=>drumReference.stop());
+window.addEventListener('beforeunload',event=>{if(runtime.active||runtime.starting){event.preventDefault();event.returnValue='';}});
 
 const clickMix=document.createElement('label');clickMix.className='drum-click-mix';clickMix.innerHTML='<span id="drumClickLabel"></span><input id="drumClickLevel" type="range" min="0" max="100"><output id="drumClickValue"></output>';scoreActions.insertBefore(clickMix,referenceButton);
 $('drumClickLevel').oninput=e=>{drumReference.stop();const value=Number(e.target.value);practice.patch({volume:value});engine.configureSound(config());microphone.reset();persist();$('drumClickValue').textContent=value+'%';};
@@ -147,7 +148,7 @@ function render(){
  $('homeLogo').title=$('homeLogo').ariaLabel=homeLabel;
  $('homeLogo').disabled=runtime.active||runtime.starting||microphone.busy||microphone.connecting;
  $('catalogBack').textContent=lang==='ru'?'К тренировкам':'Back to training';
- $('labBack').textContent=lang==='ru'?'К тренировкам':'Back to training';
+ $('labBack').textContent=lang==='ru'?'Назад':'Back';
  $('labBack').hidden=!!navigation.guidePurpose;
  $('labBack').disabled=runtime.active||runtime.starting||microphone.busy||microphone.connecting;
  renderInstrument($('instrumentSelect'),'drums',lang);setInstrumentDisabled($('instrumentSelect'),runtime.active||runtime.starting||microphone.busy||microphone.connecting);
@@ -165,7 +166,7 @@ function render(){
 $('libraryBtn').onclick=openFree;
 $('exerciseLibrary').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;navigation.openExercise(()=>{drumBacking.enabled=false;practice.patch({mode:b.dataset.mode});})};
 $('repeatPractice').onclick=()=>{if(!runtime.session)return;if(plans.active&&runtime.session.planRef===plans.active&&!runtime.session.completed){loadPlanStep(false);return;}plans.leave();practice.apply(runtime.session.cfg);showPage('setup');};$('otherExercise').onclick=()=>{if(runtime.session?.origin==='free')openFree();else showPage('library');};$('adjustPractice').onclick=()=>{plans.leave();if(runtime.session)practice.apply(runtime.session.cfg);showPage('setup')};
-$('trainingBtn').onclick=()=>showPage('training');$('homeLogo').onclick=$('catalogBack').onclick=$('labBack').onclick=()=>{if(runtime.active||runtime.starting||microphone.busy||microphone.connecting)return;showPage('training');};$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('progressPractice').onclick=openFree;
+$('trainingBtn').onclick=()=>showPage('training');$('homeLogo').onclick=$('catalogBack').onclick=()=>{if(runtime.active||runtime.starting||microphone.busy||microphone.connecting)return;showPage('training');};$('progressBtn').onclick=()=>showPage('progress');$('labBtn').onclick=navigation.showLab;$('labBack').onclick=()=>{if(!runtime.active&&!runtime.starting&&!microphone.busy&&!microphone.connecting)navigation.backFromLab();};$('progressPractice').onclick=openFree;
 $('stageBack').onclick=()=>navigation.backFromPractice();
 $('start').onclick=start;$('stop').onclick=playback.finish;$('pause').onclick=playback.togglePause;
 ['ru','en'].forEach(l=>$(l).onclick=()=>{lang=l;render();});
