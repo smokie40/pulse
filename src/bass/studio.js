@@ -13,6 +13,7 @@ import {mountBassWorkspace} from './workspace-template.js';
 import {rememberInstrument,instrumentUrl,renderInstrument,bindInstrument,setInstrumentDisabled} from '../studio/instrument-nav.js';
 import {createScreenAids} from '../studio/play-controls.js';
 import {createDialog} from '../studio/dialog.js';
+import {createBrowserNavigation} from '../studio/browser-navigation.js';
 import {notesIcon} from '../studio-notation.js';
 import {translations} from '../studio-i18n.js';
 import {translate} from '../i18n';
@@ -34,7 +35,8 @@ const t=k=>words[lang][k]??translations[lang][k]??translate(lang,k),name=e=>e[la
 function save(){try{localStorage.setItem(key,JSON.stringify(history));}catch{storageFailed=true;}renderHistory();}
 function setTempo(value){preview?.stop();const parsed=Number(value),bpm=Math.max(30,Math.min(300,Math.round(Number.isFinite(parsed)&&value!==''?parsed:exercise.bpm)));$('bpm').value=bpm;$('bpmRange').value=bpm;$('bpmRange').style.setProperty('--fill',((bpm-30)/270*100)+'%');return bpm;}
 
-const {open:dialog,close:closeDialog}=createDialog($);
+let browserNav=null;
+const {open:dialog,close:closeDialog}=createDialog($,{onOpen:()=>browserNav?.modalOpened(),onClose:()=>browserNav?.modalClosed()});
 let backingPreviewState='idle';
 const backingPreview=createClock(({step,sub,bar})=>{if(backingPreviewState==='loading')setBackingPreviewState('playing');const e=freeExercise();if(!e||screen!=='free'||step<0)return;const mode=previewMode();const score=$('freePatternScore');if(score.dataset.previewSub!==String(sub)||mode==='accent'&&score.dataset.previewBar!==String(bar)){renderTab('freePatternScore',e,bar,sub,mode,freeConfig);score.dataset.previewSub=sub;score.dataset.previewBar=bar;}score.querySelectorAll('.active').forEach(n=>n.classList.remove('active'));score.querySelectorAll('[data-step="'+step+'"]').forEach(n=>n.classList.add('active'));},()=>setBackingPreviewState('idle'),()=>{setBackingPreviewState('idle');if(screen==='free')$('freeError').textContent=labels('Не удалось загрузить образец. Попробуй ещё раз.','Could not load the preview. Try again.');});
 const previewMode=()=>['accent','burst','morph'].includes(freeConfig.mode)?freeConfig.mode:'steady';
@@ -83,7 +85,7 @@ const oneNote=repeatedNote;
 const compatible=()=>list().filter(e=>supportsMode(e,config.mode));
 function show(id){if(id!=='free')stopBackingPreview();if(id!=='setup')preview?.stop();if(['library','training','progress','free'].includes(id))leaveGuided();if(id==='library'||id==='progress'||id==='free'){draft=null;completedLesson=null;}screen=id;for(const p of ['training','library','free','setup','playing','results','progress'])$(p).hidden=p!==id;
  document.body.classList.toggle('performing',id==='playing');for(const [button,target] of [['trainingBtn','training'],['libraryBtn','library'],['progressBtn','progress']]){$(button).disabled=id==='playing';$(button).setAttribute('aria-current',id===target&&id!=='library'||id==='library'&&target==='training'||id==='free'&&target==='library'||['setup','playing','results'].includes(id)&&target===((session?.kind==='free'||id==='results'&&lastResult?.kind==='free')?'library':'training')?'page':'false');}
- setInstrumentDisabled($('instrumentSelect'),id==='playing');$('homeLogo').disabled=id==='playing'||starting||!!session;for(const button of ['soundBtn','settingsBtn'])$(button).disabled=id==='playing';window.scrollTo(0,0);if(id==='training'&&draft)renderPlan();if(id==='free')renderFree();}
+ setInstrumentDisabled($('instrumentSelect'),id==='playing');$('homeLogo').disabled=id==='playing'||starting||!!session;for(const button of ['soundBtn','settingsBtn'])$(button).disabled=id==='playing';window.scrollTo(0,0);if(id==='training'&&draft)renderPlan();if(id==='free')renderFree();browserNav?.sync();}
 function formatTime(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function cell(parent,value,cls,step){const span=document.createElement('span');span.className=cls;if(step!==undefined)span.dataset.step=step;if(value!==null){if(cls==='cell'){const b=document.createElement('b');b.textContent=value;span.append(b);}else span.textContent=value;}parent.append(span);}
 // All rows use the same subdivision columns and preserve fractional hit offsets.
@@ -137,7 +139,7 @@ function renderSetup(){
  $('choices').replaceChildren();$('choices').hidden=!!guided||!oneNote(exercise)||variableMode(config.mode);$('modePreview').hidden=config.mode==='steady';$('modeHint').textContent=variableMode(config.mode)?t(config.mode+'Hint'):config.mode==='steady'?'':modeInstruction(config.mode,lang);
  const choices=oneNote(exercise)&&!variableMode(config.mode)?[...new Set(compatible().filter(e=>oneNote(e)&&e.notes[0].string===exercise.notes[0].string&&e.notes[0].fret===exercise.notes[0].fret).map(e=>e.sub))].sort((a,b)=>a-b):[variableMode(config.mode)?2:exercise.sub];
  for(const n of choices){const b=document.createElement('button');b.className='sub-choice'+(n===(variableMode(config.mode)?2:exercise.sub)?' active':'');b.innerHTML=notesIcon(n);const span=document.createElement('span');span.textContent=({1:labels('Четверти','Quarters'),2:labels('Восьмые','Eighths'),3:labels('Триоли','Triplets'),4:labels('16-е','16ths'),6:labels('Секстоли','Sextuplets')})[n]??String(n);b.append(span);b.disabled=!!guided||choices.length===1;b.onclick=()=>{const candidates=list().filter(e=>oneNote(e)&&e.notes[0].string===exercise.notes[0].string&&e.notes[0].fret===exercise.notes[0].fret&&e.sub===n);if(candidates.length)choose(candidates[0].id,{resetTempo:false});};$('choices').append(b);}
- renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);
+ renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);if(screen==='setup')browserNav?.sync();
 }
 let catalogGroup='rhythm';
 function selectExercise(id){leaveGuided();exercise=getExercise(id,strings);config.mode='steady';config.drumVolume=exercise.group==='metal'&&['pedal-riff','low-b-riff'].includes(id)?65:0;config.accompaniment=config.drumVolume?'double-kick':'groove';config.referenceVolume=0;config.seconds=60;setTempo(exercise.bpm);renderSetup();show('setup');}
@@ -248,6 +250,7 @@ function planChange(key,value){
 function renderPlan(){
  if(!draft)return;
  renderLesson({$,draft,checkpoint:checkpoint??completedLesson,lang,onChange:planChange,onStart:()=>{if(completedLesson){completedLesson=null;draft=null;renderGoals();return;}if(!checkpoint)storeLesson(makeLesson(draft,history));loadLessonStage();},onCancel:()=>{dialog(labels('Завершить незаконченный план?','End unfinished lesson?'),'<button id="discardLesson" class="option">'+labels('Завершить','End lesson')+'</button>');$('discardLesson').onclick=()=>{closeDialog();storeLesson(null);draft=null;renderGoals();};},onBack:()=>{completedLesson=null;draft=null;renderGoals();}});
+ if(screen==='training')browserNav?.sync();
 }
 function loadLessonStage(tempo){
  if(starting||session||!checkpoint)return;
@@ -300,6 +303,7 @@ function renderGoals(){
   for(let i=0;i<route.stages.length;i++){const mark=document.createElement('i');mark.classList.toggle('done',route.done[i]);mark.classList.toggle('current',i===route.index&&!route.complete);meter.append(mark);}
   const graphic=document.createElement('span');graphic.className='route-notation';graphic.innerHTML=lessonArt(e,strings,route.next.mode,route.next.accompaniment);const status=document.createElement('small');status.className='bass-route-caption';status.textContent=labels('Пройдено: ','Completed: ')+route.passed+' / '+route.stages.length;progress.append(meter,status);button.append(copy,graphic,progress,arrow);button.onclick=()=>openRoute(id);root.append(button);
  }
+ if(screen==='training')browserNav?.sync();
 }
 function renderLanguage(){document.documentElement.lang=lang;$('homeLogo').title=$('homeLogo').ariaLabel=labels('К тренировкам','Back to training');$('catalogBack').textContent=labels('К тренировкам','Back to training');for(const [id,ru,en] of [['prevPattern','Предыдущий рисунок','Previous pattern'],['nextPattern','Следующий рисунок','Next pattern'],['minus','Уменьшить темп','Decrease tempo'],['plus','Увеличить темп','Increase tempo'],['liveMinus','Уменьшить темп','Decrease tempo'],['livePlus','Увеличить темп','Increase tempo'],['fullscreenPlay','Полный экран','Fullscreen']]){$(id).title=labels(ru,en);$(id).setAttribute('aria-label',labels(ru,en));}renderInstrument($('instrumentSelect'),'bass'+strings,lang);$('trainingBtn').textContent=t('training');$('libraryBtn').querySelector('span').textContent=t('freePractice');$('progressBtn').textContent=t('progress');$('training').querySelector('h1').textContent=t('training');$('training').querySelector('.page-intro p').textContent=t('trainingIntro');$('training').querySelector('.home-goal-heading h2').textContent=labels('Что хочешь улучшить?','What do you want to improve?');$('library').querySelector('h1').textContent=t('freePractice');$('library').querySelector('p').textContent=labels('Выбери музыкальное задание или режим метронома.','Choose a musical task or a metronome mode.');$('progress').querySelector('h1').textContent=t('progress');$('progressIntro').textContent=labels('Время игры и результаты учебных заданий.','Playing time and training self-ratings.');$('practiceTotals').querySelector('h2').textContent=labels('Вся практика','All practice');const summary=$('practiceTotals').querySelectorAll('.progress-summary span');[labels('минут практики','practice minutes'),labels('дней с практикой','practice days'),labels('сессий','sessions')].forEach((v,i)=>{if(summary[i])summary[i].textContent=v;});$('progress').querySelector('.history-section h2').textContent=t('history');$('progressPractice').textContent=t('freePractice');$('start').querySelector('span').textContent=t('start');$('retry').textContent=t('retry');$('back').textContent=labels('Выбрать другое упражнение','Choose another exercise');$('adjustPractice').textContent=labels('Изменить настройки','Adjust settings');$('restartPlay').lastElementChild.textContent=t('restart');$('stop').lastElementChild.textContent=labels('Остановить','Stop');$('pauseLabel').textContent=t('pause');$('playing').querySelector('.live-volume span').textContent=t('volume');$('bassSilent').querySelector('h2').textContent=t('silentCue');$('bassSilent').querySelector('p').textContent=labels('Сохраняй пульс самостоятельно.','Keep the pulse yourself.');$('playing').querySelector('.play-shortcuts').textContent=labels('Пробел — пауза · R — сначала · F — полный экран','Space — pause · R — restart · F — fullscreen');$('soundBtn').title=t('sound');$('settingsBtn').title=labels('Настройки','Settings');for(const id of ['ru','en']){$(id).classList.toggle('on',id===lang);$(id).setAttribute('aria-pressed',String(id===lang));}renderCatalog();renderSetup();renderHistory();renderResult();renderGoals();if(screen==='free')renderFree();}
 const aids=createScreenAids({doc:document,nav:navigator,onChange:()=>{$('wakeStatus').textContent=t(aids.wakeActive?'wakeOn':'wakeOff');$('fullscreenPlay').disabled=!aids.fullscreenSupported;$('fullscreenPlay').setAttribute('aria-pressed',String(aids.fullscreen));}});
@@ -367,4 +371,38 @@ $('previewBass').onclick=()=>{if(preview.active){preview.stop();return;}if(scree
 document.addEventListener('visibilitychange',()=>{if(document.hidden){preview.stop();stopBackingPreview();}});
 window.addEventListener('pagehide',()=>{saveFreeSettings();preview.stop();stopBackingPreview();});
 window.addEventListener('beforeunload',event=>{if(starting||session){event.preventDefault();event.returnValue='';}});
+
+function readBrowserRoute(){
+ if(screen==='training')return {key:draft?'plan:'+draft.route:'home',page:screen,draft:draft?{...draft}:null};
+ if(screen==='library')return {key:'library',page:screen,group:catalogGroup};
+ if(['setup','playing','results'].includes(screen)){
+  const origin=session?.kind==='free'||screen==='results'&&lastResult?.kind==='free'?'free':guided?'plan':'exercise';
+  return {key:screen+':'+origin+(origin==='exercise'?':'+exercise.id:''),page:screen,origin,exercise:exercise.id,group:catalogGroup,config:{...config},bpm:Number($('bpm').value)};
+ }
+ return {key:screen,page:screen};
+}
+function restoreBrowserRoute(route){
+ if(route.page==='training'){
+  if(route.draft&&Object.hasOwn(groups,route.draft.route)&&(!checkpoint||checkpoint.route===route.draft.route)){
+   completedLesson=null;draft=checkpoint?restoreDraft(checkpoint):{...route.draft};show('training');
+  }else goTraining();return;
+ }
+ if(route.page==='library'){openCatalog(Object.hasOwn(groups,route.group)?route.group:catalogGroup);return;}
+ if(['setup','playing','results'].includes(route.page)){
+  if(route.origin==='free'){show('free');return;}
+  if(route.origin==='plan'){if(checkpoint)loadLessonStage();else goTraining();return;}
+  leaveGuided();catalogGroup=Object.hasOwn(groups,route.group)?route.group:catalogGroup;
+  exercise=getExercise(route.exercise,strings);Object.assign(config,route.config);setTempo(route.bpm);renderSetup();show('setup');return;
+ }
+ if(route.page==='progress'){renderHistory();show('progress');}else if(route.page==='free')show('free');else goTraining();
+}
+browserNav=createBrowserNavigation({
+ readRoute:readBrowserRoute,restoreRoute:restoreBrowserRoute,isBusy:()=>starting||!!session,
+ isModalOpen:()=>!$('overlay').hidden,closeModal:closeDialog,
+ onBusyBack:()=>{
+  dialog(labels('Завершить исполнение?','Finish playing?'),'<p>'+labels('Текущая сессия будет остановлена, результат сохранится.','The current session will stop and its result will be saved.')+'</p><button class="option" id="historyStay">'+labels('Продолжить играть','Keep playing')+'</button><button class="option" id="historyFinish">'+labels('Завершить исполнение','Finish session')+'</button>');
+  $('historyStay').onclick=closeDialog;$('historyFinish').onclick=()=>{closeDialog();$('stop').click();};
+ }
+});
 rememberInstrument('bass'+strings);try{localStorage.setItem(instrumentKey,String(strings));}catch{}setTempo(exercise.bpm);renderLanguage();show('training');
+

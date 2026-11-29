@@ -9,6 +9,7 @@ import {planningHistory} from './storage.js';
 import {createNavigation,createScreenPresenter} from './studio/navigation.js';
 import {createPlayback} from './studio/playback.js';
 import {createDialog} from './studio/dialog.js';
+import {createBrowserNavigation} from './studio/browser-navigation.js';
 import {bindSettingsDialogs} from './studio/settings-dialogs.js';
 import {createProgress} from './studio/progress.js';
 import {createMicrophone} from './studio/microphone.js';
@@ -50,7 +51,8 @@ const runtime={active:false,starting:false,runVerified:false,requestedBpm:null,s
 const config=()=>practice.config(plans.active?.items[plans.active.index]?.morphSequence);
 function persist(){const isolated=!!plans.active||navigation.practiceOrigin==='exercise';storage.saveSettings(practice.persistedConfig(isolated,plans.active?.items[plans.active.index]?.morphSequence));storage.saveLanguage(lang);if(!isolated){practice.rememberFree();Object.assign(freeMaterial,{showSticking:runtime.showSticking,referenceVoice:runtime.referenceVoice,referenceVolume:runtime.referenceVolume});saveFreeExtras();}}
 const focus=createTrainingFocus({initial:storage.readFocus(),initialBpm:practice.values.bpm,getHistory:()=>planningHistory(storage.history),save:storage.saveFocus});
-const {open:dialog,close:closeDialog}=createDialog($);
+let browserNav=null;
+const {open:dialog,close:closeDialog}=createDialog($,{onOpen:()=>browserNav?.modalOpened(),onClose:()=>browserNav?.modalClosed()});
 const patternNames=()=>rudiments.map(r=>tr(r.name));
 const musicArt=(kind,opts={})=>renderMusicArt(t,kind,opts),routeArt=(x,pending=false)=>renderRouteArt(t,x,pending);
 const navigation=createNavigation({plans,present:createScreenPresenter({$,doc:document,scrollTo:(x,y)=>window.scrollTo(x,y),getBusy:()=>microphone.busy||runtime.starting||microphone.connecting,render,getPracticeTab:()=>plans.active||navigation.practiceOrigin==='exercise'?'training':'library'}),loadPlanStep,restoreFree});
@@ -167,7 +169,7 @@ function render(){
  setBpm(practice.values.bpm,false);
  $('soundBtn').title=$('soundBtn').ariaLabel=t('sound');$('labBtn').title=$('labBtn').ariaLabel=t('micToolLabel');
  $('settingsBtn').title=$('settingsBtn').ariaLabel=t('settings');
- setup.renderGuided();renderFreeControls();renderBacking();drumReference.render();
+ setup.renderGuided();renderFreeControls();renderBacking();drumReference.render();browserNav?.sync();
 }
 
 $('libraryBtn').onclick=openFree;
@@ -181,4 +183,38 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.alt
 document.addEventListener('visibilitychange',()=>{if(document.hidden){void playback.pauseForVisibility();}else if(!runtime.active){render();void microphone.onVisible();}});
 window.addEventListener('resize',()=>{if(!runtime.active) render()});
 bindInstrument($('instrumentSelect'),v=>{if(v==='drums'||runtime.active||runtime.starting||microphone.busy||microphone.connecting){renderInstrument($('instrumentSelect'),'drums',lang);return;}saveFreeExtras();rememberInstrument(v);engine.disableMic();location.assign(instrumentUrl(v,lang));});
+function readBrowserRoute(){
+ const page=navigation.page,origin=plans.active?'plan':navigation.practiceOrigin;
+ if(page==='training')return {key:navigation.trainingDetail?'plan:'+focus.values.skill:'home',page,detail:navigation.trainingDetail,focus:focus.values};
+ if(page==='lab')return {key:'lab:'+(navigation.guidePurpose??'manual'),page,purpose:navigation.guidePurpose,context:navigation.guideProbeContext};
+ if(['setup','playing','results'].includes(page))return {key:page+':'+origin+(origin==='exercise'?':'+practice.values.mode:''),page,origin,config:config(),feet:drumBacking.feet,backing:drumBacking.enabled};
+ return {key:page,page};
+}
+function restoreBrowserRoute(route){
+ if(route.page==='training'){
+  if(route.detail&&route.focus&&(!plans.checkpoint||plans.checkpoint.skill===route.focus.skill))focus.patch(route.focus);
+  showPage('training',!!route.detail);return;
+ }
+ if(route.page==='lab'){if(route.purpose)navigation.openGuide(route.purpose,route.context);else navigation.showLab();return;}
+ if(['setup','playing','results'].includes(route.page)){
+  if(route.origin==='plan'){
+   plans.leave();
+   if(plans.checkpoint){plans.resume();loadPlanStep(false);}else showPage('training');
+  }else if(route.origin==='exercise'){
+   navigation.openExercise(()=>{practice.apply(route.config);drumBacking.feet=!!route.feet;drumBacking.enabled=!!route.backing;});
+  }else openFree();
+  return;
+ }
+ showPage(['progress','library','skills'].includes(route.page)?route.page:'training');
+}
+browserNav=createBrowserNavigation({
+ readRoute:readBrowserRoute,restoreRoute:restoreBrowserRoute,
+ isBusy:()=>runtime.active||runtime.starting||microphone.busy||microphone.connecting,
+ isModalOpen:()=>!$('overlay').hidden,closeModal:closeDialog,
+ onBusyBack:()=>{
+  if(!runtime.active){dialog(lang==='ru'?'Операция ещё выполняется':'Operation in progress','<p>'+(lang==='ru'?'Дождитесь завершения текущей операции.':'Wait for the current operation to finish.')+'</p>');return;}
+  dialog(lang==='ru'?'Завершить исполнение?':'Finish playing?','<p>'+(lang==='ru'?'Текущая сессия будет остановлена, результат сохранится.':'The current session will stop and its result will be saved.')+'</p><button class="option" id="historyStay">'+(lang==='ru'?'Продолжить играть':'Keep playing')+'</button><button class="option" id="historyFinish">'+(lang==='ru'?'Завершить исполнение':'Finish session')+'</button>');
+  $('historyStay').onclick=closeDialog;$('historyFinish').onclick=()=>{closeDialog();void playback.finish();};
+ }
+});
 showPage('training');

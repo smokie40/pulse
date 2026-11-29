@@ -19,7 +19,6 @@
 #setup .sub-choice span{font-size:11px}
 #setup .mode-preview{margin:12px auto 0;max-width:100%}
 #setup .mode-preview .glyph{height:64px;max-width:280px}
-#setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:1fr}
 #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-tempo{border:0;padding:0}
 #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-rhythm{display:flex}
 #setup.guided-setup #choices{display:none}

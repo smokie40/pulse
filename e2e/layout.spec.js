@@ -129,18 +129,21 @@ test('mobile free-practice and playback controls remain reachable after scrollin
  }
 });
 
-test('guided preparation uses the same four locked parameter fields for bass and drums',async({page})=>{
+test('guided preparation uses the same four fields with instrument-specific tempo policy',async({page})=>{
  for(const instrument of ['drums','bass5']){
   await page.setViewportSize({width:1440,height:900});
   await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
   await page.locator('#welcomeStart').click();await page.locator('#beginPlan').click();
   for(const id of ['setupTempoLabel','setupModeLabel','setupDurationLabel','setupCountLabel'])await expect(page.locator('.setup-parameters #'+id)).toBeVisible();
-  await expect(page.locator('.setup-parameters #bpm')).toBeDisabled();
+  if(instrument==='drums')await expect(page.locator('.setup-parameters #bpm')).toBeDisabled();
+  else{await expect(page.locator('.setup-parameters #bpm')).toBeEnabled();await page.locator('#bpm').fill('87');await page.locator('#bpm').press('Tab');await expect(page.locator('#bpm')).toHaveValue('87');}
+  expect(await page.locator('.setup-parameters').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
   await expect(page.locator('.setup-parameters #durationBtn')).toBeDisabled();
   await expect(page.locator('.setup-parameters #setupCount')).toBeDisabled();
   const score=page.locator(instrument==='drums'?'#staff':'#setupTab');
   expect((await score.boundingBox()).y).toBeLessThan((await page.locator('#bpm').boundingBox()).y);
   await page.setViewportSize({width:390,height:844});
+  expect(await page.locator('.setup-parameters').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  }
 });

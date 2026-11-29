@@ -55,3 +55,45 @@ test('free-practice preferences and accompaniment volume survive instrument swit
  await page.locator('#bassStrings').selectOption('bass4');await expect(page.locator('#instrumentSelect')).toHaveAttribute('data-instrument','bass4');
  await page.locator('#libraryBtn').click();await expect(page.locator('#freeBpm')).toHaveValue('80');
 });
+
+test('browser Back and Forward restore workspaces without losing practice settings',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#libraryBtn').click();
+  const free=page.locator(instrument==='drums'?'#setup':'#free'),bpm=page.locator(instrument==='drums'?'#bpm':'#freeBpm');
+  await bpm.fill('143');await bpm.press('Tab');
+  await page.locator('#progressBtn').click();await expect(page.locator('#progress')).toBeVisible();
+  await page.goBack();await expect(free).toBeVisible();await expect(bpm).toHaveValue('143');
+  await page.goForward();await expect(page.locator('#progress')).toBeVisible();
+  await page.goBack();await expect(free).toBeVisible();
+  await page.goBack();await expect(page.locator('#welcomeTempo')).toBeVisible();
+ }
+});
+test('browser Back closes a dialog, restores focus, and does not leave the workspace',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#libraryBtn').click();await page.locator('#soundBtn').click();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await page.goBack();await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#soundBtn')).toBeFocused();
+  await expect(page.locator(instrument==='drums'?'#setup':'#free')).toBeVisible();
+  await page.locator('#soundBtn').click();await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay')).toBeHidden();await expect(page.locator('#soundBtn')).toBeFocused();
+ }
+});
+test('browser Back during playing requires confirmation and never restarts a session',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#libraryBtn').click();
+  await page.locator(instrument==='drums'?'#start':'#freeStart').click();
+  await expect(page.locator('#playing')).toBeVisible();
+  await page.goBack();await expect(page.locator('#historyStay')).toBeVisible();
+  await page.locator('#historyStay').click();await expect(page.locator('#playing')).toBeVisible();
+  await expect(page.locator('#overlay')).toBeHidden();await page.waitForTimeout(3000);
+  await page.goBack();await expect(page.locator('#historyFinish')).toBeVisible();
+  await page.locator('#historyFinish').click();await expect(page.locator('#playing')).toBeHidden();
+  await expect(page.locator('#results')).toBeVisible();
+  await page.goBack();await expect(page.locator('#playing')).toBeHidden();
+  await expect(page.locator(instrument==='drums'?'#setup':'#free')).toBeVisible();
+ }
+});

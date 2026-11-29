@@ -194,3 +194,16 @@ body:not(.bass-workspace) #setup.guided-setup .mode-preview .glyph{max-height:44
  #setup.free-drum-setup .setup-parameter-strip{border-bottom:1px solid var(--line);margin-bottom:10px}
  #setup.free-drum-setup .setup-tempo{z-index:7}
 }
+
+/* Short desktop free workspace: retain full-size controls while removing
+   redundant vertical space between parameter rows. */
+@media(min-width:801px){
+ #setup.free-drum-setup .setup-parameters{row-gap:10px}
+ #setup.free-drum-setup .setup-parameter-strip{padding-block:2px}
+ #setup #drumFreeMaterial{margin-top:8px}
+ #setup.free-drum-setup .setup-intro{margin-bottom:12px}
+}
+.dialog{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.dialog .dialog-head{position:sticky;top:0;z-index:1;background:var(--panel,#1b1d20)}
+.dialog .close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0}
+@media(max-width:800px){.popover{padding:12px}.dialog{max-height:calc(100dvh - 24px);padding:16px}}

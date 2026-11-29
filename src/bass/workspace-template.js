@@ -33,7 +33,7 @@ export function mountBassWorkspace(){
  setup.querySelector('.ensemble-controls').insertAdjacentHTML('afterend','<section id="setupMix" class="mix-channels setup-mix" aria-label="Звук"></section>');
  const actions=setup.querySelector('.action-area');const buttons=doc.createElement('div');buttons.className='workspace-action-buttons';buttons.append(setup.querySelector('#previewBass'),setup.querySelector('#start'));actions.append(buttons);
  setup.querySelector('.ensemble-controls').insertAdjacentHTML('beforeend','<span id="guidedBacking" class="fixed-backing" hidden></span>');
- setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<div id="exerciseModes" class="ensemble-options exercise-modes"></div>');
+ setup.querySelector('#setupModeLabel').insertAdjacentHTML('afterend','<div id="exerciseModes" class="ensemble-options exercise-modes"></div>');
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
  setup.querySelector('#modePreview').hidden=false;setup.querySelector('#modePreview').innerHTML='<p id="modeHint"></p>';
  playing.querySelector('h1').id='liveTitle';playing.querySelector('#liveBpm').id='liveTempo';
