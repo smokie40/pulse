@@ -79,7 +79,7 @@ function renderBacking(){
  if(drumBacking.feet&&!footTask())drumBacking.feet=false;
  backingButton.textContent=lang==='ru'?'Басовый рифф E':'E bass riff';
  backingButton.setAttribute('aria-pressed',String(drumBacking.enabled));
- const foot=footTask();backingOff.hidden=foot;backingButton.disabled=backingButton.disabled||foot;bassMix.hidden=!available||!drumBacking.enabled;$('bassMixLabel').textContent=lang==='ru'?'Бас':'Bass';$('drumBassLevel').value=drumBacking.volume;$('drumBassValue').textContent=drumBacking.volume+'%';
+ const foot=footTask();backingOff.hidden=foot;backingButton.disabled=backingButton.disabled||foot;bassMix.hidden=!available||!drumBacking.enabled;$('bassMixLabel').textContent=lang==='ru'?'Бас':'Bass';$('drumBassLevel').value=drumBacking.volume;$('drumBassValue').textContent=drumBacking.volume+'%';$('drumBassLevel').style.setProperty('--fill',drumBacking.volume+'%');
  $('drumBassLevel').disabled=runtime.starting||runtime.active;
  if(navigation.page==='setup'&&available&&foot){$('settingsBtn').disabled=true;$('setupMic').disabled=true;for(const id of ['timeSignature','prevPattern','nextPattern','patternBtn'])$(id).disabled=true;$('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
  if(navigation.page==='setup'&&footTask()){
@@ -98,10 +98,18 @@ const clickMix=document.createElement('label');clickMix.className='drum-click-mi
 $('drumClickLevel').oninput=e=>{drumReference.stop();const value=Number(e.target.value);practice.patch({volume:value});engine.configureSound(config());microphone.reset();persist();$('drumClickValue').textContent=value+'%';};
 const freeModes=document.createElement('section');freeModes.id='drumFreeModes';freeModes.className='drum-free-modes';$('setup').querySelector('.setup-parameters').after(freeModes);
 const referenceMix=document.createElement('section');referenceMix.id='drumReferenceSetup';referenceMix.className='drum-reference-setup';referenceMix.innerHTML='<div class="ensemble-options"><button type="button" id="drumRefSnare" class="ensemble-option"></button><button type="button" id="drumRefKick" class="ensemble-option"></button></div><label class="drum-click-mix"><span id="drumRefLabel"></span><input id="drumRefLevel" type="range" min="0" max="100"><output id="drumRefValue"></output></label><p id="drumRefHint" class="subtle"></p>';scoreActions.after(referenceMix);
-$('drumRefSnare').onclick=()=>{runtime.referenceVoice='snare';render();};$('drumRefKick').onclick=()=>{runtime.referenceVoice='kick';render();};$('drumRefLevel').oninput=e=>{drumReference.stop();runtime.referenceVolume=Number(e.target.value);$('drumRefValue').textContent=runtime.referenceVolume+'%';};
+$('drumRefSnare').onclick=()=>{runtime.referenceVoice='snare';render();};$('drumRefKick').onclick=()=>{runtime.referenceVoice='kick';render();};$('drumRefLevel').oninput=e=>{drumReference.stop();runtime.referenceVolume=Number(e.target.value);$('drumRefValue').textContent=runtime.referenceVolume+'%';$('drumRefLevel').style.setProperty('--fill',runtime.referenceVolume+'%');};
 const stickingGuide=document.createElement('button');stickingGuide.type='button';stickingGuide.id='stickingGuide';stickingGuide.className='ensemble-option';$('setup').querySelector('.pattern-nav').before(stickingGuide);
 stickingGuide.onclick=()=>{runtime.showSticking=!runtime.showSticking;render();};
 const ownPart=document.createElement('button');ownPart.id='drumOwnPart';ownPart.type='button';ownPart.className='ensemble-option';stickingGuide.before(ownPart);ownPart.onclick=()=>{runtime.showSticking=false;render();};
+// Use the same action strip and channel appearance as the bass workspace.
+const drumActions=$('setup').querySelector('.action-area'),drumActionButtons=document.createElement('div');
+drumActionButtons.className='workspace-action-buttons';drumActionButtons.append(referenceButton,$('start'));drumActions.append(drumActionButtons);
+$('setup').querySelector('.setup-intro').append($('stageCue'));
+for(const [label,input] of [[bassMix,$('drumBassLevel')],[clickMix,$('drumClickLevel')],[referenceMix.querySelector('label'),$('drumRefLevel')]]){
+ label.classList.add('mix-channel');
+ input.addEventListener('input',()=>input.style.setProperty('--fill',input.value+'%'));
+}
 const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
 function renderFreeControls(){
  const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';freeModes.hidden=!free;stickingGuide.hidden=!free;ownPart.hidden=!free;referenceMix.hidden=!free||!runtime.showSticking||!setupVisible;$('setup').classList.toggle('free-drum-setup',free);
@@ -110,7 +118,7 @@ function renderFreeControls(){
  browse.textContent=lang==='ru'?'Отдельное упражнение':'Single exercise';
  clickMix.hidden=!free||!setupVisible;
  if(!free||!setupVisible){if(setupVisible&&!plans.active&&navigation.practiceOrigin==='exercise')$('start').querySelector('span').textContent=config().mode==='adaptive'&&!(verified&&engine.mic)?t('checkMicToStart'):lang==='ru'?'Начать упражнение':'Start exercise';return;}
- $('drumClickLabel').textContent=lang==='ru'?'Метроном':'Metronome';$('drumClickLevel').value=config().volume;$('drumClickValue').textContent=config().volume+'%';$('drumClickLevel').disabled=runtime.starting||runtime.active;
+ $('drumClickLabel').textContent=lang==='ru'?'Метроном':'Metronome';$('drumClickLevel').value=config().volume;$('drumClickValue').textContent=config().volume+'%';$('drumClickLevel').style.setProperty('--fill',config().volume+'%');$('drumClickLevel').disabled=runtime.starting||runtime.active;
  $('setup').querySelector('.legend').textContent=runtime.showSticking?(runtime.referenceVoice==='kick'?(lang==='ru'?'R — правая нога · L — левая':'R — right foot · L — left foot'):t('legend')):(lang==='ru'?'Ритмическая сетка · играй свой рисунок':'Rhythm grid · play your own pattern');
  const cfg=config(),canReference=!engine.mic&&supportsLiveDrumReference(cfg);$('drumRefSnare').textContent=lang==='ru'?'Малый барабан':'Snare';$('drumRefKick').textContent=lang==='ru'?'Бочка':'Kick';$('drumRefSnare').setAttribute('aria-pressed',String(runtime.referenceVoice==='snare'));$('drumRefKick').setAttribute('aria-pressed',String(runtime.referenceVoice==='kick'));$('drumRefLabel').textContent=lang==='ru'?'Барабанный образец':'Drum guide';$('drumRefLevel').value=runtime.referenceVolume;$('drumRefValue').textContent=runtime.referenceVolume+'%';for(const id of ['drumRefLevel','drumRefSnare','drumRefKick'])$(id).disabled=!canReference||runtime.starting;$('drumRefHint').textContent=canReference?(lang==='ru'?'Играй вместе с образцом или убавь его до нуля.':'Play along or turn the guide down to zero.'):(lang==='ru'?'Звуковой образец недоступен при анализе ударов или в этом режиме.':'Audio guide is unavailable with hit analysis or in this mode.');$('setup').querySelector('h1').textContent=lang==='ru'?'Свободная практика':'Free practice';$('setup').querySelector('[data-t=intro]').textContent=lang==='ru'?'':' ';
  $('setup').querySelector('[data-t=intro]').hidden=true;
