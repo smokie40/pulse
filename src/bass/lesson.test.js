@@ -24,7 +24,8 @@ describe('guided bass lesson journey',()=>{
   expect(advanceLesson(plan,{...record,completed:false})).toBeNull();
   expect(advanceLesson(plan,{...record,rating:null})).toBeNull();
   expect(advanceLesson(plan,{...record,lessonIndex:1})).toBeNull();
-  expect(advanceLesson(plan,{...record,reference:true})).toBeNull();
+  expect(advanceLesson(plan,{...record,reference:true}).index).toBe(1);
+  expect(advanceLesson(plan,{...record,reference:undefined})).toBeNull();
   const next=advanceLesson(plan,record);
   expect(next.index).toBe(1);expect(next.results[0].rating).toBe('okay');
   expect(restoreLesson(next,5)).toEqual(next);expect(restoreLesson(next,4)).toBeNull();
@@ -34,6 +35,7 @@ describe('guided bass lesson journey',()=>{
   const record={route:'metal',routeStage:s.id,strings:5,exercise:s.exercise,mode:s.mode,seconds:s.seconds,bpm:s.bpm,initialBpm:s.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'clean'};
   const progress=routeProgress('metal',5,[record]);
   expect(progress.done).toEqual([false,false,true,false]);expect(progress.passed).toBe(1);
+  expect(routeProgress('metal',5,[{...record,reference:true}]).passed).toBe(0);
  });
 });
 it('preserves an existing v1 checkpoint with non-rounded durations',()=>{const old=makeLesson({...lessonDraft('groove',5,[]),version:1});expect(old.version).toBe(1);expect(restoreLesson(old,5)).toEqual(old);expect(makeLesson(lessonDraft('groove',5,[])).items.every(s=>s.seconds%15===0)).toBe(true);});
