@@ -110,12 +110,12 @@ for(const [label,input] of [[bassMix,$('drumBassLevel')],[clickMix,$('drumClickL
  label.classList.add('mix-channel');
  input.addEventListener('input',()=>input.style.setProperty('--fill',input.value+'%'));
 }
-const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
+const browse=document.createElement('button');browse.type='button';browse.id='drumBrowseExercises';browse.className='ensemble-preview exercise-browse';$('skillPath').after(browse);browse.onclick=()=>showPage('library');
 function renderFreeControls(){
  const free=!plans.active&&navigation.practiceOrigin==='free',setupVisible=navigation.page==='setup';freeModes.hidden=!free;stickingGuide.hidden=!free;ownPart.hidden=!free;referenceMix.hidden=!free||!runtime.showSticking||!setupVisible;$('setup').classList.toggle('free-drum-setup',free);
  $('setup').querySelector('.pattern-nav').hidden=free&&!runtime.showSticking;
  stickingGuide.textContent=lang==='ru'?'Готовый рисунок':'Ready-made pattern';ownPart.textContent=lang==='ru'?'Своя партия':'Own part';ownPart.setAttribute('aria-pressed',String(!runtime.showSticking));stickingGuide.setAttribute('aria-pressed',String(runtime.showSticking));
- browse.textContent=lang==='ru'?'Отдельное упражнение':'Single exercise';
+ browse.innerHTML='<span><strong>'+(lang==='ru'?'Отдельное упражнение':'Single exercise')+'</strong><small>'+(lang==='ru'?'Выбери любое упражнение из каталога и настрой его самостоятельно.':'Choose any exercise from the catalog and set it up yourself.')+'</small></span><span class="browse-arrow" aria-hidden="true"></span>';
  clickMix.hidden=!free||!setupVisible;
  if(!free||!setupVisible){if(setupVisible&&!plans.active&&navigation.practiceOrigin==='exercise')$('start').querySelector('span').textContent=config().mode==='adaptive'&&!(verified&&engine.mic)?t('checkMicToStart'):lang==='ru'?'Начать упражнение':'Start exercise';return;}
  $('drumClickLabel').textContent=lang==='ru'?'Метроном':'Metronome';$('drumClickLevel').value=config().volume;$('drumClickValue').textContent=config().volume+'%';$('drumClickLevel').style.setProperty('--fill',config().volume+'%');$('drumClickLevel').disabled=runtime.starting||runtime.active;

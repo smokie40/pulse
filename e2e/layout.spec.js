@@ -70,3 +70,13 @@ test('open free-practice choice rules stop at internal column boundaries',async(
   for(const [i,r] of backing.entries())expect(r.visible).toBe((i+1)%count!==0&&i!==backing.length-1);
  }
 });
+
+test('Repett identity and compact controls are available in each workspace',async({page})=>{
+ for(const instrument of ['drums','bass4','bass5'])for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument='+instrument+'&lang=ru');
+  await expect(page).toHaveTitle(/Repett/);await expect(page.locator('#homeLogo .repett-logo')).toBeVisible();
+  await expect(page.locator(instrument==='drums'?'#drumBrowseExercises':'#browseExercises')).toHaveClass(/exercise-browse/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.locator('#progressBtn').click();await page.locator('#homeLogo').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
+ }
+});

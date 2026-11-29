@@ -1,4 +1,4 @@
-# PULSE
+# Repett
 
 Browser-based practice studio for drummers and four-/five-string bassists. JavaScript, TypeScript, Vite and Web Audio API. See [architecture](ARCHITECTURE.md).
 

@@ -1,0 +1,72 @@
+/* Repett identity and post-audit geometry. Existing storage and musical data are unchanged. */
+#homeLogo{display:flex;align-items:center;justify-content:flex-start;min-height:40px}
+#homeLogo .repett-logo{display:block;width:132px;height:auto;max-width:100%;flex:none;fill:none;stroke:none}
+.instrument-brand{gap:12px}
+.top:has(.instrument-control) .build-version{font-size:10px}
+@media(min-width:1181px) and (max-width:1500px){
+ .top:has(.instrument-control) .main-nav{gap:16px}
+ .top:has(.instrument-control) .build-version{display:none}
+ .top .instrument-choice{min-width:104px}
+ .top:has(.instrument-control) .tools{gap:3px}
+}
+@media(max-width:800px){
+ .top:has(.instrument-control){gap:2px 8px;padding:4px 0 2px}
+ #homeLogo .repett-logo{width:112px}
+ .top .instrument-segments{padding:2px}
+ .top .instrument-choice{min-height:36px}
+ .top .instrument-control #bassStrings{min-height:42px}
+ .top:has(.instrument-control) .tools .icon-btn{width:36px;height:36px}
+ .top:has(.instrument-control) .main-nav button{min-height:40px;padding:8px 2px}
+}
+@media(max-width:360px){#homeLogo .repett-logo{width:100px}.top:has(.instrument-control) .tools .icon-btn{width:30px;height:30px}}
+#drumBrowseExercises.exercise-browse,#browseExercises.exercise-browse{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;
+ padding:14px 18px;margin:16px 0 0;border:1px solid var(--line);border-radius:4px;
+ background:transparent;color:var(--ink);text-align:left;white-space:normal
+}
+.exercise-browse strong,.exercise-browse small{display:block}
+.exercise-browse strong{font-size:18px;font-weight:650;line-height:1.3}
+.exercise-browse small{margin-top:4px;color:var(--muted);font-size:14px;line-height:1.4;font-weight:400}
+.exercise-browse .browse-arrow{display:block;flex:0 0 16px;width:16px;height:16px;background:var(--chevron-right) center/16px no-repeat}
+#drumBrowseExercises.exercise-browse:hover,#browseExercises.exercise-browse:hover{border-color:var(--accent);background:#191b1d}
+body:not(.bass-workspace) #dailyPlan .plan-head{grid-template-columns:minmax(0,1fr);gap:12px}
+body:not(.bass-workspace) #dailyPlan .plan-controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.6fr) minmax(0,1fr);align-items:end;gap:12px;width:100%;max-width:none}
+body:not(.bass-workspace) #dailyPlan .plan-context{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);min-width:0}
+body:not(.bass-workspace) #dailyPlan #planLength{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:4px}
+body:not(.bass-workspace) #dailyPlan #starterTempo:not([hidden]){min-height:42px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:4px;text-align:left}
+body:not(.bass-workspace) #playing .live-readout strong{font-size:clamp(40px,5vw,60px);letter-spacing:-.045em}
+body:not(.bass-workspace) #playing .play-stage{margin-top:10px}
+body:not(.bass-workspace) #playing .play-metrics strong{font-size:clamp(32px,4vw,48px)}
+body:not(.bass-workspace) #playing .live-tempo-panel{padding:4px 0}
+body:not(.bass-workspace) #playing .score svg.staff{max-height:240px}
+body:not(.bass-workspace) #playing .play-metrics{margin:6px auto 12px;padding-bottom:10px}
+#results .result-actions{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;gap:8px;margin:16px 0 20px}
+#results .result-actions>button:not([hidden]){flex:1 1 180px;min-width:0;min-height:44px;max-width:none;margin:0;padding:10px 12px;text-align:center;border-radius:4px}
+#results .result-actions>.text-action:not([hidden]){border:1px solid var(--line);color:var(--ink)}
+#results .result-actions>.text-action:hover{border-color:var(--accent)}
+#progress .progress-summary{gap:0;padding:20px 0;margin:16px 0 22px;text-align:left}
+#progress .progress-summary>div{padding:0 16px;min-width:0}
+#progress .progress-summary>div+div{border-left:1px solid var(--line)}
+#progress .progress-summary strong{font-size:clamp(28px,5vw,50px);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+#progress .progress-summary span{font-size:13px;line-height:1.35;margin-top:6px}
+#progress .analytics-section h2,#progress .history-section h2{font-weight:650;letter-spacing:-.02em}
+.dialog .option{position:relative;padding:12px;min-height:44px;gap:12px;border-top:1px solid var(--line)}
+.dialog .option.selected{background:#ff784010;color:var(--accent);box-shadow:inset 2px 0 var(--accent)}
+.dialog .option:not(.selected):hover{background:#27292b}
+.dialog .option:focus-visible{outline-offset:-2px}
+.dialog .ensemble-preview{min-height:42px;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+#lab .cal-track button{line-height:1.35}
+#lab .cal-track .cal-stage-result{font-size:12px}
+#lab .cal-current p,#lab .lab-heading p,#lab .latency-section p{font-size:14px;line-height:1.5}
+@media(max-width:800px){
+ body:not(.bass-workspace) #dailyPlan .plan-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ body:not(.bass-workspace) #dailyPlan .plan-context{grid-column:1/-1;grid-row:2}
+ body:not(.bass-workspace) #dailyPlan #starterTempo{grid-column:2;grid-row:1}
+ #results .result-actions>button:not([hidden]){flex-basis:100%}
+ #progress .progress-summary>div{padding:0 8px}
+ #progress .progress-summary span{font-size:12px}
+ #lab .cal-track button{font-size:13px;min-height:52px}
+ #drumBrowseExercises.exercise-browse,#browseExercises.exercise-browse{padding:12px 10px}
+ .exercise-browse strong{font-size:16px}.exercise-browse small{font-size:13px}
+}
+@media(max-width:400px){body:not(.bass-workspace) #dailyPlan .plan-context{grid-template-columns:1fr}}

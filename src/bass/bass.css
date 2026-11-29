@@ -478,3 +478,27 @@
 .bass-workspace #training #skillPath .choice-tile:nth-child(odd){border-right:0}
 .bass-workspace #training #skillPath .choice-tile::after{display:none}
 @media(min-width:461px){.bass-workspace #training #skillPath .choice-tile:nth-child(odd):not(:last-child)::after{display:block;top:10px;bottom:10px;right:0}}
+
+/* Audit: keep score labels and controls available at narrow widths. */
+.bass-workspace #setup #setupTab,.bass-workspace #playing #liveTab,#freePatternScore{overflow-x:auto}
+.bass-workspace .bass-tab .string,.bass-workspace .bass-tab .drum-string,.bass-workspace .free-live-grid .drum-string,.bass-workspace .free-live-grid .pulse-label{
+ position:sticky;left:0;z-index:5;background:var(--bg);box-shadow:1px 0 var(--line)
+}
+.bass-workspace #setup .action-area{position:static}
+#free .free-params{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.55fr) minmax(0,.75fr);align-items:end}
+#free .free-param button:not(:disabled){height:42px;min-height:42px}
+#free .free-param [data-free-param=seconds] span:first-child{overflow-wrap:normal;white-space:nowrap;font-size:13px}
+@media(min-width:801px) and (max-width:1149px){#free .free-top{grid-template-columns:minmax(160px,.75fr) minmax(0,2.5fr)}}
+@media(min-width:1150px){#free .free-top{grid-template-columns:minmax(174px,.85fr) minmax(0,2.7fr) auto;gap:10px 12px}#free .free-param button:not(:disabled){padding:8px 9px}}
+@media(max-width:800px){
+ #free .free-params{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #free .free-top{gap:6px}
+ #free .free-mode,#free .free-backing-choice{padding:6px 8px;gap:2px}
+ #free .free-mode .free-choice-art svg{max-height:62px}
+ #free .free-backing-choice .free-choice-art svg{max-height:52px}
+ #free .free-section{padding:9px 0}
+ #free .free-choice-description{font-size:12px;line-height:1.35}
+ #free .free-sound{margin-top:8px}
+ .bass-workspace #setup .action-area{padding:8px 0}
+}
+.bass-workspace #playing .free-live-grid .drum-string,.bass-workspace #playing .free-live-grid .pulse-label{background:var(--bg)}
