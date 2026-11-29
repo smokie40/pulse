@@ -38,10 +38,10 @@ export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,
  $('planLength').value=String(plan.minutes);$('planLength').disabled=locked;$('planLength').onchange=event=>onChange('minutes',Number(event.target.value));
  const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):'');
  $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
- $('planPattern').textContent=focusLabel(stages[draft.focus])+' ⌄';
+ $('planPattern').textContent=focusLabel(stages[draft.focus]);
  $('planPattern').disabled=locked;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
  $('planSub').previousElementSibling.textContent=l('Техника','Technique');
- $('planSub').textContent=(draft.bank==='bass-finger'?l('Пальцы','Fingers'):l('Медиатор','Pick'))+' ⌄';
+ $('planSub').textContent=(draft.bank==='bass-finger'?l('Пальцы','Fingers'):l('Медиатор','Pick'));
  $('planSub').disabled=locked;$('planSub').onclick=()=>onChange('bank',techniques.map((v,i)=>({value:v,label:i?l('Медиатор','Pick'):l('Пальцы','Fingers')})));
  $('starterTempo').disabled=locked;$('starterTempo').value=String(plan.bpm);
  $('starterTempo').onchange=event=>{const input=event.target,v=Number(input.value);if(!input.value||!Number.isInteger(v)||v<30||v>300){input.value=String(plan.bpm);return;}onChange('bpm',v);};

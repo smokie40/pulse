@@ -447,3 +447,29 @@
 .bass-workspace #playing #liveTab .free-live-grid .pulse-label{min-width:0}
 .bass-workspace #playing #liveTab .free-live-grid .drum-mark{line-height:1}
 .bass-workspace #training #skillPath .choice-copy{padding-right:0}
+
+/* Bass surfaces loaded after the shared sheet: keep the same control geometry. */
+.bass-workspace #dailyPlan .plan-controls{grid-template-columns:minmax(0,.82fr) minmax(0,2.6fr) minmax(0,.8fr);gap:12px;align-items:end}
+.bass-workspace #dailyPlan .plan-context{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);min-width:0}
+.bass-workspace #dailyPlan .plan-context>label{display:grid;gap:6px;min-width:0;align-content:end}
+.bass-workspace #dailyPlan .plan-context>label>span,.bass-workspace #dailyPlan .bass-plan-field>span:first-child{font-size:12px;line-height:1.4;color:var(--muted)}
+.bass-workspace #dailyPlan .plan-choice,.bass-workspace #dailyPlan #planLength,.bass-workspace #dailyPlan .plan-tempo-input{
+ min-height:var(--control-height);height:var(--control-height);border-radius:var(--control-radius);font-size:14px;line-height:1.35
+}
+.bass-workspace #dailyPlan #planLength{display:block;appearance:none;-webkit-appearance:none;padding:8px 40px 8px 12px;background-image:var(--chevron-down);background-size:16px;background-position:right 12px center;background-repeat:no-repeat}
+.bass-workspace #dailyPlan button.plan-choice{position:relative;display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 40px 8px 12px}
+.bass-workspace #dailyPlan button.plan-choice::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:var(--chevron-down) center/16px no-repeat;pointer-events:none}
+.bass-workspace #dailyPlan button.plan-choice:disabled::after{opacity:.4}
+.bass-workspace #dailyPlan .plan-tempo-input{padding:8px 12px;min-width:0}
+.bass-workspace #dailyPlan #starterTempo{font-size:14px;line-height:1.35;min-height:0}
+#free .free-param button:not(:disabled){min-height:var(--control-height);height:auto;padding:8px 12px;line-height:1.35}
+#free .free-param button:not(:disabled)>span:first-child{min-width:0;overflow-wrap:anywhere}
+#free #freePattern::after{margin-left:0}
+.bass-workspace #training #skillPath .choice-arrow,.bass-browse .browse-arrow{font-size:0!important;width:16px;height:16px}
+.bass-workspace .dialog select:not([multiple]):not([size]){padding:8px 40px 8px 12px;background-image:var(--chevron-down);background-size:16px;background-position:right 12px center;background-repeat:no-repeat}
+@media(max-width:800px){
+ .bass-workspace #dailyPlan .plan-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .bass-workspace #dailyPlan .plan-context{grid-column:1/-1;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+ .bass-workspace #dailyPlan .bass-plan-tempo{grid-column:2;grid-row:1}
+}
+@media(max-width:400px){.bass-workspace #dailyPlan .plan-context{grid-template-columns:minmax(0,1fr);gap:10px}}

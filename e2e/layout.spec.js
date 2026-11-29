@@ -40,3 +40,21 @@ test('small screens keep setup navigation, guided stroke labels and sticking dia
 test('plan and preparation remain readable in both languages on narrow screens',async({page})=>{for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});await page.goto('./');for(const lang of ['ru','en']){await page.locator('#'+lang).click();await page.locator('[data-skill="speed"]').click();await expect(page.locator('.plan-head #planLength')).toBeVisible();await expect(page.locator('.plan-footer #beginPlan')).toBeVisible();await expect(page.locator('#chooseDirection')).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);await page.locator('#planBack').click();}await page.locator('#libraryBtn').click();await page.locator('[data-free-mode="steady"]').click();await expect(page.locator('#start')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);}});
 
 test('latency measurement is exposed in calibration but cannot start without a microphone',async({page})=>{await page.setViewportSize({width:320,height:844});await page.goto('./');await page.locator('#labBtn').click();await expect(page.locator('#latencyStatus')).toContainText('Задержка не измерена');await expect(page.locator('#measureLatency')).toBeDisabled();await page.locator('#en').click();await expect(page.locator('#latencyStatus')).toContainText('Latency not measured');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);});
+
+test('bass plan fields have a common height, aligned labels and centred fixed-size chevrons',async({page})=>{
+ for(const width of [320,390,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await page.goto('/bass.html?instrument=bass5&lang=ru');
+  for(const locale of ['ru','en']){
+   await page.locator('#'+locale).click();await page.locator('[data-route=hands]').click();
+   const selectors=['#planLength','#planPattern','#planSub','.plan-tempo-input'];
+   const boxes=await Promise.all(selectors.map(s=>page.locator(s).boundingBox()));
+   for(const box of boxes){expect(Math.abs(box.height-42)).toBeLessThan(1);expect(box.x+box.width).toBeLessThanOrEqual(width+1);}
+   const select=await page.locator('#planLength').evaluate(el=>{const s=getComputedStyle(el);return {appearance:s.appearance,position:s.backgroundPosition,size:s.backgroundSize};});
+   expect(select.appearance).toBe('none');expect(select.position).toContain('50%');expect(select.size).toBe('16px');
+   const arrow=await page.locator('#planPattern').evaluate(el=>{const s=getComputedStyle(el,'::after');return {width:s.width,height:s.height,right:s.right,top:s.top};});
+   expect(arrow.width).toBe('16px');expect(arrow.height).toBe('16px');expect(arrow.right).toBe('12px');expect(arrow.top).toBe('20px');
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+   await page.locator('#planPattern').click();await expect(page.locator('#overlay')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('#overlay')).toBeHidden();await expect(page.locator('#planPattern')).toBeFocused();await page.locator('#planBack').click();
+  }
+ }
+});

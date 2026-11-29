@@ -1,0 +1,41 @@
+/* Shared control geometry. SVG chevrons have a fixed optical centre independent of font metrics. */
+:root{
+ --control-height:42px;--control-inset:12px;--control-radius:4px;
+ --chevron-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8a9aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+ --chevron-right:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8a9aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E");
+ --arrow-left:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8a9aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 8H3m4-4L3 8l4 4'/%3E%3C/svg%3E");
+}
+button.logo{display:block;padding:0;border:0;background:none;color:var(--ink);text-align:left;line-height:1}
+button.logo:hover:not(:disabled){color:var(--ink)}
+button.logo:disabled{opacity:1;cursor:default}
+select:not([multiple]):not([size]),#dailyPlan .plan-context select,#progress select,.instrument-control #bassStrings,.dialog select{
+ appearance:none;-webkit-appearance:none;box-sizing:border-box;min-height:var(--control-height);min-width:0;
+ background-image:var(--chevron-down);background-repeat:no-repeat;background-size:16px 16px;background-position:right var(--control-inset) center;
+ padding:8px calc(var(--control-inset) * 2 + 16px) 8px var(--control-inset);line-height:1.35;border-radius:var(--control-radius);text-align:left;cursor:pointer
+}
+select:disabled{cursor:default}
+#dailyPlan .plan-controls #planLength{min-height:var(--control-height)}
+#dailyPlan button#planLength{display:flex;align-items:center;gap:8px;text-align:left}
+#dailyPlan button#planLength::after,#free #freePattern::after{
+ content:"";width:16px;height:16px;flex:0 0 16px;background:var(--chevron-down) center/16px no-repeat;margin-left:auto
+}
+#free #freePattern{display:inline-flex;align-items:center;gap:8px}
+#free .choice-chevron,.choice-arrow,.browse-arrow,.focus-chevron{font-size:0!important}
+#free .choice-chevron{flex:0 0 16px;width:16px;height:16px;background:var(--chevron-down) center/16px no-repeat}
+#training #skillPath .choice-arrow,#library #exerciseLibrary .choice-arrow,.bass-browse .browse-arrow{
+ width:16px;height:16px;background:var(--chevron-right) center/16px no-repeat
+}
+.workspace-back{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 0;color:var(--muted);text-align:left;margin:0 0 12px;font-size:13px}
+.workspace-back::before{content:"";width:16px;height:16px;background:var(--arrow-left) center/16px no-repeat;flex:none}
+.workspace-back:hover{color:var(--ink)}
+#close{display:grid;place-items:center;padding:0;min-width:40px;min-height:40px;line-height:1}
+#close svg{display:block;flex:none;width:20px;height:20px}
+#durationBtn .down{width:16px;height:16px;flex:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#prevPattern,#nextPattern,.round{display:grid;place-items:center;padding:0;line-height:1}
+#prevPattern svg,#nextPattern svg{display:block;flex:none}
+@media(max-width:800px){
+ .instrument-control #bassStrings{min-height:44px;padding-left:8px;padding-right:28px;background-position:right 6px center;background-size:16px}
+}
+@media(max-width:360px){.instrument-control #bassStrings{padding-left:6px;padding-right:23px;background-position:right 4px center}}
+/* Short desktop and zoomed windows keep the header from pushing controls offscreen. */
+@media(min-width:1181px) and (max-width:1320px){.top:has(.instrument-control) .main-nav{gap:18px}.top:has(.instrument-control) .build-version{display:none}}

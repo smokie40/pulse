@@ -11,3 +11,16 @@ test('old classic URL opens the maintained studio and retains saved settings',as
  await page.locator('[data-free-mode="steady"]').click();
  await expect(page.locator('#bpm')).toHaveValue('137');
 });
+
+test('logo and explicit catalog back return home without switching instruments',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.goto(instrument==='drums'?'/index.html?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#progressBtn').click();await page.locator('#homeLogo').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
+  await page.locator(instrument==='drums'?'#drumBrowseExercises':'#browseExercises').click();await expect(page.locator('#catalogBack')).toBeVisible();await page.locator('#catalogBack').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
+  await page.locator(instrument==='drums'?'[data-skill=speed]':'[data-route=hands]').click();await expect(page.locator('#dailyPlan')).toBeVisible();
+  await page.locator('#beginPlan').click();await expect(page.locator('#setup')).toBeVisible();await page.locator('#stageBack').click();await expect(page.locator('#dailyPlan')).toBeVisible();await page.locator('#planBack').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
+  await page.locator('#libraryBtn').click();await page.locator('#homeLogo').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
+  await expect(page.locator('#instrumentSelect')).toHaveAttribute('data-instrument',instrument);
+ }
+ await page.goto('/index.html?instrument=drums&lang=ru');await page.locator('#labBtn').click();await expect(page.locator('#labBack')).toBeVisible();await page.locator('#labBack').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
+});

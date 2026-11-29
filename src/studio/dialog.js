@@ -1,7 +1,7 @@
 // Modal focus ownership and keyboard containment.
 export function createDialog($){
 let lastFocus=null;
-function dialog(title,html){lastFocus=document.activeElement; $('dialogTitle').textContent=title; $('dialogContent').innerHTML=html; $('overlay').hidden=false; $('close').focus()}
+function dialog(title,html){lastFocus=document.activeElement; $('dialogTitle').textContent=title; $('close').setAttribute('aria-label',document.documentElement.lang==='ru'?'Закрыть':'Close'); $('dialogContent').innerHTML=html; $('overlay').hidden=false; $('close').focus()}
 function closeDialog(){if(!$('overlay').hidden){$('overlay').hidden=true; lastFocus && lastFocus.focus()}}
 $('close').onclick=closeDialog;
 $('overlay').onclick=e=>{if(e.target===$('overlay')) closeDialog()};
