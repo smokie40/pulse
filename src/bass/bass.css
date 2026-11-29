@@ -287,7 +287,7 @@
 .bass-workspace #playing .bass-live-metrics{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr) minmax(100px,1fr);gap:12px;align-items:center;padding:12px 0}
 .bass-workspace #playing .bass-live-metrics .live-readout{display:flex;position:static;min-width:0;justify-content:flex-start;align-items:baseline;gap:6px;grid-column:auto;grid-row:auto}
 .bass-workspace #playing .live-readout strong{font-size:clamp(34px,4.6vw,58px);letter-spacing:-.045em}
-.bass-workspace #playing .bass-live-metrics #beatLights{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.bass-workspace #playing:not(.free-performance) .bass-live-metrics #beatLights{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .bass-workspace #playing .bass-live-metrics #beatLights i{width:40px;height:40px;font-size:16px}
 .bass-workspace #playing .bass-live-metrics .time-left{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0}
 .bass-workspace #playing .bass-live-metrics .time-left strong{font-size:clamp(32px,4.5vw,52px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -350,3 +350,7 @@
 .bass-workspace #playing #liveTempoRange{grid-column:2;grid-row:1}
 .bass-workspace #playing #liveMinus{grid-column:1;grid-row:1}
 .bass-workspace #playing #livePlus{grid-column:3;grid-row:1}
+
+/* Free practice already shows the pulse in its own notation. Never duplicate it. */
+.bass-workspace #playing.free-performance .bass-live-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bass-workspace #playing.free-performance .bass-live-metrics #beatLights{display:none}
