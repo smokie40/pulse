@@ -37,7 +37,7 @@ test('completed self-assessed stage is restored after reload; next stage is diff
  }])));
  await page.reload();
  await expect(page.locator('#homeMeta')).toContainText('2 / 4');
- await expect(page.locator('#homeTitle')).toHaveText('Восьмые');
+ await expect(page.locator('#homeExerciseName')).toHaveText('Восьмые');
  await page.locator('#welcomeStart').click();await expect(page.locator('#dailyPlan')).toBeVisible();await page.locator('#beginPlan').click();
  await expect(page.locator('#patternText')).toHaveText('Восьмые');
  await expect(page.locator('#setupTab .cell b')).toHaveCount(8);
@@ -55,8 +55,8 @@ test('choose advanced material immediately, change duration and technique, resum
  await expect(page.locator('#bpm')).toHaveValue('90');
  await page.locator('#stageBack').click();await expect(page.locator('#dailyPlan')).toBeVisible();
  await page.reload();await expect(page.locator('#welcomeStart')).toHaveText('Продолжить тренировку');
- await page.locator('#welcomeStart').click();await expect(page.locator('#planSub')).toContainText('Пальцы');
- await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
+ await page.locator('#homeViewPlan').click();await expect(page.locator('#dailyPlan')).toBeVisible();await expect(page.locator('#planSub')).toContainText('Пальцы');
+ await page.locator('#planBack').click();await page.locator('#welcomeStart').click();await expect(page.locator('#setup')).toBeVisible();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');await expect(page.locator('#bpm')).toHaveValue('90');await expect(page.locator('#stageCue')).toContainText('пальцы');
  await expect(page.locator('#trainingBtn')).toHaveAttribute('aria-current','page');
 });
 

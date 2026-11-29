@@ -152,3 +152,29 @@ body:not(.bass-workspace) #dailyPlan .plan-context>label{align-content:end}
  #playing .play-head{position:static}
  #playing .play-actions button{min-height:48px}
 }
+
+/* Guided preparation: the four parameter fields share the bass layout.
+   Locked values are readable; disabled transport controls are not shown. */
+body:not(.bass-workspace) #setup.guided-setup .setup-parameters{
+ display:grid;grid-template-columns:minmax(125px,.85fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.1fr);align-items:start;gap:14px;padding:14px 0;text-align:left
+}
+body:not(.bass-workspace) #setup.guided-setup .setup-tempo,
+body:not(.bass-workspace) #setup.guided-setup .setup-rhythm,
+body:not(.bass-workspace) #setup.guided-setup .guided-duration-field,
+body:not(.bass-workspace) #setup.guided-setup .setup-controls{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;min-width:0;padding:0;border:0
+}
+body:not(.bass-workspace) #setup.guided-setup .setup-parameter-strip{display:contents}
+body:not(.bass-workspace) #setup.guided-setup .guided-field-label{color:var(--muted);font-size:12px;line-height:1.4}
+body:not(.bass-workspace) #setup.guided-setup .setup-tempo .tempo{margin:0;justify-content:flex-start;min-height:0}
+body:not(.bass-workspace) #setup.guided-setup .bpm-box{display:flex;flex-direction:row;align-items:center;gap:5px;width:104px}
+body:not(.bass-workspace) #setup.guided-setup .bpm-box input{font-size:18px;font-weight:500;letter-spacing:0;width:58px;text-align:left;border:1px solid var(--line);border-radius:4px;padding:3px 5px;opacity:1}
+body:not(.bass-workspace) #setup.guided-setup .bpm-box .unit{font-size:11px;margin:0}
+body:not(.bass-workspace) #setup.guided-setup :is(#minus,#plus,.tempo-slider,#choices){display:none}
+body:not(.bass-workspace) #setup.guided-setup :is(.guided-mode-label,#durationBtn,.setup-controls button){font-size:16px;font-weight:500;line-height:1.35;color:var(--ink);opacity:1;padding:0;border:0;min-height:0;text-align:left}
+body:not(.bass-workspace) #setup.guided-setup #durationBtn svg{display:none}
+body:not(.bass-workspace) #setup.guided-setup .mode-preview{margin:0;text-align:left}
+body:not(.bass-workspace) #setup.guided-setup .mode-preview .glyph{max-height:44px}
+@media(max-width:800px){
+ body:not(.bass-workspace) #setup.guided-setup .setup-parameters{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}

@@ -35,7 +35,7 @@
       <p data-t="intro">Играй ровно, сохраняя одинаковые интервалы между ударами.</p>
     </div>
 
-    <section class="setup-parameters"><div class="setup-tempo"><div class="tempo">
+    <section class="setup-parameters"><div class="setup-tempo"><span id="setupTempoLabel" class="guided-field-label" hidden></span><div class="tempo">
       <button id="minus" class="round" aria-label="Уменьшить темп">−</button>
       <div class="bpm-box"><input id="bpm" inputmode="numeric" type="number" min="30" max="300" value="80" aria-label="Темп BPM"><span class="unit">BPM</span></div>
       <button id="plus" class="round" aria-label="Увеличить темп">+</button>
@@ -45,7 +45,7 @@
       <div class="tempo-scale"><span style="left:0.0000%">30</span><span style="left:22.2222%">90</span><span style="left:44.4444%">150</span><span style="left:66.6667%">210</span><span style="left:88.8889%">270</span><span style="left:100.0000%">300</span></div>
     </div>
 
-    </div><div class="setup-rhythm"><div id="choices" class="rhythm-chooser" aria-label="Длительность нот"></div><div id="modePreview" class="mode-preview" hidden></div></div></section>
+    </div><div class="setup-rhythm"><span id="setupModeLabel" class="guided-field-label" hidden></span><span id="drumGuidedMode" class="guided-mode-label" hidden></span><div id="choices" class="rhythm-chooser" aria-label="Длительность нот"></div><div id="modePreview" class="mode-preview" hidden></div></div></section>
 
     <section class="score">
       <div class="score-head"><button class="tag meter-control" id="timeSignature" aria-haspopup="dialog">4/4</button><div class="pattern-nav"><button id="prevPattern" class="arrow" aria-label="Предыдущий рисунок"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="patternBtn" class="pattern-label" aria-haspopup="dialog"><span id="patternText">Одиночные удары</span><span class="pattern-dots" id="patternDots"></span></button><button id="nextPattern" class="arrow" aria-label="Следующий рисунок"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><span class="tag stroke-count" id="strokeCount"></span></div>
@@ -54,8 +54,8 @@
     </section>
 
     <div class="action-area"><div class="setup-parameter-strip">
-      <button id="durationBtn" class="duration-control" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="durationText">5 мин</span><svg class="down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
-      <div class="setup-controls"><button id="setupClick" class="text-action"></button><button id="setupCount" class="text-action" aria-haspopup="dialog"></button><button id="setupModeSettings" class="text-action" data-t="modeSettings" aria-haspopup="dialog" hidden></button></div></div><p id="stageCue" class="stage-cue" hidden></p><button id="setupMic" class="text-action"></button><p id="practiceError" class="subtle" role="alert"></p><button id="start" class="primary"><svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg><span data-t="start">Начать тренировку</span></button>
+      <div class="guided-duration-field"><span id="setupDurationLabel" class="guided-field-label" hidden></span><button id="durationBtn" class="duration-control" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="durationText">5 мин</span><svg class="down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button></div>
+      <div class="setup-controls"><span id="setupCountLabel" class="guided-field-label" hidden></span><button id="setupClick" class="text-action"></button><button id="setupCount" class="text-action" aria-haspopup="dialog"></button><button id="setupModeSettings" class="text-action" data-t="modeSettings" aria-haspopup="dialog" hidden></button></div></div><p id="stageCue" class="stage-cue" hidden></p><button id="setupMic" class="text-action"></button><p id="practiceError" class="subtle" role="alert"></p><button id="start" class="primary"><svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg><span data-t="start">Начать тренировку</span></button>
 
     </div>
   </main>

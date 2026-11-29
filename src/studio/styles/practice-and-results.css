@@ -21,7 +21,7 @@
 #setup .mode-preview .glyph{height:64px;max-width:280px}
 #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:1fr}
 #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-tempo{border:0;padding:0}
-#setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-rhythm{display:none}
+#setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-rhythm{display:flex}
 #setup.guided-setup #choices{display:none}
 #setup .score{padding:15px 0 10px;margin:0 auto}
 #setup .meter-control{min-height:36px;text-align:left;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:3px;padding:4px 8px;justify-self:start}

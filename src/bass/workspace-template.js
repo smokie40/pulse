@@ -20,7 +20,7 @@ export function mountBassWorkspace(){
  home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
  home.querySelector('.home-goal-heading').insertAdjacentHTML('beforeend','<p id="routeProgressNote" class="subtle"></p>');
  const library=clone('library'),setup=clone('setup'),playing=clone('playing'),results=clone('results'),progress=clone('progress');
- setup.querySelector('#setupMic').remove();
+ setup.querySelector('#setupMic').remove();setup.querySelector('#drumGuidedMode').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
  setup.querySelector('#staff').id='setupTab';setup.querySelector('.legend').id='setupLegend';
  setup.querySelector('.score').insertAdjacentHTML('beforebegin','<section class="ensemble-controls" aria-label="Сопровождение"><div class="ensemble-select"><span id="ensembleLabel"></span><div id="ensembleOptions" class="ensemble-options"></div></div><button id="previewBass" class="ensemble-preview" type="button" aria-pressed="false" hidden></button></section>');
@@ -35,10 +35,6 @@ export function mountBassWorkspace(){
  setup.querySelector('.ensemble-controls').insertAdjacentHTML('beforeend','<span id="guidedBacking" class="fixed-backing" hidden></span>');
  setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<div id="exerciseModes" class="ensemble-options exercise-modes"></div>');
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
- setup.querySelector('.setup-tempo').insertAdjacentHTML('afterbegin','<span id="setupTempoLabel" class="guided-field-label" hidden></span>');
- setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<span id="setupModeLabel" class="guided-field-label" hidden></span>');
- const strip=setup.querySelector('.setup-parameter-strip'),duration=strip.querySelector('#durationBtn'),durationField=doc.createElement('div');durationField.className='guided-duration-field';duration.before(durationField);durationField.innerHTML='<span id="setupDurationLabel" class="guided-field-label" hidden></span>';durationField.append(duration);
- strip.querySelector('.setup-controls').insertAdjacentHTML('afterbegin','<span id="setupCountLabel" class="guided-field-label" hidden></span>');
  setup.querySelector('#modePreview').hidden=false;setup.querySelector('#modePreview').innerHTML='<p id="modeHint"></p>';
  playing.querySelector('h1').id='liveTitle';playing.querySelector('#liveBpm').id='liveTempo';
  playing.querySelector('#remaining').id='liveTimer';playing.querySelector('#timerLabel').id='timerCaption';
