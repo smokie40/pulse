@@ -34,7 +34,7 @@ select:disabled{cursor:default}
 #prevPattern,#nextPattern,.round{display:grid;place-items:center;padding:0;line-height:1}
 #prevPattern svg,#nextPattern svg{display:block;flex:none}
 @media(max-width:800px){
- .instrument-control #bassStrings{min-height:44px;padding-left:8px;padding-right:28px;background-position:right 6px center;background-size:16px}
+ .instrument-control #bassStrings{padding-left:8px;padding-right:28px;background-position:right 6px center;background-size:16px}
 }
 @media(max-width:360px){.instrument-control #bassStrings{padding-left:6px;padding-right:23px;background-position:right 4px center}}
 /* Short desktop and zoomed windows keep the header from pushing controls offscreen. */
@@ -42,7 +42,7 @@ select:disabled{cursor:default}
 
 /* The adjacent string selector shares the same outer height as the segmented group. */
 @media(min-width:801px){.instrument-control #bassStrings{min-height:48px}}
-@media(max-width:800px){.instrument-control #bassStrings{min-height:46px}}
+@media(max-width:800px){.instrument-control #bassStrings{min-height:50px}}
 /* Real controls are constrained to their grid tracks instead of expanding the page. */
 #dailyPlan .plan-controls>*{min-width:0}
 #dailyPlan .plan-context>*{min-width:0}
