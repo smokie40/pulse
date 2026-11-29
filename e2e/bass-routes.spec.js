@@ -54,7 +54,7 @@ test('choose advanced material immediately, change duration and technique, resum
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#bpm')).toHaveValue('90');
  await page.locator('#stageBack').click();await expect(page.locator('#dailyPlan')).toBeVisible();
- await page.reload();await expect(page.locator('#welcomeStart')).toHaveText('Продолжить занятие');
+ await page.reload();await expect(page.locator('#welcomeStart')).toHaveText('Продолжить занятие');await expect(page.locator('#homeKicker')).toHaveText('Продолжить тренировку');
  await page.locator('#welcomeStart').click();await expect(page.locator('#planSub')).toContainText('Пальцы');
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#trainingBtn')).toHaveAttribute('aria-current','page');
@@ -75,4 +75,18 @@ test('guided preparation puts score and criterion first, with explicit optional 
  expect((await page.locator('#setupTab').boundingBox()).y).toBeLessThan((await page.locator('#bpm').boundingBox()).y);
  await expect(page.locator('#start')).toBeInViewport();
  await expect(page.locator('#previewBass')).toBeInViewport();
+});
+
+test('four directions have a balanced desktop grid, explanatory labels and a full-width exercise entry',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');
+ const cards=page.locator('#skillPath [data-route]');await expect(cards).toHaveCount(4);
+ const [a,b,c,d]=await Promise.all([0,1,2,3].map(i=>cards.nth(i).boundingBox()));
+ expect(Math.abs(a.y-b.y)).toBeLessThan(2);expect(Math.abs(c.y-d.y)).toBeLessThan(2);expect(c.y).toBeGreaterThan(a.y);
+ expect(Math.abs(a.x-c.x)).toBeLessThan(2);expect(Math.abs(b.x-d.x)).toBeLessThan(2);
+ await expect(cards.nth(0).locator('.choice-caption')).toContainText('внутренний пульс');
+ await expect(cards.nth(0).locator('.route-progress-label')).toHaveText('0 / 4 освоено');
+ expect((await cards.nth(0).locator('svg').boundingBox()).height).toBeGreaterThanOrEqual(75);
+ expect((await page.locator('#browseExercises').boundingBox()).width).toBeGreaterThan(a.width*1.8);
+ await page.locator('#browseExercises').click();await expect(page.locator('#library')).toBeVisible();
 });
