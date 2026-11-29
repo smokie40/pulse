@@ -94,3 +94,19 @@
  #library #exerciseLibrary .choice-tile[data-mode=adaptive]{display:flex;align-items:stretch}
 }
 
+
+/* Open choice surfaces: inset rules never meet horizontal rules. */
+#free .free-modes>.free-mode,#free .free-backing>.free-backing-choice,#setup .drum-free-mode-grid>.free-mode{position:relative}
+#free .free-modes>.free-mode::after,#free .free-backing>.free-backing-choice::after,#setup .drum-free-mode-grid>.free-mode::after{content:"";position:absolute;top:10px;bottom:10px;right:-6px;width:1px;background:var(--choice-rule);pointer-events:none}
+#free .free-modes>.free-mode:last-child::after,#free .free-backing>.free-backing-choice:last-child::after,#setup .drum-free-mode-grid>.free-mode:last-child::after{display:none}
+#setup .drum-free-mode-grid{gap:10px}
+#setup .drum-free-mode-grid>.free-mode{border:0;border-bottom:1px solid var(--choice-rule);border-radius:0;background:transparent}
+#setup .drum-free-mode-grid>.free-mode[aria-pressed=true]{border-bottom-color:var(--accent);background:#ff78400d;color:var(--accent)}
+#setup .drum-free-mode-grid>.free-mode[aria-pressed=false]:hover{background:#191b1d;color:var(--ink)}
+@media(min-width:651px){#free .free-modes>.free-mode:nth-child(3n)::after{display:none}}
+@media(max-width:650px){#free .free-modes>.free-mode:nth-child(2n)::after{display:none}}
+@media(min-width:761px){#free .free-backing:not(:has([data-free-backing=lock]))>.free-backing-choice:nth-child(3n)::after,#free .free-backing:has([data-free-backing=lock])>.free-backing-choice:nth-child(4n)::after{display:none}}
+@media(max-width:760px){#free .free-backing>.free-backing-choice:nth-child(2n)::after{display:none}}
+@media(min-width:901px){#setup .drum-free-mode-grid>.free-mode:nth-child(7n)::after{display:none}}
+@media(min-width:461px) and (max-width:900px){#setup .drum-free-mode-grid>.free-mode:nth-child(4n)::after{display:none}}
+@media(max-width:460px){#setup .drum-free-mode-grid>.free-mode:nth-child(2n)::after{display:none}}
