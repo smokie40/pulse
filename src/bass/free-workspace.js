@@ -5,6 +5,21 @@ import {barTicks} from '../music/timing';
 import {renderMusicArt} from '../studio-notation.js';
 
 export const freeDefaults={bpm:80,beats:4,sub:4,seconds:0,mode:'steady',volume:55,drumVolume:0,drumEnabled:false,masterVolume:100,accompaniment:'groove',sound:'woodblock',countIn:1,subClick:false,audibleBars:2,silentBars:2,ladderStep:5,ladderMax:180,referenceVolume:0,exerciseId:null,bassBank:'bass-pick'};
+const modeDescriptions={
+ steady:['Постоянный темп','Constant tempo'],
+ ghost:['Чередуй игру со звуком и в тишине','Alternate audible and silent bars'],
+ ladder:['Темп растёт постепенно','Tempo increases gradually'],
+ burst:['Восьмые и быстрые шестнадцатые','Eighths and fast sixteenths'],
+ morph:['Меняется ритмическая сетка','The rhythmic grid changes'],
+ accent:['Акцент смещается каждый такт','Accent moves each bar']
+};
+const backingDescriptions={
+ off:['Играй без барабанной партии','Play without a drum part'],
+ groove:['Основной ритм','Basic beat'],
+ lock:['Бочка повторяет атаки баса','Kick follows bass attacks'],
+ 'half-time':['Малый барабан реже','Half-time snare'],
+ 'double-kick':['Частые удары бочки','Rapid kick hits']
+};
 export const freeModes=['steady','ghost','ladder','burst','morph','accent'];
 export function freeModeOptions(sub){return freeModes.filter(m=>m!=='accent'||sub>1);}
 export function backingArt(part){
@@ -31,17 +46,17 @@ export function renderFreeWorkspace({$,cfg,exercise,strings,lang,t,onMaterial,on
  $('freeParams').querySelectorAll('[data-free-param]').forEach(el=>el.onclick=()=>{const key=el.dataset.freeParam;onChoose(key,params[key].title,params[key].choices);});
  $('freeModes').replaceChildren();
  for(const mode of freeModeOptions(cfg.sub).filter(m=>!exercise||supportsMode(exercise,m))){
-  const b=document.createElement('button');b.type='button';b.className='free-mode';b.dataset.freeMode=mode;b.setAttribute('aria-pressed',String(cfg.mode===mode));b.innerHTML='<span>'+modeLabel(mode,lang)+'</span>'+renderMusicArt(t,mode,{beats:cfg.beats,sub:cfg.sub,audibleBars:cfg.audibleBars,silentBars:cfg.silentBars,clickSub:cfg.subClick});b.onclick=()=>set('mode',mode);$('freeModes').append(b);
+  const b=document.createElement('button');b.type='button';b.className='free-mode';b.dataset.freeMode=mode;b.setAttribute('aria-pressed',String(cfg.mode===mode));b.innerHTML='<span class="choice-name">'+modeLabel(mode,lang)+'</span><small class="choice-explanation">'+modeDescriptions[mode][lang==='ru'?0:1]+'</small>'+renderMusicArt(t,mode,{beats:cfg.beats,sub:cfg.sub,audibleBars:cfg.audibleBars,silentBars:cfg.silentBars,clickSub:cfg.subClick});b.onclick=()=>set('mode',mode);$('freeModes').append(b);
  }
  const fields=cfg.mode==='ghost'?[['audibleBars',t('audible'),1,16],['silentBars',t('silent'),1,16]]:cfg.mode==='ladder'?[['ladderStep',t('step'),1,30],['ladderMax',t('ceiling'),30,300]]:[];
  $('freeModeSettings').innerHTML=(cfg.mode==='ghost'?'<span class="free-mode-note">'+l('В тихих тактах все звуковые партии замолкают.','All audio layers stop during silent bars.')+'</span>':'')+fields.map(([k,title,min,max])=>'<label>'+title+' <input type="number" data-free-setting="'+k+'" min="'+min+'" max="'+max+'" value="'+cfg[k]+'"></label>').join('');
  $('freeModeSettings').querySelectorAll('input').forEach(el=>el.onchange=()=>set(el.dataset.freeSetting,Number(el.value)));
  $('freeBacking').replaceChildren();
  for(const [style,label] of [[null,l('Без барабанов','No drums')],['groove',l('Грув','Groove')],...(exercise?[['lock',l('Бочка с басом','Kick follows bass')]]:[]),['half-time',l('Брейкдаун','Breakdown')],['double-kick',l('Двойная педаль','Double kick')]]){
-  const b=document.createElement('button');b.type='button';b.className='free-backing-choice';b.dataset.freeBacking=style??'off';b.setAttribute('aria-pressed',String((cfg.drumEnabled?cfg.accompaniment:null)===style));b.innerHTML='<span>'+label+'</span>'+(style?backingArt(exercise?drumPartFor(exercise,strings,cfg.mode,0,variable?2:cfg.sub,style):freeDrumPart(cfg.beats,cfg.sub,style)):'<svg viewBox="0 0 280 60" aria-hidden="true"><path d="M24 11H278M24 31H278M24 51H278" stroke="currentColor" opacity=".18" stroke-dasharray="4 4"/><text x="151" y="35" fill="currentColor" opacity=".65" font-size="11" text-anchor="middle">'+l('Барабаны выключены','Drums off')+'</text></svg>');b.onclick=()=>set('backing',style);$('freeBacking').append(b);
+  const b=document.createElement('button');b.type='button';b.className='free-backing-choice';b.dataset.freeBacking=style??'off';b.setAttribute('aria-pressed',String((cfg.drumEnabled?cfg.accompaniment:null)===style));b.innerHTML='<span class="choice-name">'+label+'</span><small class="choice-explanation">'+backingDescriptions[style??'off'][lang==='ru'?0:1]+'</small>'+(style?backingArt(exercise?drumPartFor(exercise,strings,cfg.mode,0,variable?2:cfg.sub,style):freeDrumPart(cfg.beats,cfg.sub,style)):'');b.onclick=()=>set('backing',style);$('freeBacking').append(b);
  }
  $('freePreview').disabled=!cfg.drumVolume&&!cfg.referenceVolume;$('freePreview').onclick=onPreview;$('freePreview').setAttribute('aria-pressed',String(previewState!=='idle'));$('freePreview').textContent=previewState==='loading'?l('Загрузка · отменить','Loading · cancel'):previewState==='playing'?l('■ Остановить','■ Stop'):l('▶ Послушать','▶ Listen');
- $('freeMix').innerHTML='<div class="mix-channels">'+mixerChannel('freeClickLevel',l('Метроном','Metronome'),cfg.volume)+mixerChannel('freeDrumLevel',l('Барабаны','Drums'),cfg.drumVolume,{disabled:!cfg.drumEnabled})+(exercise?mixerChannel('freeReferenceLevel',l('Бас-гитара','Bass guitar'),cfg.referenceVolume):'')+'</div><button id="freeSubClick" class="ensemble-option" aria-pressed="'+cfg.subClick+'">'+l('Клик по сетке','Click on grid')+'</button>';
+ $('freeMix').innerHTML='<div class="mix-channels '+(exercise?'has-reference':'two-channels')+'"><div class="free-click-channel">'+mixerChannel('freeClickLevel',l('Метроном','Metronome'),cfg.volume)+'<button id="freeSubClick" class="ensemble-option" type="button" aria-pressed="'+cfg.subClick+'">'+l('Клик по сетке','Click on grid')+'</button></div>'+mixerChannel('freeDrumLevel',l('Барабаны','Drums'),cfg.drumVolume,{disabled:!cfg.drumEnabled})+(exercise?mixerChannel('freeReferenceLevel',l('Бас-гитара','Bass guitar'),cfg.referenceVolume):'')+'</div>';
  for(const [id,key] of [['freeClickLevel','volume'],['freeDrumLevel','drumVolume'],...(exercise?[['freeReferenceLevel','referenceVolume']]:[])])bindMixerChannel($(id),value=>{onAdjust();cfg[key]=value;$('freePreview').disabled=!cfg.drumVolume&&!cfg.referenceVolume;$('freeStart').disabled=!cfg.volume&&!cfg.drumVolume&&!cfg.referenceVolume&&!exercise;});
  $('freeSubClick').onclick=()=>set('subClick',!cfg.subClick);
  $('freeStart').textContent=l('Начать играть','Start playing');$('freeStart').onclick=onStart;$('freeStart').disabled=!cfg.volume&&!cfg.drumVolume&&!cfg.referenceVolume&&!exercise;
