@@ -20,7 +20,7 @@ export function createSetupController({$,doc,t,getLang,getWidth,practice,plans,n
   $('durationText').textContent=minutes===0?t('unlimited'):!Number.isInteger(minutes)?Math.round(minutes*60)+' '+t('secondsShort'):minutes+' '+t('min');
   $('strokeCount').textContent=gridLabel(sub,lang);
   $('choices').setAttribute('aria-label',lang==='ru'?'Длительность нот':'Note values');
-  for(const [id,key] of Object.entries({prevPattern:'prevPattern',nextPattern:'nextPattern',minus:'less',plus:'more',liveMinus:'less',livePlus:'more',bpm:'tempo',tempoRange:'range',liveTempoRange:'range',close:'close'}))$(id).setAttribute('aria-label',t(key));
+  for(const [id,key] of Object.entries({prevPattern:'prevPattern',nextPattern:'nextPattern',minus:'less',plus:'more',liveMinus:'less',livePlus:'more',bpm:'tempo',tempoRange:'range',liveTempoRange:'range',close:'close'})){$(id).setAttribute('aria-label',t(key));if(['prevPattern','nextPattern','minus','plus','liveMinus','livePlus'].includes(id))$(id).title=t(key);}
   $('timerLabel').textContent=t(minutes?'remaining':'elapsed');
   $('timeSignature').textContent=beats+'/4';$('timeSignature').setAttribute('aria-label',t('beats')+' · '+beats+'/4');
   $('staff').innerHTML=notation(barSub(0));

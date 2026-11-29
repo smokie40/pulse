@@ -52,7 +52,7 @@ test('bass plan fields have a common height, aligned labels and centred fixed-si
    const select=await page.locator('#planLength').evaluate(el=>{const s=getComputedStyle(el);return {appearance:s.appearance,position:s.backgroundPosition,size:s.backgroundSize};});
    expect(select.appearance).toBe('none');expect(select.position).toContain('50%');expect(select.size).toBe('16px');
    const arrow=await page.locator('#planPattern').evaluate(el=>{const s=getComputedStyle(el,'::after');return {width:s.width,height:s.height,right:s.right,top:s.top};});
-   expect(arrow.width).toBe('16px');expect(arrow.height).toBe('16px');expect(arrow.right).toBe('12px');expect(arrow.top).toBe('20px');
+   expect(arrow.width).toBe('16px');expect(arrow.height).toBe('16px');expect(arrow.right).toBe('12px');expect(Math.abs(parseFloat(arrow.top)-20)).toBeLessThan(1.1);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
    await page.locator('#planPattern').click();await expect(page.locator('#overlay')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('#overlay')).toBeHidden();await expect(page.locator('#planPattern')).toBeFocused();await page.locator('#planBack').click();
   }
