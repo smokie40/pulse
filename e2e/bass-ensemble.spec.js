@@ -56,3 +56,19 @@ test('musical tasks are discoverable and score takes visual priority over accomp
   await page.screenshot({path:'test-results/bass-plan-'+width+'.png',fullPage:true});
  }
 });
+
+test('bass preparation aligns fret numbers with string axes and all accompaniment voices',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');
+ await page.locator('#browseExercises').click();
+ const exercise=page.locator('#exerciseLibrary button').first();
+ await exercise.click();
+ await page.locator('[data-backing=double-kick]').click();
+ await expect(page.locator('#setupTab [data-voice=closed-hat]')).not.toHaveCount(0);
+ await expect(page.locator('#setupTab [data-voice=snare]')).not.toHaveCount(0);
+ const aligned=await page.locator('#setupTab .cell b').first().evaluate(note=>{
+  const cell=note.parentElement,line=getComputedStyle(cell,'::before'),a=note.getBoundingClientRect(),b=cell.getBoundingClientRect();
+  return line.content!=='none'&&Math.abs(a.y+a.height/2-b.y-b.height/2)<1;
+ });
+ expect(aligned).toBe(true);
+});

@@ -14,7 +14,7 @@ test('free practice opens directly without a prescribed exercise or skill assess
  await page.locator('#freeStart').click();
  await expect(page.locator('#playing')).toBeVisible();
  await expect(page.locator('#liveSig')).toHaveText('3/4');await expect(page.locator('#liveTitle')).toHaveText('Свободная практика');await expect(page.locator('#liveNoteValue')).toHaveText('Сетка: Восьмые');await expect(page.locator('#beatLights')).toBeHidden();
- await expect(page.locator('#liveTab .free-live-grid i')).toHaveCount(6);
+ await expect(page.locator('#liveTab .free-live-grid .pulse-dot')).toHaveCount(6);
  await expect(page.locator('#liveTab .bass-tab')).toHaveCount(0);
  await expect.poll(async()=>Number((await page.locator('#liveTimer').textContent()).split(':')[1])).toBeGreaterThanOrEqual(2);
  await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();

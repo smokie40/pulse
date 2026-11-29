@@ -441,3 +441,9 @@
 #free #freeBackingOff[aria-pressed=true] i::after{left:14px;background:#131416}
 @media(min-width:1150px){#free .free-top{grid-template-columns:minmax(210px,1.05fr) minmax(0,2.4fr) auto}}
 @media(max-width:760px){.bass-workspace #training #skillPath .choice-tile{grid-template-columns:minmax(0,1fr)}}
+
+/* Off-grid attacks retain their true positions inside the current subdivision. */
+.bass-workspace #playing #liveTab .free-live-grid .drum-between{display:block;line-height:1;font-size:inherit}
+.bass-workspace #playing #liveTab .free-live-grid .pulse-label{min-width:0}
+.bass-workspace #playing #liveTab .free-live-grid .drum-mark{line-height:1}
+.bass-workspace #training #skillPath .choice-copy{padding-right:0}

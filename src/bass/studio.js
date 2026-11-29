@@ -76,7 +76,7 @@ function appendDrumRows(grid,part,sub,count,free=false){
    const mark=grid.lastElementChild;mark.dataset.voice=voice;
    if(free)mark.dataset.freeStep=String(i);
    for(const offset of offsets)if(offset>0){
-    const hit=document.createElement('i');hit.className='drum-between'+(kick?' kick-between':'');hit.textContent='●';hit.style.left=(50+offset*100)+'%';mark.append(hit);
+    const hit=document.createElement(free?'span':'i');hit.className='drum-between'+(kick?' kick-between':'');hit.textContent='●';hit.style.left=(50+offset*100)+'%';mark.append(hit);
    }
   }
  }
