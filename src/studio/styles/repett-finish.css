@@ -301,7 +301,19 @@ html:has(#overlay:not([hidden])){overflow:hidden}
  #playing .live-adjust{padding-bottom:4px}
  #playing.is-counting .live-adjust{display:none}
  #playing #countInLabel{margin:4px 0 0;line-height:1.2}
- #playing .countdown{font-size:clamp(48px,17dvh,78px);line-height:1.05;padding:2px 0 8px}
+ #playing .countdown{font-size:clamp(48px,17dvh,78px);line-height:1.05;padding:2px 0 8px;min-height:0;margin:0}
  #playing.free-performance .play-actions{margin:0}
  body.bass-workspace #free .page-intro{align-items:flex-start}
+}
+
+/* At phone-landscape height the count-in itself owns the central cue.
+   The old 180px minimum belongs only to the tall desktop composition. */
+@media(max-width:1024px) and (max-height:390px){
+ #playing.is-counting .play-head{padding:4px 0}
+ #playing.is-counting :is(#liveMicStatus,#liveBackingLabel,#liveStageTitle){display:none}
+ #playing.is-counting .live-metrics{padding:2px 0}
+ #playing.is-counting .live-metrics #beatLights{display:none}
+ #playing.is-counting .play-stage{margin-top:0}
+ #playing.is-counting .countdown{min-height:0;padding:0;font-size:clamp(48px,18dvh,72px)}
+ #playing.is-counting #countInLabel{margin:4px 0 2px}
 }

@@ -110,10 +110,13 @@ for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])
   await start.click();await expect(page.locator('#playing')).toBeVisible({timeout:60000});
   await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
   const cue=page.locator(instrument==='drums'?'#countdown':'#countIn');
-  await expect(cue).toBeVisible();await expect(cue).toBeInViewport({ratio:1});
-  const unobscured=await cue.evaluate(el=>{const r=el.getBoundingClientRect(),dock=document.querySelector('#playing .play-actions').getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.bottom<=dock.top+1&&(hit===el||el.contains(hit));});
-  expect(unobscured,'count-in must not be covered by transport').toBe(true);
-  await page.screenshot({path:dir+'/short-'+instrument+'-'+lang+'-'+height+'-count-in-viewport-'+width+'.png',animations:'disabled'});
+  await expect(cue).toBeVisible();
+  const cuePath=dir+'/short-'+instrument+'-'+lang+'-'+height+'-count-in-viewport-'+width;
+  await page.screenshot({path:cuePath+'.png',animations:'disabled'});
+  const cueGeometry=await cue.evaluate(el=>{const r=el.getBoundingClientRect(),dock=document.querySelector('#playing .play-actions').getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {cue:r.toJSON(),dock:dock.toJSON(),viewport:{width:innerWidth,height:innerHeight},minHeight:getComputedStyle(el).minHeight,unobscured:r.bottom<=dock.top+1&&(hit===el||el.contains(hit))};});
+  writeFileSync(cuePath+'.json',JSON.stringify(cueGeometry,null,2));
+  await expect(cue).toBeInViewport({ratio:1});
+  expect(cueGeometry.unobscured,'count-in must not be covered by transport: '+JSON.stringify(cueGeometry)).toBe(true);
   await expect(cue).toBeHidden({timeout:20000});
   await shot('playing','#playing');
   await page.screenshot({path:dir+'/short-'+instrument+'-'+lang+'-'+height+'-playing-viewport-'+width+'.png',animations:'disabled'});
