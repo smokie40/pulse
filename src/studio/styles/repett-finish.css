@@ -11,14 +11,17 @@
 }
 @media(max-width:800px){
  .top:has(.instrument-control){gap:2px 8px;padding:4px 0 2px}
+ #homeLogo{min-height:44px}
  #homeLogo .repett-logo{width:112px}
  .top .instrument-segments{padding:2px}
- .top .instrument-choice{min-height:36px}
- .top .instrument-control #bassStrings{min-height:42px}
- .top:has(.instrument-control) .tools .icon-btn{width:36px;height:36px}
- .top:has(.instrument-control) .main-nav button{min-height:40px;padding:8px 2px}
+ .top:has(.instrument-control) .tools .icon-btn{width:44px;height:44px;flex-shrink:0}
+ .top:has(.instrument-control) .main-nav button{min-height:44px;padding:8px 2px}
 }
-@media(max-width:360px){#homeLogo .repett-logo{width:100px}.top:has(.instrument-control) .tools .icon-btn{width:30px;height:30px}}
+@media(max-width:360px){
+ .top:has(.instrument-control){margin-inline:-4px;gap:2px 6px}
+ #homeLogo .repett-logo{width:80px}
+ .top:has(.instrument-control) .tools{gap:2px}
+}
 #drumBrowseExercises.exercise-browse,#browseExercises.exercise-browse{
  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;
  padding:14px 18px;margin:16px 0 0;border:1px solid var(--line);border-radius:4px;
