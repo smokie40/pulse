@@ -99,3 +99,13 @@ test('ready bass pattern remains a free, ungraded session with three independent
  const row=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse.bass.history.v1'))[0]);expect(row.kind).toBe('free');expect(row.exercise).toBe('low-b-gallop');expect(row.rating).toBeNull();
  await page.locator('#back').click();await expect(page.locator('#freePatternName')).toHaveText('Галоп на B');await page.locator('#freeOwn').click();await expect(page.locator('#freePatternDetail')).toBeHidden();await expect(page.locator('[data-free-param=beats]')).toBeEnabled();await expect(page.locator('#freeReferenceLevel')).toHaveCount(0);expect(errors).toEqual([]);
 });
+
+test('selected phrase keeps Listen and Start together in the visible desktop workspace',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('#freePattern').click();await page.locator('[data-free-group=hands]').click();await page.locator('[data-free-exercise=reverse]').click();
+ await expect(page.locator('#freePattern')).toContainText('Хроматика');
+ await expect(page.locator('#freePatternChange')).toBeHidden();
+ await expect(page.locator('#freeMix .mix-channel')).toHaveCount(3);
+ await expect(page.locator('#freeStart')).toBeInViewport();await expect(page.locator('#freePreview')).toBeInViewport();
+});

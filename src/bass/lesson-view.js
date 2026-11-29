@@ -11,19 +11,21 @@ export function lessonArt(exercise,strings,mode='steady',backing=null){
  const sub=['burst','morph'].includes(mode)?2:exercise.sub;
  const {part,slots:allSlots}=bassMaterial(exercise,strings,{mode,sub});
  const slots=allSlots.slice(0,exercise.beats*sub),length=barTicks(part.meter);
- const height=strings*14+17;const width=340,left=22,right=334;
- const lines=Array.from({length:strings},(_,i)=>'<path d="M'+left+' '+(12+i*14)+'H'+right+'" stroke="currentColor" opacity=".38"/>').join('');
- const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(16+i*14)+'" font-size="11" fill="currentColor" opacity=".8">'+n+'</text>').join('');
- const dx=(right-left)/slots.length;
+ const height=strings*12+23;const width=340,left=22,right=334;
+ const dx=(right-left)/slots.length;const beats=Array.from({length:exercise.beats},(_,i)=>'<text class="beat-number" x="'+(left+(i*sub+.5)*dx)+'" y="10" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">'+(i+1)+'</text>').join('');
+ const lines=Array.from({length:strings},(_,i)=>'<path d="M'+left+' '+(20+i*12)+'H'+right+'" stroke="currentColor" opacity=".38"/>').join('');
+ const names=(strings===5?['G','D','A','E','B']:['G','D','A','E']).map((n,i)=>'<text x="0" y="'+(24+i*12)+'" font-size="11" fill="currentColor" opacity=".8">'+n+'</text>').join('');
  const notes=slots.map((slot,i)=>{
-  if(slot.kind==='attack'){const x=left+(i+.5)*dx,y=12+(strings-1-slot.event.string)*14;return '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="'+Math.min(14,dx*.85)+'" font-weight="600" stroke="var(--score-bg,var(--bg))" stroke-width="4" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
+  if(slot.kind==='attack'){const x=left+(i+.5)*dx,y=20+(strings-1-slot.event.string)*12;return '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="'+Math.min(14,dx*.85)+'" font-weight="600" stroke="var(--score-bg,var(--bg))" stroke-width="4" paint-order="stroke" fill="currentColor">'+slot.event.fret+'</text>';}
   const x=left+(i+.5)*dx;
-  if(slot.kind==='hold'){const y=12+(strings-1-slot.event.string)*14;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
+  if(slot.kind==='hold'){const y=20+(strings-1-slot.event.string)*12;return '<path d="M'+(x-dx*.26)+' '+y+'h'+dx*.52+'" stroke="currentColor" stroke-width="1.5" opacity=".8"/>';}
   return '<text x="'+x+'" y="'+(height-2)+'" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">×</text>';
  }).join('');
  const kicks=backing?drumPartFor(exercise,strings,mode,0,sub,backing).events.filter(e=>e.voice==='kick'&&e.tick<length).map(e=>'<circle cx="'+(left+e.tick/length*(right-left)+dx/2)+'" cy="'+(height+6)+'" r="2.5" fill="var(--accent)"/>').join(''):'';
- return '<svg class="lesson-score" viewBox="0 0 '+width+' '+(height+(backing?13:0))+'" aria-hidden="true">'+lines+names+notes+kicks+(part.bars>1?'<text x="334" y="'+(height-2)+'" text-anchor="end" font-size="8" fill="currentColor" opacity=".7">1/'+part.bars+'</text>':'')+'</svg>';
+ return '<svg class="lesson-score" viewBox="0 0 '+width+' '+(height+(backing?13:0))+'" aria-hidden="true">'+beats+lines+names+notes+kicks+(part.bars>1?'<text x="334" y="'+(height-2)+'" text-anchor="end" font-size="8" fill="currentColor" opacity=".7">1/'+part.bars+'</text>':'')+'</svg>';
 }
+const objectives={pulse:['Равные интервалы и одинаковая атака','Even attacks and intervals'],density:['Чередование пальцев или штрихов','Alternate fingers or pick strokes'],subdivision:['Ровные шестнадцатые без напряжения','Even, relaxed sixteenths'],'inner-pulse':['Сохранять пульс в тишине','Maintain the pulse during silence'],mute:['Глушение соседних струн','Mute unused strings'],fretted:['Чистота нот и экономные движения','Clear notes and economical movement'],crossing:['Ровный ритм при смене струны','Steady rhythm during crossings'],phrase:['Связная фраза без потери пульса','A continuous phrase without losing pulse'],length:['Контроль длины нот и пауз','Control note lengths and rests'],offbeat:['Точные атаки между долями','Accurate offbeat attacks'],lock:['Совпадение атак с бочкой','Match bass attacks to the kick'],independent:['Сохранить рисунок под грув','Maintain the phrase over the groove'],even:['Ровные атаки и свободная рука','Even attacks and relaxed hand'],gallop:['Длинная и две короткие ноты','One long and two short notes'],reverse:['Две короткие и длинная нота','Two short and one long note'],riff:['Сохранить рисунок под двойную педаль','Keep the phrase over double kick']};
+export function stageObjective(stage,e,lang){return objectives[stage.id]?.[lang==='ru'?0:1]??lessonCriterion(stage,lang)??e[lang+'Hint'];}
 export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,onBack}){
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings),plan=checkpoint??makeLesson(draft),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
@@ -44,7 +46,7 @@ export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,
   const e=getExercise(s.exercise,plan.strings),state=locked&&i<plan.index?'done':locked&&i===plan.index?'current':'';
   const min=Math.floor(s.seconds/60),sec=s.seconds%60,duration=min+':'+String(sec).padStart(2,'0');
   const backing=s.accompaniment?{lock:l('Бочка с басом','Kick follows bass'),groove:l('Барабанный грув','Drum groove'),'double-kick':l('Двойная педаль','Double kick')}[s.accompaniment]:l('Метроном','Metronome');
-  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(e[lang])+'</h2><p>'+esc(plan.results[i]?({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]:backing+(s.mode==='ghost'?l(' · клик с паузами',' · silent bars'):''))+'</p></div><div class="route-bpm">'+s.bpm+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
+  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(e[lang]+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):''))+'</h2><p class="step-objective">'+esc(stageObjective(s,e,lang)||e[lang+'Hint']||'')+'</p><p class="step-backing">'+esc(plan.results[i]?({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]:backing+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):''))+'</p></div><div class="route-bpm">'+s.bpm+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
  }).join('');
  $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить занятие','Resume lesson'):l('Начать занятие','Start lesson');$('beginPlan').onclick=onStart;
  $('planBasis').textContent=done?plan.results.length+' / '+plan.items.length+' · '+l('Самооценки сохранены','Self-ratings saved'):l('После каждого этапа — самооценка.','Self-rate each stage.');

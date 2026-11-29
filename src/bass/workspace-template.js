@@ -22,6 +22,13 @@ export function mountBassWorkspace(){
  setup.querySelector('.score').insertAdjacentHTML('beforebegin','<section class="ensemble-controls" aria-label="Сопровождение"><div class="ensemble-select"><span id="ensembleLabel"></span><div id="ensembleOptions" class="ensemble-options"></div></div><button id="previewBass" class="ensemble-preview" type="button" aria-pressed="false" hidden></button></section>');
  setup.querySelector('#practiceError').id='error';setup.querySelector('#tempoRange').id='bpmRange';
  setup.querySelector('.eyebrow').remove();setup.querySelector('h1').id='exerciseTitle';setup.querySelector('.setup-intro [data-t="intro"]').id='exerciseHint';
+ setup.querySelector('.setup-intro').append(setup.querySelector('#stageCue'));
+ setup.querySelector('.setup-intro').classList.add('score-first-intro');
+ setup.querySelector('.setup-parameters').before(setup.querySelector('.score'));
+ setup.querySelector('.setup-parameters').after(setup.querySelector('.ensemble-controls'));
+ setup.querySelector('.ensemble-controls').insertAdjacentHTML('afterend','<section id="setupMix" class="mix-channels setup-mix" aria-label="Звук"></section>');
+ const actions=setup.querySelector('.action-area');const buttons=doc.createElement('div');buttons.className='workspace-action-buttons';buttons.append(setup.querySelector('#previewBass'),setup.querySelector('#start'));actions.append(buttons);
+ setup.querySelector('.ensemble-controls').insertAdjacentHTML('beforeend','<span id="guidedBacking" class="fixed-backing" hidden></span>');
  setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<div id="exerciseModes" class="ensemble-options exercise-modes"></div>');
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
  setup.querySelector('#modePreview').hidden=false;setup.querySelector('#modePreview').innerHTML='<p id="modeHint"></p>';

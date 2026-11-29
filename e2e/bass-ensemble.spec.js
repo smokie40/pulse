@@ -35,7 +35,7 @@ test('quarter-note bass shows all independent double-kick subdivisions',async({p
  expect(await page.locator('#setupTab .kick-mark').evaluateAll(rows=>rows.map(row=>row.textContent.length))).toEqual([4,4,4,4]);
 });
 
-test('musical tasks are discoverable at first glance and backing options are above the score',async({page})=>{
+test('musical tasks are discoverable and score takes visual priority over accompaniment',async({page})=>{
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   await page.goto('/bass.html?instrument=bass5&lang=ru');
@@ -44,7 +44,7 @@ test('musical tasks are discoverable at first glance and backing options are abo
   await page.locator('#trainingBtn').click();await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=metal]').click();await page.locator('[data-exercise=low-b-riff]').click();
   await expect(page.locator('[data-backing=double-kick]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('[data-backing=off]')).toBeVisible();
-  expect((await page.locator('.ensemble-controls').boundingBox()).y).toBeLessThan((await page.locator('#setupTab').boundingBox()).y);
+  expect((await page.locator('#setupTab').boundingBox()).y).toBeLessThan((await page.locator('.ensemble-controls').boundingBox()).y);
   await expect(page.locator('#setupTab .kick-mark').first()).toBeVisible();
   await page.locator('[data-backing=off]').click();await expect(page.locator('#setupTab .kick-mark')).toHaveCount(0);
   await page.locator('[data-backing=groove]').click();await expect(page.locator('#setupTab .kick-mark').first()).toBeVisible();
