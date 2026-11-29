@@ -119,7 +119,16 @@ for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])
   expect(cueGeometry.unobscured,'count-in must not be covered by transport: '+JSON.stringify(cueGeometry)).toBe(true);
   await expect(cue).toBeHidden({timeout:20000});
   await shot('playing','#playing');
-  await page.screenshot({path:dir+'/short-'+instrument+'-'+lang+'-'+height+'-playing-viewport-'+width+'.png',animations:'disabled'});
+  const livePath=dir+'/short-'+instrument+'-'+lang+'-'+height+'-playing-viewport-'+width;
+  await page.screenshot({path:livePath+'.png',animations:'disabled'});
+  const pulse=page.locator(instrument==='drums'?'#liveStaff .pulse-grid':'#liveTab .free-live-grid');
+  await expect(pulse).toBeVisible();
+  const liveGeometry=await pulse.evaluate(el=>{
+   const r=el.getBoundingClientRect(),dock=document.querySelector('#playing .play-actions').getBoundingClientRect();
+   return {pulse:r.toJSON(),dock:dock.toJSON(),viewport:{width:innerWidth,height:innerHeight},unobscured:r.top>=-1&&r.bottom<=dock.top+1};
+  });
+  writeFileSync(livePath+'.json',JSON.stringify(liveGeometry,null,2));
+  expect(liveGeometry.unobscured,'pulse must remain above transport: '+JSON.stringify(liveGeometry)).toBe(true);
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
   await page.locator('#stop').click();await expect(page.locator('#playing')).toBeHidden();

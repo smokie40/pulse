@@ -30,9 +30,14 @@ for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])
    await page.locator('[data-free-param=seconds]').click();await page.locator('[data-free-value="0"]').click();
    await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
   }
-  await start.click();await expect(page.locator('#playing')).toBeVisible();
+  await start.click();
+  try{await expect(page.locator('#playing')).toBeVisible();}catch(error){
+   await page.screenshot({path:dir+'-start-failure.png',animations:'disabled'});
+   const message=await page.locator(instrument==='drums'?'#practiceError':'#freeError').textContent();
+   throw new Error('Playback did not start. UI: '+message+'; page errors: '+errors.join('; '),{cause:error});
+  }
   const timer=page.locator(instrument==='drums'?'#remaining':'#liveTimer');
-  await expect.poll(async()=>{const v=await timer.textContent();return v.split(':').reduce((n,x)=>n*60+Number(x),0);},{timeout:12000}).toBeGreaterThanOrEqual(2);
+  try{await expect.poll(async()=>{const v=await timer.textContent();return v.split(':').reduce((n,x)=>n*60+Number(x),0);},{timeout:12000}).toBeGreaterThanOrEqual(2);}catch(error){await page.screenshot({path:dir+'-clock-failure.png',animations:'disabled'});throw error;}
   await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
   await page.screenshot({path:dir+'-landscape-playing.png',animations:'disabled'});
   await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
