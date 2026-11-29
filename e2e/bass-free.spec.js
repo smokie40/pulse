@@ -134,6 +134,10 @@ test('free accompaniment has a dedicated off control and nonoverlapping actions'
  await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#freeBacking [data-free-backing=off]')).toHaveCount(0);
  expect(await page.locator('#free .free-actions').evaluate(el=>getComputedStyle(el).position)).toBe('static');
+ await page.setViewportSize({width:1440,height:900});
+ await expect(page.locator('#freeStart')).toBeInViewport();
+ const scroll=await page.locator('#free .free-scroll').boundingBox(),actions=await page.locator('#free .free-actions').boundingBox();
+ expect(scroll.y+scroll.height).toBeLessThanOrEqual(actions.y+1);
  await page.locator('[data-free-backing=groove]').click();
  await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
  await page.locator('#freeBackingOff').click();

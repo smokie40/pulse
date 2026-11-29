@@ -339,3 +339,14 @@
  .bass-workspace #playing .free-live-grid i.beat{width:10px;height:10px}
  .bass-workspace #playing .free-live-grid i.beat span{font-size:12px}
 }
+
+/* The action bar is a separate grid row, never an overlay on the mixer. */
+@media(min-width:801px){
+ #free{display:grid;grid-template-rows:minmax(0,1fr) auto;max-height:calc(100dvh - 65px);padding:22px 0 8px;overflow:hidden}
+ #free .free-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;scrollbar-width:thin}
+ #free .free-actions{border-top:1px solid var(--line);padding:10px 0 0}
+}
+.bass-workspace #playing .bass-live-metrics #beatLights{max-width:none}
+.bass-workspace #playing #liveTempoRange{grid-column:2;grid-row:1}
+.bass-workspace #playing #liveMinus{grid-column:1;grid-row:1}
+.bass-workspace #playing #livePlus{grid-column:3;grid-row:1}

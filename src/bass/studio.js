@@ -86,7 +86,7 @@ function renderTab(id,view=exercise,bar=0,sub=view.sub,mode=config.mode,settings
  }
  $(id).replaceChildren(grid);
 }
-function highlight(step){if(lastStep===step)return;lastStep=step;const root=$('liveTab');root.querySelectorAll('.active').forEach(el=>el.classList.remove('active'));if(step<0)return;const cells=root.querySelectorAll('[data-step="'+step+'"]');cells.forEach(el=>el.classList.add('active'));const scroller=root.parentElement,first=cells[0];if(first){const a=first.getBoundingClientRect(),b=scroller.getBoundingClientRect();if(a.right>b.right||a.left<b.left)scroller.scrollLeft+=a.left-b.left-b.width/2;}}
+function highlight(step){if(lastStep===step)return;lastStep=step;const root=$('liveTab');root.querySelectorAll('.active').forEach(el=>el.classList.remove('active'));if(step<0)return;const cells=root.querySelectorAll('[data-step="'+step+'"]');cells.forEach(el=>el.classList.add('active'));const scroller=root.scrollWidth>root.clientWidth?root:root.parentElement,first=cells[0];if(first){const a=first.getBoundingClientRect(),b=scroller.getBoundingClientRect();if(a.right>b.right||a.left<b.left)scroller.scrollLeft+=a.left-b.left-b.width/2;}}
 
 function choose(id,{resetTempo=true}={}){if(starting||session)return;const selected=getExercise(id,strings);if(!supportsMode(selected,config.mode))return;exercise=selected;if(resetTempo){const prior=history.find(x=>x.exercise===exercise.id&&x.strings===strings&&(x.mode??'steady')===config.mode&&x.rating);setTempo(prior?nextTempo(prior,prior.rating):exercise.bpm);}renderSetup();}
 function renderSetup(){

@@ -78,3 +78,18 @@ test('note length uses distinct hold and rest slots',async({page})=>{
  await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(8);
  await expect(page.locator('#setupTab .rest').filter({hasText:'×'})).toHaveCount(4);
 });
+
+test('bass performance prioritizes large notation and keeps live controls operable',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');
+ await page.locator('[data-route=rhythm]').click();await page.locator('#beginPlan').click();
+ await page.locator('#start').click();
+ await expect(page.locator('#liveTab .active').first()).toBeVisible({timeout:15000});
+ await expect(page.locator('.bass-live-metrics #liveTempo')).toBeVisible();
+ await expect(page.locator('.bass-live-metrics #beatLights')).toBeVisible();
+ await expect(page.locator('.bass-live-metrics #liveTimer')).toBeVisible();
+ const font=await page.locator('#liveTab .bass-tab').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+ expect(font).toBeGreaterThanOrEqual(22);
+ await expect(page.locator('#liveMicStatus')).toContainText('самостоятельно');
+ await page.locator('#stop').click();
+});
