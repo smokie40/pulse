@@ -303,3 +303,6 @@
 #playing .pause-control:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #playing .pause-control:focus:not(:focus-visible){outline:none}
 @media(max-width:760px){#playing .play-tools{justify-content:flex-start}#playing .live-volume{min-width:0;flex:1 1 140px}#playing .play-tools .play-tool{flex:none}#playing.free-performance .play-metrics{margin-block:4px 10px}#playing.free-performance .score{padding-top:6px}#playing #liveBackingLabel{margin-bottom:0}}
+
+/* A three-channel mix must fit the phone without widening the document. */
+@media(max-width:760px){#playing .play-head>div{min-width:0;max-width:100%}#playing .play-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}#playing .live-volume{grid-column:1;grid-template-columns:minmax(84px,auto) minmax(0,1fr) 38px;min-width:0;width:100%}#playing .live-volume input{min-width:0;max-width:100%}#playing .live-volume span{white-space:normal}#playing .play-tool{grid-column:2;grid-row:1;justify-self:end}#playing .score,#playing .staff-container{min-width:0;max-width:100%;box-sizing:border-box}}
