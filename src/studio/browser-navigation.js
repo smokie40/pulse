@@ -15,6 +15,7 @@ export function createBrowserNavigation({readRoute,restoreRoute,isBusy,onBusyBac
   if(restoring||closingModal)return;
   const route=readRoute(),modal=isModalOpen(),previous=state();
   if(!route)return;
+  if(owned(previous)&&previous.modal===modal&&JSON.stringify(previous.route)===JSON.stringify(route))return;
   write(route,modal,!owned(previous)||(previous.route.key===route.key&&previous.modal===modal));
  }
  function modalOpened(){sync();}

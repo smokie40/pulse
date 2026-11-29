@@ -121,3 +121,17 @@ test('instrument switch is explicit, aligned, responsive and remembers five stri
  }
  await page.screenshot({path:'test-results/instrument-switch-desktop.png'});
 });
+
+test('exercise accompaniment toggle and sound dialog share one independent mixer state',async({page})=>{
+ await page.goto('/bass.html?instrument=bass4&lang=ru');
+ await page.locator('#browseExercises').click();await page.locator('[data-exercise]').first().click();
+ const slider=page.locator('#setupDrumLevel'),groove=page.locator('[data-backing=groove]'),off=page.locator('[data-backing=off]');
+ await groove.click();await slider.fill('0');
+ await expect(groove).toHaveAttribute('aria-pressed','true');await expect(slider).toBeEnabled();
+ await off.click();await expect(slider).toBeDisabled();await expect(slider).toHaveValue('0');
+ await groove.click();await expect(slider).toHaveValue('0');await expect(slider).toBeEnabled();
+ await page.locator('#soundBtn').click();await page.locator('#drumLevel').fill('38');
+ await page.locator('#close').click();await expect(slider).toHaveValue('38');
+ await expect(slider.locator('..').locator('output')).toHaveText('38%');
+ await expect(groove).toHaveAttribute('aria-pressed','true');
+});

@@ -170,3 +170,19 @@ test('free pulse and all drum voices share the same timing columns',async({page}
  const aligned=await page.locator('#liveTab .free-live-grid').evaluate(grid=>Array.from(grid.querySelectorAll('.pulse-dot')).every(dot=>Array.from(grid.querySelectorAll('.drum-mark[data-free-step="'+dot.dataset.freeStep+'"]')).every(mark=>Math.abs(dot.getBoundingClientRect().x+dot.getBoundingClientRect().width/2-mark.getBoundingClientRect().x-mark.getBoundingClientRect().width/2)<1)));
  expect(aligned).toBe(true);await page.locator('#stop').click();
 });
+
+test('zero accompaniment level remains distinct from off across toggle and reload',async({page})=>{
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('[data-free-backing=groove]').click();
+ const slider=page.locator('#freeDrumLevel'),toggle=page.locator('#freeBackingOff');
+ await slider.fill('0');
+ await expect(toggle).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-free-backing=groove]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#freePreview')).toBeDisabled();
+ await expect(slider).toBeEnabled();
+ await toggle.click();await expect(slider).toBeDisabled();await expect(slider).toHaveValue('0');
+ await toggle.click();await expect(slider).toBeEnabled();await expect(slider).toHaveValue('0');
+ await page.reload();await page.locator('#libraryBtn').click();
+ await expect(toggle).toHaveAttribute('aria-pressed','true');await expect(slider).toHaveValue('0');
+ await slider.fill('38');await expect(page.locator('#freePreview')).toBeEnabled();
+});
