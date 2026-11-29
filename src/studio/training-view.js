@@ -40,13 +40,15 @@ function renderHome(){
  const remaining=checkpoint?checkpoint.items.slice(checkpoint.index).reduce((n,x)=>n+x.minutes,0):planLength;
  document.querySelector('.training-home [data-t=homeIntro]').hidden=!first||!!checkpoint;
  $('homeKicker').textContent=t(checkpoint?'homePending':first?'homeStart':'homeRecommended');
- $('homeTitle').textContent=checkpoint?t('skill_'+skill):first?t('firstTraining'):t('skill_'+skill);
+ const firstItem=checkpoint?.items[checkpoint.index]??planItems(skill)[0];
+ $('homeTitle').textContent=t('skill_'+skill);
+ $('homeExerciseName').hidden=!firstItem;$('homeExerciseName').textContent=firstItem?t(firstItem.name):'';
  $('homeDesc').textContent=checkpoint?t('resumeStage')+' '+(checkpoint.index+1)+' / '+checkpoint.items.length+' · '+t(checkpoint.items[checkpoint.index].name):first?'':t('rec_'+rec.reason);
- $('homeMeta').textContent=checkpoint?t('remainingHome')+' '+remaining+' '+t('min'):remaining+' '+t('min')+(first?' · '+t('skill_'+skill):'');
- $('homeArt').innerHTML=checkpoint?'<div class="home-resume-track" aria-hidden="true">'+checkpoint.items.map((_,i)=>'<i class="'+(i<checkpoint.index?'passed':i===checkpoint.index?'current':'')+'"></i>').join('')+'</div>':'';
- $('homeArt').hidden=!checkpoint;
+ $('homeMeta').textContent=checkpoint?t('remainingHome')+' '+remaining+' '+t('min'):remaining+' '+t('min')+(firstItem?' · '+firstItem.bpm+' BPM':'');
+ $('homeArt').innerHTML=firstItem?routeArt(firstItem):'';
+ $('homeArt').hidden=!firstItem;
  $('welcomeStart').textContent=t(checkpoint?'continuePlan':'viewPlan');
- $('homeArt').hidden=true;$('homeViewPlan').hidden=!checkpoint;$('homeCancel').hidden=!checkpoint;const ready=!!(engine.mic&&verified);$('homeMicStatus').textContent=t(ready?'analysisReady':engine.mic?'analysisUnchecked':'analysisOff');$('homeMicStatus').classList.toggle('positive',ready);$('homeMic').textContent=t(ready?'checkMic':'configureMic');$('homeMic').disabled=micConnecting||calBusy;const work=checkedTempo();$('homeProbe').textContent=t(work===null?'homeCheckTempo':'homeRecheckTempo');$('homeTempoValue').hidden=work===null;$('homeTempoValue').textContent=work===null?'':work+' BPM';$('homeTempoContext').hidden=work===null;$('homeTempoContext').textContent=patternNames()[stickings.indexOf(focusRudiment)]+' · '+t('notes')[subdivisions.indexOf(focusSub)]+(work===null?'':' · '+t(profile().confirmedWorking?'tempoConfirmedShort':'tempoEstimatedShort'));
+ $('homeViewPlan').hidden=!checkpoint;$('homeCancel').hidden=!checkpoint;const ready=!!(engine.mic&&verified);$('homeMicStatus').textContent=t(ready?'analysisReady':engine.mic?'analysisUnchecked':'analysisOff');$('homeMicStatus').classList.toggle('positive',ready);$('homeMic').textContent=t(ready?'checkMic':'configureMic');$('homeMic').disabled=micConnecting||calBusy;const work=checkedTempo();$('homeProbe').textContent=t(work===null?'homeCheckTempo':'homeRecheckTempo');$('homeTempoValue').hidden=work===null;$('homeTempoValue').textContent=work===null?'':work+' BPM';$('homeTempoContext').hidden=work===null;$('homeTempoContext').textContent=patternNames()[stickings.indexOf(focusRudiment)]+' · '+t('notes')[subdivisions.indexOf(focusSub)]+(work===null?'':' · '+t(profile().confirmedWorking?'tempoConfirmedShort':'tempoEstimatedShort'));
  $('skillPath').innerHTML=skillIds.map(k=>'<button class="home-skill choice-tile" data-skill="'+k+'"><span class="home-skill-copy choice-copy"><strong>'+t('skill_'+k)+'</strong><span class="choice-caption">'+t('shortGoal_'+k)+'</span><span class="home-arrow choice-arrow" aria-hidden="true">›</span></span>'+skillArt(k)+homeSkillStatus(k)+'</button>').join('');
 }
 
