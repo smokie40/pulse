@@ -32,8 +32,10 @@ export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,
  $('planBack').textContent=l('← К направлениям','← Directions');$('planBack').onclick=onBack;
  $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
- $('planLength').setAttribute('aria-label',l('Продолжительность занятия','Lesson duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));$('planLengthText').textContent=plan.minutes+' '+l('мин','min');$('planLength').disabled=locked;
- $('planLength').onclick=()=>onChange('minutes',lessonLengths);
+ $('planLengthLabel').textContent=l('Длительность','Duration');$('starterTempoLabel').textContent=l('Исходный темп','Starting tempo');
+ $('planLength').setAttribute('aria-label',l('Продолжительность тренировки','Training duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));
+ $('planLength').innerHTML=lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');
+ $('planLength').value=String(plan.minutes);$('planLength').disabled=locked;$('planLength').onchange=event=>onChange('minutes',Number(event.target.value));
  const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):'');
  $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
  $('planPattern').textContent=focusLabel(stages[draft.focus])+' ⌄';
@@ -41,14 +43,16 @@ export function renderLesson({$,draft,checkpoint,lang,onChange,onStart,onCancel,
  $('planSub').previousElementSibling.textContent=l('Техника','Technique');
  $('planSub').textContent=(draft.bank==='bass-finger'?l('Пальцы','Fingers'):l('Медиатор','Pick'))+' ⌄';
  $('planSub').disabled=locked;$('planSub').onclick=()=>onChange('bank',techniques.map((v,i)=>({value:v,label:i?l('Медиатор','Pick'):l('Пальцы','Fingers')})));
- $('starterTempo').hidden=false;$('starterTempo').disabled=locked;$('starterTempo').textContent=plan.bpm+' BPM ⌄';$('starterTempo').onclick=()=>onChange('bpm');
+ $('starterTempo').disabled=locked;$('starterTempo').value=String(plan.bpm);
+ $('starterTempo').onchange=event=>{const input=event.target,v=Number(input.value);if(!input.value||!Number.isInteger(v)||v<30||v>300){input.value=String(plan.bpm);return;}onChange('bpm',v);};
+ $('starterTempo').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();event.target.blur();}};
  $('dailySteps').innerHTML=plan.items.map((s,i)=>{
   const e=getExercise(s.exercise,plan.strings),state=locked&&i<plan.index?'done':locked&&i===plan.index?'current':'';
   const min=Math.floor(s.seconds/60),sec=s.seconds%60,duration=min+':'+String(sec).padStart(2,'0');
   const backing=s.accompaniment?{lock:l('Бочка с басом','Kick follows bass'),groove:l('Барабанный грув','Drum groove'),'double-kick':l('Двойная педаль','Double kick')}[s.accompaniment]:l('Метроном','Metronome');
   return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(e[lang]+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):''))+'</h2><p class="step-objective">'+esc(stageObjective(s,e,lang)||e[lang+'Hint']||'')+'</p><p class="step-backing">'+esc(plan.results[i]?({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]:backing+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):''))+'</p></div><div class="route-bpm">'+s.bpm+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
  }).join('');
- $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить занятие','Resume lesson'):l('Начать занятие','Start lesson');$('beginPlan').onclick=onStart;
+ $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить тренировку','Continue training'):l('Начать тренировку','Start training');$('beginPlan').onclick=onStart;
  $('planBasis').textContent=done?plan.results.length+' / '+plan.items.length+' · '+l('Самооценки сохранены','Self-ratings saved'):l('После каждого этапа — самооценка.','Self-rate each stage.');
  $('chooseDirection').hidden=true;
  $('cancelPlan').hidden=!locked||done;$('cancelPlan').textContent=l('Завершить план','End lesson');$('cancelPlan').onclick=onCancel;

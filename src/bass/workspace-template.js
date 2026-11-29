@@ -10,11 +10,17 @@ export function mountBassWorkspace(){
  header.querySelector('#buildVersion').title=document.documentElement.dataset.version;
  const training=clone('training');const plan=training.querySelector('#dailyPlan');
  for(const id of ['planPattern','planSub']){const el=plan.querySelector('#'+id),button=doc.createElement('button');button.id=id;button.type='button';button.className='plan-choice';button.setAttribute('aria-haspopup','dialog');el.replaceWith(button);}
- plan.querySelector('#starterTempo').className='plan-choice';
+ plan.querySelector('.focus-hero .kicker').remove();
+ const length=plan.querySelector('#planLength'),lengthField=doc.createElement('label');lengthField.className='bass-plan-field';
+ lengthField.innerHTML='<span id="planLengthLabel"></span><select id="planLength" class="plan-choice"></select>';length.replaceWith(lengthField);
+ const tempo=plan.querySelector('#starterTempo'),tempoField=doc.createElement('label');tempoField.className='bass-plan-field bass-plan-tempo';
+ tempoField.innerHTML='<span id="starterTempoLabel"></span><span class="plan-tempo-input"><input id="starterTempo" type="number" min="30" max="300" step="1" inputmode="numeric"><span>BPM</span></span>';tempo.replaceWith(tempoField);
  for(const id of ['planMic','probeAction','autoFocus','recommendationReason','levelInfo','planNotice','routeLegend'])plan.querySelector('#'+id)?.remove();
  const home=training.querySelector('#welcomeTempo');home.hidden=false;
  home.querySelector('.home-mic-line').remove();home.querySelector('.home-diagnostic').remove();
  home.querySelector('#homeViewPlan').remove();home.querySelector('#homeCancel').remove();
+ home.querySelector('#homeTitle').insertAdjacentHTML('afterend','<p id="homeExerciseName" hidden></p>');
+ home.querySelector('.home-goal-heading').insertAdjacentHTML('beforeend','<p id="routeProgressNote" class="subtle"></p>');
  const library=clone('library'),setup=clone('setup'),playing=clone('playing'),results=clone('results'),progress=clone('progress');
  setup.querySelector('#setupMic').remove();
  setup.querySelector('#timeSignature').outerHTML='<span id="meter" class="tag"></span>';
@@ -31,12 +37,19 @@ export function mountBassWorkspace(){
  setup.querySelector('.ensemble-controls').insertAdjacentHTML('beforeend','<span id="guidedBacking" class="fixed-backing" hidden></span>');
  setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<div id="exerciseModes" class="ensemble-options exercise-modes"></div>');
  setup.querySelector('#choices').innerHTML='<button id="bassModeBtn" class="pattern-label" aria-haspopup="dialog"></button>';
+ setup.querySelector('.setup-tempo').insertAdjacentHTML('afterbegin','<span id="setupTempoLabel" class="guided-field-label" hidden></span>');
+ setup.querySelector('.setup-rhythm').insertAdjacentHTML('afterbegin','<span id="setupModeLabel" class="guided-field-label" hidden></span>');
+ const strip=setup.querySelector('.setup-parameter-strip'),duration=strip.querySelector('#durationBtn'),durationField=doc.createElement('div');durationField.className='guided-duration-field';duration.before(durationField);durationField.innerHTML='<span id="setupDurationLabel" class="guided-field-label" hidden></span>';durationField.append(duration);
+ strip.querySelector('.setup-controls').insertAdjacentHTML('afterbegin','<span id="setupCountLabel" class="guided-field-label" hidden></span>');
  setup.querySelector('#modePreview').hidden=false;setup.querySelector('#modePreview').innerHTML='<p id="modeHint"></p>';
  playing.querySelector('h1').id='liveTitle';playing.querySelector('#liveBpm').id='liveTempo';
  playing.querySelector('#remaining').id='liveTimer';playing.querySelector('#timerLabel').id='timerCaption';
  playing.querySelector('#countdown').id='countIn';playing.querySelector('#silentStage').id='bassSilent';
  playing.querySelector('#liveScore').id='liveTabWrap';playing.querySelector('#liveStaff').id='liveTab';
  playing.querySelector('#liveAccuracy').id='liveHint';playing.querySelector('#liveHitCount').remove();
+ const stage=playing.querySelector('.play-stage'),metrics=stage.querySelector('.play-metrics'),panel=stage.querySelector('.live-tempo-panel'),readout=panel.querySelector('.live-readout');
+ const band=doc.createElement('div');band.className='bass-live-metrics';panel.before(band);band.append(readout,metrics.querySelector('#beatLights'),metrics.querySelector('.time-left'));metrics.remove();
+ const adjust=doc.createElement('div');adjust.className='bass-live-adjust';panel.before(adjust);adjust.append(panel,stage.querySelector('#liveTempoHint'));
  results.querySelector('#resultAnalysis').innerHTML='<section class="skill-review"><p id="selfQuestion"></p><div class="bass-ratings"><button class="text-action" data-rating="clean"></button><button class="text-action" data-rating="okay"></button><button class="text-action" data-rating="hard"></button></div></section>';
  results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
  results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;

@@ -126,3 +126,17 @@ test('selected phrase keeps Listen and Start together in the visible desktop wor
   expect(await page.locator('#freeMix .mix-channels').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  });
+
+test('free accompaniment has a dedicated off control and nonoverlapping actions',async({page})=>{
+ await page.goto('/bass.html?instrument=bass4&lang=ru');
+ await page.locator('#libraryBtn').click();
+ await expect(page.locator('#freeBackingTitle')).toHaveText('Барабанное сопровождение');
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#freeBacking [data-free-backing=off]')).toHaveCount(0);
+ expect(await page.locator('#free .free-actions').evaluate(el=>getComputedStyle(el).position)).toBe('static');
+ await page.locator('[data-free-backing=groove]').click();
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
+ await page.locator('#freeBackingOff').click();
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#freeDrumLevel')).toBeDisabled();
+});

@@ -48,13 +48,13 @@ test('choose advanced material immediately, change duration and technique, resum
  await page.locator('[data-route=metal]').click();
  await page.locator('#planPattern').click();await page.locator('[data-plan-option]').filter({hasText:'Обратный галоп'}).click();
  await expect(page.locator('#dailySteps .route-card')).toHaveCount(2);
- await page.locator('#planLength').click();await page.locator('[data-plan-length="5"]').click();
+ await page.locator('#planLength').selectOption('5');
  await page.locator('#planSub').click();await page.locator('[data-plan-option=bass-finger]').click();
- await page.locator('#starterTempo').click();await page.locator('#lessonBpm').fill('90');await page.locator('#applyLessonBpm').click();
+ await page.locator('#starterTempo').fill('90');await page.locator('#starterTempo').press('Enter');await expect(page.locator('#overlay')).toBeHidden();
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#bpm')).toHaveValue('90');
  await page.locator('#stageBack').click();await expect(page.locator('#dailyPlan')).toBeVisible();
- await page.reload();await expect(page.locator('#welcomeStart')).toHaveText('Продолжить занятие');
+ await page.reload();await expect(page.locator('#welcomeStart')).toHaveText('Продолжить тренировку');
  await page.locator('#welcomeStart').click();await expect(page.locator('#planSub')).toContainText('Пальцы');
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Обратный галоп');
  await expect(page.locator('#trainingBtn')).toHaveAttribute('aria-current','page');
@@ -91,3 +91,17 @@ test('guided preparation puts score and criterion first, with explicit optional 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.locator('#browseExercises').click();await expect(page.locator('[data-catalog-group=metal]')).toBeVisible();
  });
+
+test('guided parameters share one block and plan tempo updates inline',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/bass.html?instrument=bass5&lang=ru');
+ await page.locator('[data-route=hands]').click();
+ await page.locator('#starterTempo').fill('85');await page.locator('#starterTempo').press('Enter');
+ await expect(page.locator('#dailySteps .route-bpm').first()).toContainText('85');
+ await page.locator('#beginPlan').click();
+ await expect(page.locator('.setup-parameters #durationBtn')).toBeVisible();
+ await expect(page.locator('.setup-parameters #setupCount')).toBeVisible();
+ await expect(page.locator('#bpm')).toHaveValue('85');
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
