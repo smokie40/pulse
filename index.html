@@ -67,17 +67,19 @@
     </div>
 
     <div class="play-stage">
-      <div class="live-tempo-panel">
+      <div class="live-metrics"><div class="live-readout"><strong id="liveBpm">80</strong><span>BPM</span></div><div class="beat-lights" id="beatLights" aria-hidden="true"></div><div class="time-left"><strong id="remaining">05:00</strong><span id="timerLabel" data-t="remaining">Осталось</span></div></div>
+      <div class="live-adjust">
+        <div class="live-tempo-panel">
         
         <div class="live-tempo-row">
           <button id="liveMinus" class="round" aria-label="Уменьшить темп во время игры">−</button>
           <input id="liveTempoRange" class="live-tempo-slider" type="range" min="30" max="300" step="1" value="80" aria-label="Скорость во время игры">
           <button id="livePlus" class="round" aria-label="Увеличить темп во время игры">+</button>
-          <div class="live-readout"><strong id="liveBpm">80</strong><span>BPM</span></div>
+          
         </div>
       </div>
-
-      <p class="subtle" id="liveTempoHint"></p><div class="play-metrics"><div class="beat-lights" id="beatLights" aria-hidden="true"></div><div class="time-left"><strong id="remaining">05:00</strong><span id="timerLabel" data-t="remaining">Осталось</span></div></div>
+        <p class="subtle" id="liveTempoHint"></p>
+      </div>
       <p id="countInLabel" class="live-context" data-t="countInLabel" hidden></p><div id="countdown" class="countdown" hidden>1</div>
 
       <div id="silentStage" class="silent-stage" hidden><h2 data-t="silentTitle">Продолжай играть</h2><p data-t="silentIntro">Сохраняй пульс самостоятельно.</p></div><section id="liveScore" class="score">
