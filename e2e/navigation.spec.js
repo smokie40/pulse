@@ -24,3 +24,34 @@ test('logo and explicit catalog back return home without switching instruments',
  }
  await page.goto('/index.html?instrument=drums&lang=ru');await page.locator('#labBtn').click();await expect(page.locator('#labBack')).toBeVisible();await page.locator('#labBack').click();await expect(page.locator('#welcomeTempo')).toBeVisible();
 });
+
+test('calibration returns to its originating workspace',async({page})=>{
+ await page.goto('/index.html?instrument=drums&lang=ru');
+ await page.locator('#progressBtn').click();
+ await page.locator('#labBtn').click();await expect(page.locator('#lab')).toBeVisible();
+ await page.locator('#labBack').click();await expect(page.locator('#progress')).toBeVisible();
+ await page.locator('#libraryBtn').click();
+ await page.locator('#bpm').fill('137');await page.locator('#bpm').press('Tab');
+ await page.locator('#labBtn').click();await page.locator('#labBack').click();
+ await expect(page.locator('#setup')).toBeVisible();await expect(page.locator('#bpm')).toHaveValue('137');
+});
+
+test('free-practice preferences and accompaniment volume survive instrument switches',async({page})=>{
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('#freeBpm').fill('137');await page.locator('#freeBpm').press('Tab');
+ await page.locator('[data-free-backing=double-kick]').click();
+ await page.locator('#freeBackingOff').click();
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#freeDrumLevel')).toBeDisabled();
+ await page.locator('#instrumentDrums').click();await expect(page.locator('#instrumentSelect')).toHaveAttribute('data-instrument','drums');
+ await page.locator('#instrumentBass').click();await expect(page.locator('#instrumentSelect')).toHaveAttribute('data-instrument','bass5');
+ await page.locator('#libraryBtn').click();
+ await expect(page.locator('#freeBpm')).toHaveValue('137');
+ await expect(page.locator('#freeBackingOff')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#freePreview')).toBeDisabled();
+ await page.locator('#freeBackingOff').click();
+ await expect(page.locator('[data-free-backing=double-kick]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#freeDrumLevel')).toHaveValue('65');
+ await page.locator('#bassStrings').selectOption('bass4');await expect(page.locator('#instrumentSelect')).toHaveAttribute('data-instrument','bass4');
+ await page.locator('#libraryBtn').click();await expect(page.locator('#freeBpm')).toHaveValue('80');
+});
