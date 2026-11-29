@@ -105,9 +105,18 @@ for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])
   await page.keyboard.press('Escape');await expect(page.locator('#overlay')).toBeHidden();
   expect(await page.locator('.shell').evaluate(el=>el.inert)).toBe(false);
   await expect(page.locator('#soundBtn')).toBeFocused();
+  // A full-page screenshot alone cannot reveal fixed-dock occlusion.
+  if(instrument==='drums'){await page.locator('#setupCount').click();await page.locator('[data-count-in="2"]').click();}else{await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="2"]').click();}
   await start.click();await expect(page.locator('#playing')).toBeVisible({timeout:60000});
   await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
+  const cue=page.locator(instrument==='drums'?'#countdown':'#countIn');
+  await expect(cue).toBeVisible();await expect(cue).toBeInViewport({ratio:1});
+  const unobscured=await cue.evaluate(el=>{const r=el.getBoundingClientRect(),dock=document.querySelector('#playing .play-actions').getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.bottom<=dock.top+1&&(hit===el||el.contains(hit));});
+  expect(unobscured,'count-in must not be covered by transport').toBe(true);
+  await page.screenshot({path:dir+'/short-'+instrument+'-'+lang+'-'+height+'-count-in-viewport-'+width+'.png',animations:'disabled'});
+  await expect(cue).toBeHidden({timeout:20000});
   await shot('playing','#playing');
+  await page.screenshot({path:dir+'/short-'+instrument+'-'+lang+'-'+height+'-playing-viewport-'+width+'.png',animations:'disabled'});
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('#pause')).toBeInViewport({ratio:1});await expect(page.locator('#stop')).toBeInViewport({ratio:1});
   await page.locator('#stop').click();await expect(page.locator('#playing')).toBeHidden();

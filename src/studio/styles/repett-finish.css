@@ -280,3 +280,28 @@ html:has(#overlay:not([hidden])){overflow:hidden}
  #homeLogo{min-height:44px}
  #overlay .dialog{max-height:calc(100dvh - 24px)}
 }
+
+/* Landscape performance keeps the musical cue above the fixed transport.
+   A disabled tempo control must not consume the count-in's available height. */
+@media(max-width:1024px) and (max-height:500px){
+ body.performing .top:has(.instrument-control){display:none}
+ #playing:not([hidden]){padding-top:8px}
+ #playing .play-head{padding:6px 0;gap:8px 12px;flex-wrap:nowrap;align-items:center}
+ #playing .play-head>div:first-child{flex:1 1 auto;min-width:0}
+ body.bass-workspace #playing .play-head h1,#playing .play-head h1{font-size:20px;line-height:1.15;margin:0 0 3px}
+ #playing #liveModeLabel{font-size:13px;margin:0 0 3px}
+ #playing #liveMicStatus,#playing #liveBackingLabel,#playing #liveStageTitle{font-size:11px;line-height:1.3;margin:0}
+ #playing .play-head .play-tools{width:min(45%,320px);flex:0 1 320px;min-width:0;gap:5px 8px}
+ #playing .live-volume{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 32px;font-size:11px;gap:5px}
+ #playing .live-volume span{font-size:11px}
+ #playing .play-stage,#playing.free-performance .play-stage{margin-top:4px}
+ #playing .live-metrics{padding:4px 0;gap:6px}
+ #playing .live-metrics .live-readout strong,#playing .live-metrics .time-left strong{font-size:32px}
+ #playing .live-metrics #beatLights i{width:24px;height:24px;font-size:12px}
+ #playing .live-adjust{padding-bottom:4px}
+ #playing.is-counting .live-adjust{display:none}
+ #playing #countInLabel{margin:4px 0 0;line-height:1.2}
+ #playing .countdown{font-size:clamp(48px,17dvh,78px);line-height:1.05;padding:2px 0 8px}
+ #playing.free-performance .play-actions{margin:0}
+ body.bass-workspace #free .page-intro{align-items:flex-start}
+}
