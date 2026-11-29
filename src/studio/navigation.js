@@ -34,8 +34,10 @@ export function createNavigation({plans,present,loadPlanStep,restoreFree=()=>{}}
   else if(practiceOrigin==='exercise')showPage('library');
   else if(fromResults)openFree();else showPage('training');
  }
- function showLab(){clearGuide();showPage('lab');}
- return {openFree,openExercise,get practiceOrigin(){return practiceOrigin;},get page(){return page;},get trainingDetail(){return trainingDetail;},get guidePurpose(){return guidePurpose;},get guideReturnSetup(){return guideReturnSetup;},get guideReturnProgress(){return guideReturnProgress;},get guideProbeContext(){return guideProbeContext;},setGuideReturnProgress:value=>{guideReturnProgress=value;},clearGuide,showPage,openGuide,returnFromGuide,backFromPractice,showLab};
+ let labReturn={page:'training',detail:false};
+ function showLab(){if(page!=='lab')labReturn={page,detail:trainingDetail};clearGuide();showPage('lab');}
+ function backFromLab(){if(guidePurpose){returnFromGuide();return;}const target=labReturn;showPage(target.page,target.detail);}
+ return {openFree,openExercise,get practiceOrigin(){return practiceOrigin;},get page(){return page;},get trainingDetail(){return trainingDetail;},get guidePurpose(){return guidePurpose;},get guideReturnSetup(){return guideReturnSetup;},get guideReturnProgress(){return guideReturnProgress;},get guideProbeContext(){return guideProbeContext;},setGuideReturnProgress:value=>{guideReturnProgress=value;},clearGuide,showPage,openGuide,returnFromGuide,backFromPractice,showLab,backFromLab};
 }
 
 export function createScreenPresenter({$,doc,scrollTo,getBusy,render,getPracticeTab=()=> 'library'}){
