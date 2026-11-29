@@ -205,9 +205,6 @@
 .bass-route-progress{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .bass-route-progress .bass-route-steps i{width:11px;height:11px}
 .bass-route-caption{color:var(--muted);font-size:12px;line-height:1.4}
-.bass-workspace #training .home-recommend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;padding:18px 0}
-.bass-workspace #training .home-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}
-.bass-workspace #training .home-main-action{grid-column:1;grid-row:auto;max-width:280px;margin-top:8px}
 .bass-workspace #training #homeArt{width:100%;max-width:460px;justify-self:center;overflow-x:auto}
 .bass-workspace #training #homeArt .bass-tab{min-width:max(100%,calc(var(--steps)*15px + 24px));font-size:13px}
 .bass-workspace #training #homeArt .bass-tab>span{min-height:18px}
@@ -219,9 +216,7 @@
 .bass-browse small{margin-top:4px;color:var(--muted);font-size:14px;line-height:1.4}
 .bass-browse .browse-arrow{font-size:25px;color:var(--muted)}
 @media(max-width:650px){
- .bass-workspace #training .home-recommend{grid-template-columns:minmax(0,1fr);gap:16px}
  .bass-workspace #training #homeArt{justify-self:start}
- .bass-workspace #training .home-main-action{max-width:none}
  .bass-workspace #training #skillPath .choice-tile{padding:12px}
  .bass-workspace #training #skillPath .choice-copy strong{font-size:17px}
  .bass-workspace #training #skillPath .choice-caption{font-size:13px}
@@ -246,7 +241,6 @@
 .bass-route-progress .bass-route-steps i.done{background:var(--muted);border-color:var(--muted)}
 .bass-workspace #training .home-goal-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
 #routeProgressNote{margin:0;font-size:12px}
-.bass-workspace #training #homeExerciseName{font-size:15px;color:var(--ink);font-weight:600;margin:0}
 .bass-workspace #dailyPlan .plan-controls{display:grid;grid-template-columns:minmax(105px,.6fr) minmax(0,2.8fr) minmax(120px,.75fr);gap:12px;align-items:end}
 .bass-workspace #dailyPlan .plan-context{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;order:0}
 .bass-workspace #dailyPlan .bass-plan-field{display:grid;gap:6px;min-width:0;text-align:left;color:var(--muted);font-size:12px}
