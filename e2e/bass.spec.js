@@ -52,8 +52,8 @@ test('five strings and instrument preference persist',async({page})=>{
 });
 test('legacy history stays separate',async({page})=>{
  await openBass(page);await page.evaluate(()=>localStorage.setItem('pulse.bass.history.v1',JSON.stringify([{id:'old',exercise:'quarters',bpm:70,seconds:60,at:1,rating:'clean'},{id:'new',exercise:'quarters',strings:5,bpm:100,seconds:60,at:2,rating:'hard'}])));
- await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('70 BPM');await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
- await page.locator('#bassStrings').selectOption('bass5');await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');
+ await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).not.toContainText('70 BPM');await page.locator('#historyAllTime').click();await expect(page.locator('#historyRows')).toContainText('70 BPM');await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
+ await page.locator('#bassStrings').selectOption('bass5');await page.locator('#progressBtn').click();await page.locator('#historyAllTime').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');await expect(page.locator('#historyRows')).not.toContainText('70 BPM');
 });
 test('mode settings reuse shared modal',async({page})=>{
  await openBass(page);await page.locator('[data-exercise-mode=ghost]').click();await page.locator('#setupModeSettings').click();

@@ -283,7 +283,7 @@
 #progress .history-detail{padding:0 0 12px 0}
 #progress .history-detail p{color:var(--muted);font-size:12px}
 #progress #historyMore{margin-top:12px}
-@media(max-width:600px){#progress .observation-metrics,#progress .observation-trend .observation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#progress .tempo-observation{grid-template-columns:minmax(100px,1fr) minmax(40px,1fr) 48px;gap:8px}#progress .tempo-observation>small:last-child{display:none}#progress .history-row summary{grid-template-columns:minmax(0,1fr) 58px 64px;gap:8px}#progress .history-row summary>span:nth-child(2){display:none}}
+@media(max-width:600px){#progress .observation-metrics,#progress .observation-trend .observation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#progress .tempo-observation{grid-template-columns:minmax(100px,1fr) minmax(40px,1fr) 48px;gap:8px}#progress .tempo-observation>small:last-child{display:none}#progress .history-row summary{grid-template-columns:minmax(0,1fr) 58px 64px;gap:8px}}
 
 /* Shared performance hierarchy: one musical display, concise transport, visible mix. */
 #playing .play-head h1{font-size:clamp(24px,3vw,36px);margin:0 0 6px;letter-spacing:-.035em}

@@ -40,3 +40,13 @@ test('bass progress filters time period, instrument and history category without
  await page.locator('#en').click();await expect(page.locator('[data-history-kind=training]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#historyRows')).toContainText('Self-rating');
  await page.setViewportSize({width:320,height:568});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
 });
+
+test('full history preserves old records without changing period totals',async({page})=>{
+ await page.addInitScript(()=>{const now=Date.now();localStorage.setItem('pulse-history',JSON.stringify([{date:new Date(now-180*86400000).toISOString(),mode:'steady',bpm:75,seconds:60,stats:null,rudiment:'RL',sub:4,kind:'free'},{date:new Date(now).toISOString(),mode:'steady',bpm:95,seconds:120,stats:null,rudiment:'RL',sub:4,kind:'exercise'}]));});
+ await page.goto('/?instrument=drums&lang=ru');await page.locator('#progressBtn').click();
+ await expect(page.locator('#totalSessions')).toHaveText('1');await expect(page.locator('#historyRows')).not.toContainText('75 BPM');
+ await page.locator('#historyAllTime').click();await expect(page.locator('#historyRows')).toContainText('75 BPM');await expect(page.locator('#totalSessions')).toHaveText('1');
+ await page.locator('[data-history-kind=free]').click();await expect(page.locator('#historyRows .history-row')).toHaveCount(1);
+ await page.setViewportSize({width:320,height:568});await expect(page.locator('#historyRows summary>span').first()).toBeVisible();await expect(page.locator('#historyRows summary>span').first()).toContainText('01:00');
+ await page.locator('#historyRows summary').click();await expect(page.locator('#historyRows .history-detail')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+});

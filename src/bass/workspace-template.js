@@ -50,6 +50,7 @@ export function mountBassWorkspace(){
  progress.querySelector('#practiceTotals').insertAdjacentHTML('beforeend','<div id="bassActivitySplit" class="activity-split"></div>');progress.querySelector('[data-t="historyLimit"]').remove();
  progress.querySelector('.history-tools').remove();progress.querySelector('.history-section').insertAdjacentHTML('beforeend','<p id="storageWarning" role="status"></p>');
  progress.querySelector('.page-intro p').id='progressIntro';
+ progress.querySelector('#storageWarning').className='subtle';
  const overlay=clone('overlay');
  shell.replaceChildren(header,training,library,mountFreeWorkspace(doc),setup,playing,results,progress);
  document.body.append(overlay);
