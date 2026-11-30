@@ -1,5 +1,6 @@
 // Both roles read the very same bass and drum event generators.
 // These are existing bass pieces, not separately transcribed drum exercises.
+import {styleMaterial} from './rhythm-section-material.js';
 import {getExercise} from '../bass/catalog.js';
 import {bassMaterial} from '../bass/material.js';
 import {drumPartFor} from '../bass/practice-sound.js';
@@ -8,7 +9,8 @@ import {barTicks} from './timing';
 export const ensembleTasks=Object.freeze([
  {id:'syncopated-lock',exercise:'syncopation',backing:'lock',ru:'Синкопы · бочка и бас',en:'Syncopation · kick and bass',cue:['Совмещай бочку с каждой атакой баса; малый на 2 и 4, хай-хэт восьмыми.','Match every bass attack with the kick; snare on 2 and 4, eighth-note hats.']},
  {id:'half-time-pocket',exercise:'half-time-pocket',backing:'half-time',ru:'Half-time · независимость',en:'Half-time · independence',cue:['Сохраняй один рисунок бочки в обоих тактах. Во втором бас добавляет две атаки; не повторяй их. Малый на третьей доле.','Keep the same kick pattern in both bars. In bar two the bass adds two attacks; do not copy them. Snare on beat three.']},
- {id:'gallop-riff',exercise:'gallop-riff',backing:'double-kick',ru:'Галоп · двойная педаль',en:'Gallop · double kick',cue:['Играй ровные шестнадцатые ногами, включая паузы баса; малый на 2 и 4, хай-хэт восьмыми.','Play even sixteenths with alternating feet, including bass rests; snare on 2 and 4, eighth-note hats.']}
+ {id:'gallop-riff',exercise:'gallop-riff',backing:'double-kick',ru:'Галоп · двойная педаль',en:'Gallop · double kick',cue:['Играй ровные шестнадцатые ногами, включая паузы баса; малый на 2 и 4, хай-хэт восьмыми.','Play even sixteenths with alternating feet, including bass rests; snare on 2 and 4, eighth-note hats.']},
+ ...styleMaterial.map(e=>({id:e.id,exercise:e.id,backing:e.backing,ru:e.ru,en:e.en,cue:e.drumCue}))
 ].map(Object.freeze));
 export function ensembleTask(id){return ensembleTasks.find(t=>t.id===id)??null;}
 export function ensembleScore(id,strings=4){

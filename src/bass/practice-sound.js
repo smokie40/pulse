@@ -21,6 +21,19 @@ const gcd=(a,b)=>b?gcd(b,a%b):a;
 export function drumPartFor(exercise,strings,mode,bar,sub,style='groove'){
  if(!accompanimentStyles.includes(style))throw new RangeError('Unknown accompaniment');
  const part=bassMaterial(exercise,strings,{mode,bar,sub}).part;
+ // The normal groove option uses the exercise's written arrangement when present.
+ // Other accompaniment choices still provide the original generic patterns.
+ if(style==='groove'&&exercise.kit){
+  const hits=[];
+  for(const [key,voice] of [['kick','kick'],['snare','snare'],['hat','closed-hat']]){
+   for(const slot of exercise.kit[key]){
+    const accent=key==='snare'||slot%4===0;
+    const velocity=key==='hat'?(accent?80:60):key==='snare'?110:accent?112:95;
+    hits.push({slot,voice,velocity,accent});
+   }
+  }
+  return compileDrumGrid(part.meter,4,part.bars,hits);
+ }
  return buildDrumPart(part.meter,part.bars,sub,style,part.events);
 }
 export function freeDrumPart(beats,sub,style){

@@ -22,3 +22,22 @@ test('shared scores contrast locked and independent kick attacks',()=>{
  const half=ensembleScore('half-time-pocket');expect(attacks(half.bass).filter(x=>!attacks(half.drums).includes(x))).toEqual([576,672]);
  const gallop=ensembleScore('gallop-riff');expect(attacks(gallop.drums)).toHaveLength(16);expect(attacks(gallop.bass)).toHaveLength(10);
 });
+
+test('written style patterns give five distinct and musically explicit relationships',()=>{
+ const hits=(p,voice)=>p.events.filter(n=>voice==='bass'||n.voice===voice).map(n=>n.tick/24);
+ const score=id=>ensembleScore('section-'+id);
+ const rock=score('rock'),funk=score('funk'),thrash=score('thrash'),death=score('death'),prog=score('prog');
+ expect(hits(rock.drums,'kick')).toEqual([0,6,8,14]);
+ expect(hits(rock.drums,'snare')).toEqual([4,12]);
+ expect(hits(funk.drums,'kick')).toEqual([0,3,8,11,14]);
+ expect(hits(funk.bass,'bass')).toEqual([0,3,6,10,11,14]);
+ expect(hits(funk.drums,'closed-hat')).toHaveLength(16);
+ expect(hits(thrash.drums,'kick')).toEqual(hits(thrash.bass,'bass'));
+ expect(hits(thrash.bass,'bass')).toEqual([0,2,4,6,8,9,10,11,12,14,15]);
+ expect(hits(death.drums,'kick')).toEqual([0,2,4,6,8,10,12,14]);
+ expect(hits(death.drums,'snare')).toEqual([1,3,5,7,9,11,13,15]);
+ expect(hits(prog.drums,'kick')).toEqual([0,6,12]);
+ expect(hits(prog.drums,'snare')).toEqual([4,12]);
+ expect(prog.bass.events.filter(n=>n.accent).map(n=>n.tick/24)).toEqual([0,6,12]);
+ for(const task of ensembleTasks)expect(getExercise(task.exercise).backing??'double-kick').toBe(task.backing);
+});

@@ -1,3 +1,4 @@
+import {styleMaterial} from '../music/rhythm-section-material.js';
 // Curriculum graph: one primary learning objective for each musical pattern.
  // Prerequisites are recommendations, not locked access. Approach seconds are
  // design targets for the next lesson planner, not physiological limits.
@@ -546,5 +547,6 @@ const rows=[
  ["metal-accent-riff","dynamics","ensemble",["pedal-riff","eighths"],["Удерживать группировку 3+3+2 в размере 4/4","Maintain 3+3+2 grouping within 4/4"],null,60],
  ["position-phrase-em","fretting","transfer",["positions","minor-pentatonic"],["Плавная смена позиции внутри связной фразы","Smooth position shifts within a connected phrase"],null,60]
 ];
+rows.push(...styleMaterial.map(e=>[e.id,'ensemble','ensemble',e.prerequisites,e.focus,null,60]));
 export const curriculum=Object.freeze(Object.fromEntries(rows.map(([id,skill,role,prerequisites,focus,transfer,approachSeconds])=>[id,Object.freeze({skill,role,prerequisites:Object.freeze(prerequisites),focus:Object.freeze(focus),transfer,approachSeconds})])));
 export function learningTask(id){return curriculum[id]??null;}

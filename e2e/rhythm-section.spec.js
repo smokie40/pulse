@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 test('paired tasks use identical bass and kick attacks on both workspaces',async({page})=>{
- for(const [task,exercise,style,bars] of [['syncopated-lock','syncopation','lock',1],['half-time-pocket','half-time-pocket','half-time',2],['gallop-riff','gallop-riff','double-kick',1]]){
+ for(const [task,exercise,style,bars] of [['syncopated-lock','syncopation','lock',1],['half-time-pocket','half-time-pocket','half-time',2],['gallop-riff','gallop-riff','double-kick',1],...['rock','funk','thrash','death','prog'].map(s=>['section-'+s,'section-'+s,'groove',1])]){
   await page.setViewportSize({width:390,height:844});
-  await page.goto('/bass.html?instrument=bass4&lang=ru');await page.locator('#browseExercises').click();await page.locator('[data-catalog-group='+ (exercise==='gallop-riff'?'metal':'groove')+']').click();await page.locator('[data-exercise='+exercise+']').click();
-  await page.locator('[data-backing='+style+']').click();
+  await page.goto('/bass.html?instrument=bass4&lang=ru');await page.locator('#browseExercises').click();await page.locator('[data-catalog-group='+ (['gallop-riff','section-thrash','section-death','section-prog'].includes(exercise)?'metal':'groove')+']').click();await page.locator('[data-exercise='+exercise+']').click();
+  await expect(page.locator('[data-backing='+style+']')).toHaveAttribute('aria-pressed','true');
   const read=async(selector,sub)=>page.locator(selector).evaluateAll((xs,sub)=>xs.map(x=>Number(x.dataset.step)*4/sub).sort((a,b)=>a-b),sub);
   const bass=await read('#setupTab .cell:has(b)',4),kick=await read('#setupTab .kick-mark:has-text("●")',4);
   await page.goto('/?instrument=drums&lang=ru');await page.locator('#trainingBtn').click();await page.locator('#drumBrowseExercises').click();await page.locator('[data-ensemble='+task+']').click();

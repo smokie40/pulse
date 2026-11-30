@@ -1,3 +1,4 @@
+import {styleMaterial} from '../music/rhythm-section-material.js';
 // Base patterns use four-string EADG indices. Five-string patterns use BEADG indices.
 const n=(string,fret)=>({string,fret});
 const line=(string,frets)=>frets.map(f=>n(string,f));
@@ -69,7 +70,9 @@ export const musicalExercises=[
  {...ex("metal-accent-riff","metal","Рифф с акцентами 3+3+2","3+3+2 accent riff",2,95,[n(0,0),n(0,0),n(0,3),n(0,0),n(0,0),n(1,2),n(0,5),n(0,0),n(0,0),n(0,0),n(0,5),n(0,0),n(0,0),n(0,3),n(1,2),n(0,0)],"Размер 4/4. Группируй восьмые как 3+3+2, выделяя начало каждой группы: первая доля, «и» второй, четвёртая доля. Не меняй метроном и не подстраивай группировку под непрерывные шестнадцатые бочки.","In 4/4, group eighths 3+3+2, accenting beat one, the and of two, and beat four. Keep the metronome unchanged over continuous sixteenth-note kicks.",4,[]),accents:[0,3,6,8,11,14],backing:"double-kick"},
  {...ex("position-phrase-em","hands","Мелодическая смена позиции · Em","Melodic position shifts · Em",2,70,[n(0,5),n(0,7),n(1,5),n(1,7),n(2,5),n(2,7),n(2,5),n(1,7),n(1,5),n(1,2),n(1,3),n(0,3),n(0,5),n(1,2),n(0,3),n(0,0)],"Два такта из ми минора. В первом держись около 5–7 ладов. Во втором смести кисть к 2–5 ладам перед нотой B на второй восьмой. Не тяни пальцы из старой позиции; подготовь возврат к пятому ладу в начале цикла.","Two bars using E minor. Stay around frets 5–7 in bar one; in bar two shift towards frets 2–5 before B on the second eighth. Move the hand rather than stretching; prepare the return to fret five at the loop.",4,[]),backing:null}
 ];
-transferExercises.push(...musicalExercises);
+transferExercises.push(...musicalExercises,...styleMaterial);
+// A paired exercise opens with its written accompaniment already selected.
+exercises.find(e=>e.id==='syncopation').backing='lock';
 const fiveExercises=[...exercises.map(e=>({...e,notes:e.notes.map(n=>n?{...n,string:n.string+1}:null)})),...fiveOnly,...transferExercises.map(e=>({...e,notes:e.notes.map(n=>n?{...n,string:n.string+1}:null)}))];
 export function exercisesFor(strings=4){return strings===5?fiveExercises:[...exercises,...transferExercises];}
 export function getExercise(id,strings=4){const list=exercisesFor(strings);return list.find(e=>e.id===id)??list[0];}
