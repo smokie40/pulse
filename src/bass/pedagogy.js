@@ -15,6 +15,13 @@ export function preferredPattern(list,mode,current){
 }
 export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===movingAccent(bar,e.sub)?[i]:[]):[];}
 const criteria={
+ 'adjacent-crossing':['Восьмые ровные; при переходе слышна только указанная струна.','Even eighths; only the intended string sounds at a crossing.'],
+ 'rhythm-transfer':['Пульс не менялся при смене восьмых на шестнадцатые и при переходах между струнами.','The beat stayed constant through changes of subdivision and string.'],
+ 'gallop-pitches':['Каждая смена лада пришлась на долю; пропорция галопа сохранилась.','Each fret change landed on the beat; gallop proportions stayed intact.'],
+ 'gallop-crossing':['Ритм галопа сохранился на переходах; соседние струны не звенели.','Gallop timing survived crossings; unused strings stayed silent.'],
+ 'gallop-riff':['Полные галопы и сокращённые доли различались, паузы оставались чистыми.','Full and shortened gallops were distinct; rests remained silent.'],
+ 'kick-complement':['Атаки на первой и третьей совпали с бочкой; остальные сохранили свою позицию.','Attacks on beats one and three aligned with the kick; other attacks kept their positions.'],
+ 'root-motion':['Смена опорной ноты точно совпала с началом каждого такта.','Each root change aligned with the start of its bar.'],
  quarters:['Каждая атака совпадала с долей; звук ровный.','Every attack landed on the beat with consistent tone.'],
  eighths:['Восьмые равны, атаки пальцев или штрихов одинаковы.','Eighths and finger or pick attacks were even.'],
  sixteenths:['Все четыре ноты в доле равны; рука свободна.','All four notes per beat were even; hand relaxed.'],
@@ -40,7 +47,7 @@ const criteria={
  'note-length':['Первые две ноты длинные, последние две короткие; паузы без звука.','First two notes long, final two short; silent rests.'],
  offbeats:['Атаки только на «и», основной пульс не смещался.','Attacks only on offbeats; underlying pulse unchanged.'],
  'tied-syncopation':['Удержания через долю без повторной атаки.','Notes held across beats without reattacking.'],
- 'root-fifth-octave':['Все три высоты чистые; переходы не меняют громкость и пульс.','All three pitches clear; crossings preserve volume and pulse.'],
+ 'root-fifth-octave':['Тоника, квинта и октава различимы; переходы не нарушают пульс.','Root, fifth and octave are distinct; crossings preserve the pulse.'],
  'minor-pentatonic':['Правильные ноты, ровный ритм, чистые переходы.','Correct notes, even rhythm, clean crossings.'],
  'groove-qa':['Второй такт не ускорялся, первая доля цикла точна.','Second bar did not rush; loop returned precisely to beat one.'],
  'pedal-riff':['Педальная E чистая; паузы и переходы точны.','Clear pedal E, accurate rests and crossings.'],
@@ -53,8 +60,22 @@ const modeCriteria={
  morph:['Все смены длительностей прошли без изменения пульса.','All subdivision changes preserved the beat.'],
  ladder:['Темп рос без потери чистоты; на первом признаке напряжения остановись.','Tempo rose without loss of clarity; stop at the first sign of tension.']
 };
+// For guided work use one primary self-review criterion, not a sum of unrelated demands.
+export function primaryReview(e,mode,lang){const i=lang==='ru'?0:1;return modeCriteria[mode]?.[i]??criteria[e.id]?.[i]??'';}
 export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],['burst','morph'].includes(mode)?(e.id==='low-b-sixteenths'?['Атаки на нижней B ровные, без лишнего усилия.','Even low-B attacks without excess force.'][i]:null):criteria[e.id]?.[i]].filter(Boolean).join(' ');}
-export function nextTempo(record,rating){const start=record.initialBpm??record.bpm;const stable=start===record.bpm&&!(record.points?.some(p=>p.bpm!==start));return Math.max(30,Math.min(300,start+(rating==='hard'?-5:rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&record.mode!=='ladder'?5:0)));}
+// Technical cues are specific to the selected playing method, not a change of timbre alone.
+export function techniqueCue(e,bank,lang){
+ const i=lang==='ru'?0:1,pick=bank==='bass-pick';
+ if(['open-muting','low-b-muting','staccato','note-length','tied-syncopation'].includes(e.id))return (pick?['Останавливай звук свободными пальцами или ребром ладони.','Stop the sound with free fingers or the edge of the palm.']:['Используй свободные пальцы и опору большого пальца для глушения.','Use free fingers and thumb position for muting.'])[i];
+ if(['crossing','octaves','low-b-crossing','low-b-position','adjacent-crossing','gallop-crossing'].includes(e.id))return (pick?['Заранее готовь переход медиатора к следующей струне.','Prepare the pick movement to the next string.']:['Следи за чередованием и опорой большого пальца при переходах.','Control finger alternation and thumb placement during crossings.'])[i];
+ return (pick?['Чередуй штрихи медиатора без лишнего напряжения.','Alternate pick strokes without excess tension.']:['Чередуй указательный и средний пальцы.','Alternate index and middle fingers.'])[i];
+}
+// Remember the musician's actual tempo; never change it based on a rating.
+export function practiceTempo(exercise,mode,strings,technique,accompaniment,history){
+ const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&(!technique||r.technique===technique)&&(r.accompaniment??null)===accompaniment&&Number.isInteger(r.bpm)&&r.bpm>=30&&r.bpm<=300);
+ return prior?prior.bpm:exercise.bpm;
+}
+
 
 const instructions={
  accent:['Играй все ноты ровно. Усиливай только ноты со знаком >; через такт акцент сдвигается на следующую ноту каждой доли.','Play all notes evenly. Accentuate only > notes; each bar the accent moves to the next subdivision.'],

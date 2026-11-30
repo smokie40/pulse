@@ -265,13 +265,29 @@
 :root[data-theme=light] svg :where([stroke="#ff7840"]){stroke:var(--accent)}
 /* The brand's orange path is unchanged; white brand paths become ink. */
 :root[data-theme=light] .repett-logo path[fill="#ff7840"]{fill:var(--accent-fill)}
-.theme-settings{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line)}
-.theme-settings legend{padding:0;margin-bottom:10px;font-size:13px;color:var(--muted);font-weight:650}
-.theme-settings{border:0;border-bottom:1px solid var(--line);min-width:0}
-.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.theme-options button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:13px}
-.theme-options button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--tone-2b211d)}
-.theme-options svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Shared icon-only header action; identical box and optical axis to sound/settings. */
+#themeToggle{flex:none;position:relative}
+#themeToggle .theme-moon{display:none}
+:root[data-theme=light] #themeToggle .theme-sun{display:none}
+:root[data-theme=light] #themeToggle .theme-moon{display:block}
+:root[data-theme=light] #settingsBtn svg circle{fill:var(--bg)}
+/* Retain 44px hit targets; keep the theme action next to the language control.
+   The drum header has one extra microphone button. */
+@media(min-width:351px) and (max-width:420px){
+ body:not(.bass-workspace) #homeLogo .repett-logo{width:84px}
+}
+@media(max-width:350px){
+ body:not(.bass-workspace):not(.performing) .top:has(.instrument-control){
+  grid-template-columns:minmax(0,1fr) 44px 44px auto;
+  grid-template-areas:"logo logo theme lang" "mic sound settings settings" "instrument instrument instrument instrument" "nav nav nav nav";
+ }
+ body:not(.bass-workspace):not(.performing) .top:has(.instrument-control) .tools{display:contents}
+ body:not(.bass-workspace):not(.performing) .top .tools .lang{grid-area:lang;justify-self:end}
+ body:not(.bass-workspace):not(.performing) .top #labBtn{grid-area:mic;justify-self:end}
+ body:not(.bass-workspace):not(.performing) .top #soundBtn{grid-area:sound;justify-self:center}
+ body:not(.bass-workspace):not(.performing) .top #settingsBtn{grid-area:settings;justify-self:start}
+ body:not(.bass-workspace):not(.performing) .top #themeToggle{grid-area:theme;justify-self:center}
+}
 :root[data-theme=light] #progress .tempo-observation[aria-pressed=true]{background:#00000009}
 :root[data-theme=light] .hit-track i[style*="#c6c9cb"]{background:var(--tone-c6c9cb)!important}
 :root[data-theme=light] .hit-track i[style*="#686b70"]{background:var(--tone-686b70)!important}

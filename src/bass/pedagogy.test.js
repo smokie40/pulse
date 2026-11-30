@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {exercisesFor,getExercise,isSustain} from './catalog.js';
-import {supportsMode,preferredPattern,accentIndices,reviewCriteria,nextTempo} from './pedagogy.js';
+import {supportsMode,preferredPattern,accentIndices,reviewCriteria,practiceTempo} from './pedagogy.js';
 describe('bass learning contract',()=>{
  for(const strings of [4,5]){const list=exercisesFor(strings);
   it('validates all '+strings+'-string patterns and criteria',()=>{
@@ -26,8 +26,11 @@ describe('bass learning contract',()=>{
   const e=getExercise('note-length');
   expect(e.notes.filter(Boolean)).toHaveLength(4);expect(e.holds).toHaveLength(8);expect(isSustain(e,10)).toBe(false);expect(isSustain(e,9)).toBe(true);
  });
- it('does not award speed on incomplete or variable-tempo attempts',()=>{
-  const r={mode:'steady',initialBpm:80,bpm:80,seconds:60,completed:true,points:[{bpm:80}]};
-  expect(nextTempo(r,'clean')).toBe(85);expect(nextTempo({...r,completed:false},'clean')).toBe(80);expect(nextTempo({...r,bpm:95,points:[{bpm:80},{bpm:95}]},'clean')).toBe(80);expect(nextTempo({...r,mode:'ladder'},'clean')).toBe(80);expect(nextTempo(r,'hard')).toBe(75);
+ it('remembers the actual tempo without changing it according to self-ratings',()=>{
+  const e=getExercise('sixteenths'),r={exercise:e.id,strings:4,technique:'bass-pick',mode:'steady',accompaniment:null,bpm:95,initialBpm:80,completed:false};
+  for(const rating of [null,'clean','okay','hard'])expect(practiceTempo(e,'steady',4,'bass-pick',null,[{...r,rating}])).toBe(95);
+  expect(practiceTempo(e,'steady',4,'bass-finger',null,[r])).toBe(e.bpm);
+  expect(practiceTempo(e,'steady',4,'bass-pick','groove',[r])).toBe(e.bpm);
+  expect(practiceTempo(e,'steady',4,'bass-pick',null,[{...r,kind:'free'}])).toBe(e.bpm);
  });
 });

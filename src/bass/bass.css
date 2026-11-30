@@ -487,3 +487,9 @@
 @media(max-width:800px){
  #free .free-top .free-actions .primary,#free .free-top .free-actions .ensemble-preview,#free .free-param button:not(:disabled),#free .free-param button:disabled{height:48px;min-height:48px}
 }
+
+/* Curriculum routes have up to eleven distinct checkpoints. Allow compact rows on narrow screens. */
+.bass-route-steps{flex-wrap:wrap;min-width:0}.bass-route-steps i{flex:none}#bassSkillTechnique{margin:8px 0 12px}.bass-skill-progress{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto}.bass-skill-progress .bass-route-steps{max-width:176px}@media(max-width:380px){.bass-skill-progress{gap:8px}.bass-skill-progress .bass-route-steps{max-width:112px}}
+
+
+#gallopBlockChoice{margin-top:8px;min-height:44px;text-align:left}

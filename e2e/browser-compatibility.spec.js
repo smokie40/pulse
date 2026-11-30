@@ -10,6 +10,8 @@ for(const instrument of ['drums','bass4','bass5'])for(const lang of ['ru','en'])
   await page.setViewportSize({width:390,height:844});
   await page.goto((instrument==='drums'?'/?instrument=drums':'/bass.html?instrument='+instrument)+'&lang='+lang);
   await expect(page.locator('#homeLogo')).toBeVisible();
+  await page.locator('#themeToggle').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.locator('#themeToggle').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.screenshot({path:dir+'-home.png',animations:'disabled'});
   await page.locator('#libraryBtn').click();
   const free=page.locator(instrument==='drums'?'#setup':'#free'),tempo=page.locator(instrument==='drums'?'#bpm':'#freeBpm'),start=page.locator(instrument==='drums'?'#start':'#freeStart');
