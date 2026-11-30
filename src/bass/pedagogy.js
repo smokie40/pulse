@@ -60,6 +60,8 @@ const modeCriteria={
  morph:['Все смены длительностей прошли без изменения пульса.','All subdivision changes preserved the beat.'],
  ladder:['Темп рос без потери чистоты; на первом признаке напряжения остановись.','Tempo rose without loss of clarity; stop at the first sign of tension.']
 };
+// For guided work use one primary self-review criterion, not a sum of unrelated demands.
+export function primaryReview(e,mode,lang){const i=lang==='ru'?0:1;return modeCriteria[mode]?.[i]??criteria[e.id]?.[i]??'';}
 export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],['burst','morph'].includes(mode)?(e.id==='low-b-sixteenths'?['Атаки на нижней B ровные, без лишнего усилия.','Even low-B attacks without excess force.'][i]:null):criteria[e.id]?.[i]].filter(Boolean).join(' ');}
 // Speed increases belong only to deliberately speed-oriented material.
 const speedExercises=new Set(['sixteenths','gallop','reverse-gallop','bursts','low-b-sixteenths','low-b-gallop']);

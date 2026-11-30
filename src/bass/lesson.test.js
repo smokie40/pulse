@@ -61,7 +61,7 @@ it('v4 keeps diagnostic retry tempo, records the full tempo range, and respects 
  const item=plan.items[0],a=currentApproach(plan),r={lessonId:plan.id,lessonIndex:0,lessonApproach:0,strings:4,technique:plan.bank,exercise:item.exercise,mode:item.mode,accompaniment:item.accompaniment,completed:true,reference:false,bpm:80,initialBpm:80,seconds:a.seconds,rating:'clean'};
  expect(lessonDecision(plan,{...r,rating:'hard'})).toBe('diagnose');expect(currentApproach(retryLesson(plan,{...r,rating:'hard'})).bpm).toBe(80);
  const next=advanceLesson(plan,r);expect(next.approachIndex).toBe(1);
- const finished=advanceLesson(next,{...r,lessonApproach:1,bpm:75,initialBpm:75});expect(finished.results[0].approaches.map(x=>x.bpm)).toEqual([80,75]);
+ const finished=advanceLesson(next,{...r,lessonApproach:1,bpm:75,initialBpm:75});expect(finished.results[0].approaches.map(x=>x.bpm)).toEqual([80,75]);expect(currentApproach(finished).bpm).toBe(75);
  expect(restoreLesson(finished,4)).toEqual(finished);
 });
 it('new plans cover more distinct tasks when the budget grows',()=>{

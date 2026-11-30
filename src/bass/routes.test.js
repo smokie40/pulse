@@ -20,7 +20,7 @@ describe('bass guided routes',()=>{
  });
  it('advances through actual different material and ends without declaring mastery',()=>{
   const stages=routeStages('rhythm',4);
-  const history=stages.map(s=>record(s));
+  const history=stages.map(s=>record(s,{lessonVersion:4,stageEvidence:{seconds:s.seconds,bpm:s.bpm,approaches:1,tempos:[s.bpm],targetSeconds:s.seconds}}));
   expect(routeProgress('rhythm',4,history.slice(0,-1)).next.mode).toBe('ghost');
   expect(routeProgress('rhythm',4,history).complete).toBe(true);
   expect(routeProgress('metal',5,[]).next.exercise).toBe('sixteenths');expect(routeStages('metal',5).some(s=>s.exercise==='low-b-sixteenths')).toBe(true);

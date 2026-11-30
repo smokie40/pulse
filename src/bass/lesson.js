@@ -17,7 +17,8 @@ export function splitApproaches(seconds){
 export function currentApproach(plan){
  const item=plan?.items[plan.index];if(!item)return null;
  const index=plan.approachIndex??0;
- return {index,count:item.approaches?.length??1,seconds:item.approaches?.[index]??item.seconds,bpm:plan.retryBpm??item.bpm};
+ const compared=plan.version>=4&&item.compare?plan.results.find(r=>r.stage===item.compare&&!r.deferred):null;
+ return {index,count:item.approaches?.length??1,seconds:item.approaches?.[index]??item.seconds,bpm:plan.retryBpm??compared?.approaches?.at(-1)?.bpm??item.bpm};
 }
 export function remainingLessonSeconds(plan){
  return plan.items.slice(plan.index).reduce((n,s)=>n+s.seconds,0)-(plan.items[plan.index]?.approaches??[]).slice(0,plan.approachIndex??0).reduce((n,s)=>n+s,0);
