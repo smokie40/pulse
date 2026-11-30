@@ -1,3 +1,4 @@
+import {styleMaterial} from '../music/rhythm-section-material.js';
 import {movingAccent} from '../music/timing';
 // Pedagogical constraints are independent of the visual and audio engines.
 export const repeatedNote=e=>e.beats===4&&e.notes.every(n=>n&&n.string===e.notes[0]?.string&&n.fret===e.notes[0]?.fret);
@@ -15,6 +16,7 @@ export function preferredPattern(list,mode,current){
 }
 export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===movingAccent(bar,e.sub)?[i]:[]):[];}
 const criteria={
+ ...Object.fromEntries(styleMaterial.map(e=>[e.id,e.focus])),
  "chord-tones-am":["В каждом такте прозвучали основной тон, нужная терция, квинта и октава.","Each bar contained the root, correct third, fifth and octave."],
  "chord-bass-line":["Последняя восьмая каждого такта связана со следующим основным тоном, первая доля не запаздывает.","The final eighth leads into the next root without delaying its downbeat."],
  "accented-groove":["Отмеченные атаки выделяются, остальные остаются тише, пульс не меняется.","Marked attacks stand out, other notes stay softer, and the pulse is unchanged."],
