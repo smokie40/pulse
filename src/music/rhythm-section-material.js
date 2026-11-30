@@ -1,3 +1,4 @@
+import {phraseMaterial} from './rhythm-section-phrases.js';
 // Original short style studies. All positions refer to the same 4/4 sixteenth grid.
 // Written durations, accents and kit hits are data, not separate timing engines.
 const eighthHats=[0,2,4,6,8,10,12,14];
@@ -49,3 +50,4 @@ export const styleMaterial=[
  'Kick at 3+3+2 group starts, snare on 2 and 4, eighth-note hats. Keep the usual 4/4 count.',
  'Сочетать группировку 3+3+2 с неизменным бэкбитом 4/4','Combine 3+3+2 grouping with an unchanged 4/4 backbeat',['metal-accent-riff','eighths'])
 ];
+styleMaterial.push(...phraseMaterial);

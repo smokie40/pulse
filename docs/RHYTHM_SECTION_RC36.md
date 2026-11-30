@@ -1,0 +1,4 @@
+# RC36 — musical phrases
+Ten original paired studies, two per style: a two-bar phrase and a four-bar variation. All eight RC35 pairs and their IDs remain unchanged. The arrangements use only the existing kick/snare/closed-hat grid, standard EADG and equivalent BEADG fingerings, common time, and the same audio transport. Tempo is a suggested starting tempo, not a genre limit. Each piece isolates a musical task: steady eighths through changing roots, short rests and syncopation, gallop and burst transitions, alternating blast into double kick, or changing accent groupings over a fixed backbeat. No new UI, mode, diagnosis or automatic grading.
+ 
+Acceptance: all previous tests, matching bass and drum event positions on both tunings, real sample coverage, exact musical relationships, complete multi-bar audition, mobile and desktop layout, return to catalog. Human listening and actual instrument playability are not certified by automated tests.
