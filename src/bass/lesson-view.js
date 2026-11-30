@@ -1,7 +1,6 @@
 import {routeProgress} from './routes.js';
 import {learningTask} from './curriculum.js';
-import {gallopProgress} from './learning-blocks.js';
-import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions,currentApproach,suggestedPrerequisites} from './lesson.js';
+import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions,currentApproach} from './lesson.js';
 import {groups,getExercise} from './catalog.js';
 import {barTicks} from '../music/timing';
 import {bassMaterial} from './material.js';
@@ -35,8 +34,8 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
  $('focusTitle').textContent=plan.block==='gallop'?l('Галоп','Gallop'):groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
  let blockChoice=$('gallopBlockChoice');if(!blockChoice){blockChoice=document.createElement('button');blockChoice.id='gallopBlockChoice';blockChoice.type='button';blockChoice.className='text-action';$('focusDesc').after(blockChoice);}
- blockChoice.hidden=locked||draft.route!=='metal';blockChoice.textContent=plan.block==='gallop'?l('К общему маршруту металла','Back to metal route'):l('Учебный блок: галоп','Learning block: gallop');blockChoice.onclick=()=>onChange('block',plan.block==='gallop'?null:'gallop');
- if(plan.block==='gallop'&&!locked){const progress=gallopProgress(plan.strings,plan.bank,history);$('focusDesc').textContent=l('От ритмического рисунка до риффа под двойную педаль. ','From the rhythmic pattern to a riff over double kick. ')+l('Чисто по самооценке: ','Clean by self-rating: ')+progress.passed+' / '+progress.total+'.';}
+ blockChoice.hidden=locked||draft.route!=='metal';blockChoice.textContent=plan.block==='gallop'?l('К общему маршруту металла','Back to metal route'):l('Тренировка галопа','Gallop practice');blockChoice.onclick=()=>onChange('block',plan.block==='gallop'?null:'gallop');
+ if(plan.block==='gallop'&&!locked)$('focusDesc').textContent=l('От ритмического рисунка до риффа под двойную педаль.','From the rhythmic pattern to a riff over double kick.');
  $('planLengthLabel').textContent=plan.block==='gallop'?l('Объём','Volume'):plan.version>=4?l('До','Up to'):l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
  $('planLength').setAttribute('aria-label',l('Продолжительность тренировки','Training duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));
  $('planLength').innerHTML=plan.block==='gallop'?[5,10].map(n=>'<option value="'+n+'">'+(n===5?l('Основной','Core'):l('Два подхода','Two sets'))+'</option>').join(''):lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');
@@ -55,25 +54,24 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
   const e=getExercise(s.exercise,plan.strings),state=locked&&i<plan.index?(plan.results[i]?.deferred?'':'done'):locked&&i===plan.index?'current':'';
   const min=Math.floor(s.seconds/60),sec=s.seconds%60,duration=min+':'+String(sec).padStart(2,'0'),sets=s.approaches?.length>1?' · '+(locked&&i===plan.index?(plan.approachIndex+1)+' / ':'')+s.approaches.length+' '+l('подх.','sets'):'';
   const backing=s.accompaniment?{lock:l('Бочка с басом','Kick follows bass'),groove:l('Барабанный грув','Drum groove'),'double-kick':l('Двойная педаль','Double kick')}[s.accompaniment]:l('Метроном','Metronome');
-  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(focusLabel(s))+'</h2><p class="step-objective">'+esc(stageObjective(s,e,lang)||e[lang+'Hint']||'')+'</p><p class="step-backing">'+esc(plan.results[i]?(plan.results[i].deferred?l('Отложено · без зачёта','Deferred · no credit'):({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]):backing+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):'')+sets)+'</p></div><div class="route-bpm">'+(plan.results[i]?.approaches?.length?(()=>{const bpms=plan.results[i].approaches.map(r=>r.bpm),lo=Math.min(...bpms),hi=Math.max(...bpms);return lo===hi?lo:lo+'–'+hi;})():locked&&i===plan.index?currentApproach(plan).bpm:s.bpm)+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
+  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(focusLabel(s))+'</h2><p class="step-objective">'+esc(stageObjective(s,e,lang)||e[lang+'Hint']||'')+'</p><p class="step-backing">'+esc(plan.results[i]?(plan.results[i].deferred?l('Пропущено','Skipped'):({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]??l('Без оценки','Not rated')):backing+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):'')+sets)+'</p></div><div class="route-bpm">'+(plan.results[i]?.approaches?.length?(()=>{const bpms=plan.results[i].approaches.map(r=>r.bpm),lo=Math.min(...bpms),hi=Math.max(...bpms);return lo===hi?lo:lo+'–'+hi;})():locked&&i===plan.index?currentApproach(plan).bpm:s.bpm)+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
  }).join('');
  $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить тренировку','Continue training'):l('Начать тренировку','Start training');$('beginPlan').onclick=onStart;
  const active=plan.items.reduce((n,s)=>n+s.seconds,0),time=Math.floor(active/60)+':'+String(active%60).padStart(2,'0');
- const pre=plan.version>=4&&!locked?suggestedPrerequisites(plan.items[0].exercise,plan.strings,plan.bank,history):[];
- $('planBasis').textContent=done?plan.results.filter(r=>!r.deferred&&r.rating==='clean').length+' / '+plan.items.length+' · '+l('Чисто по самооценке','Clean by self-rating'):(plan.version>=4?l('Активная игра: ','Active playing: ')+time+'. '+l('Отдых отдельно.','Rest is separate.')+(pre.length?' '+l('Полезно предварительно отработать: ','Suggested preparation: ')+pre.map(id=>getExercise(id,plan.strings)[lang]).join(', ')+'.':''):l('Время активной игры. После каждого подхода — самооценка и отдых.','Active playing time. Self-rate and rest after each attempt.'));
+ $('planBasis').textContent=done?l('Занятие завершено. Результаты в истории.','Practice finished. Results saved in history.'):l('Активная игра: ','Active playing: ')+time+'. '+l('Отдых отдельно.','Rest is separate.');
  $('chooseDirection').hidden=true;
  $('cancelPlan').hidden=!locked||done;$('cancelPlan').textContent=l('Завершить план','End lesson');$('cancelPlan').onclick=onCancel;
 }
 export function renderSkillProgress({$,strings,history,lang,bank}){
  const ru=lang==='ru';
- $('progressSkillSection').querySelector('h2').textContent=ru?'Навыки · самооценка':'Skills · self-rated';
- $('progressSkillSection').querySelector('p').textContent=ru?'Отмечены успешно выполненные этапы, а не измеренный уровень владения.':'Completed self-rated stages, not measured mastery.';
+ $('progressSkillSection').querySelector('h2').textContent=ru?'Отработанные упражнения':'Exercises practised';
+ $('progressSkillSection').querySelector('p').textContent=ru?'Отмечены завершённые упражнения, независимо от самооценки.':'Completed exercises, regardless of self-rating.';
  const root=$('progressSkills');root.replaceChildren();
  for(const [id,title] of Object.entries(groups)){
   const progress=routeProgress(id,strings,history,{bank}),row=document.createElement('div');row.className='bass-skill-progress';
   const name=document.createElement('strong');name.textContent=title[ru?0:1];
   const marks=document.createElement('span');marks.className='bass-route-steps';
-  for(let i=0;i<progress.stages.length;i++){const m=document.createElement('i');m.classList.toggle('done',progress.done[i]);const range=progress.achievedRange[i],bpm=range?(range[0]===range[1]?range[0]:range.join('–')):null;m.title=getExercise(progress.stages[i].exercise,strings)[lang]+(bpm!==null?' · '+bpm+' BPM · '+(ru?'самооценка':'self-rated'):'');marks.append(m);}marks.setAttribute('aria-label',Array.from(marks.children).map(m=>m.title).join('; '));
+  for(let i=0;i<progress.stages.length;i++){const m=document.createElement('i');m.classList.toggle('done',progress.done[i]);const range=progress.achievedRange[i],bpm=range?(range[0]===range[1]?range[0]:range.join('–')):null;m.title=getExercise(progress.stages[i].exercise,strings)[lang]+(bpm!==null?' · '+bpm+' BPM':'');marks.append(m);}marks.setAttribute('aria-label',Array.from(marks.children).map(m=>m.title).join('; '));
   const score=document.createElement('span');score.textContent=progress.passed+' / '+progress.stages.length;row.append(name,marks,score);root.append(row);
  }
 }

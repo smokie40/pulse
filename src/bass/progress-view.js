@@ -30,8 +30,8 @@ export function createBassProgress({$,getState,t,name,accompanimentName,renderSk
   let skillSwitch=$('bassSkillTechnique');if(!skillSwitch){skillSwitch=el('div',undefined,'ensemble-options');skillSwitch.id='bassSkillTechnique';$('progressSkills').before(skillSwitch);}
   skillSwitch.replaceChildren();for(const [id,label] of [['bass-pick',l('Медиатор','Pick')],['bass-finger',l('Пальцы','Fingers')]]){const button=el('button',label,'ensemble-option');button.type='button';button.setAttribute('aria-pressed',String(selectedBank===id));button.onclick=()=>{skillBank=id;render();};skillSwitch.append(button);}
   renderSkillProgress({$,strings,history,lang,bank:selectedBank});
-  $('progressSkillSection').querySelector('h2').textContent=l('Навыки · ','Skills · ')+(selectedBank==='bass-finger'?l('пальцы','fingers'):l('медиатор','pick'))+l(' · самооценка',' · self-ratings');
-  $('progressSkillSection').querySelector('p').textContent=l('Отмечены успешно выполненные этапы, а не измеренный уровень владения.','Completed self-rated stages, not measured mastery.');
+  $('progressSkillSection').querySelector('h2').textContent=l('Отработанные упражнения · ','Exercises practised · ')+(selectedBank==='bass-finger'?l('пальцы','fingers'):l('медиатор','pick'));
+  $('progressSkillSection').querySelector('p').textContent=l('Завершённые упражнения, независимо от самооценки.','Completed exercises, regardless of self-rating.');
   filter.render(rows,all);const visible=filter.apply(rows,all),root=$('historyRows');root.replaceChildren();
   if(!visible.length)root.append(el('p',l('Нет записей по выбранному фильтру.','No sessions match this filter.'),'history-empty'));
   for(const item of visible.slice(0,expanded?visible.length:8)){

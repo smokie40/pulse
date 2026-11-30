@@ -63,8 +63,6 @@ const modeCriteria={
 // For guided work use one primary self-review criterion, not a sum of unrelated demands.
 export function primaryReview(e,mode,lang){const i=lang==='ru'?0:1;return modeCriteria[mode]?.[i]??criteria[e.id]?.[i]??'';}
 export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],['burst','morph'].includes(mode)?(e.id==='low-b-sixteenths'?['Атаки на нижней B ровные, без лишнего усилия.','Even low-B attacks without excess force.'][i]:null):criteria[e.id]?.[i]].filter(Boolean).join(' ');}
-// Speed increases belong only to deliberately speed-oriented material.
-const speedExercises=new Set(['sixteenths','gallop','reverse-gallop','bursts','low-b-sixteenths','low-b-gallop']);
 // Technical cues are specific to the selected playing method, not a change of timbre alone.
 export function techniqueCue(e,bank,lang){
  const i=lang==='ru'?0:1,pick=bank==='bass-pick';
@@ -72,19 +70,11 @@ export function techniqueCue(e,bank,lang){
  if(['crossing','octaves','low-b-crossing','low-b-position','adjacent-crossing','gallop-crossing'].includes(e.id))return (pick?['Заранее готовь переход медиатора к следующей струне.','Prepare the pick movement to the next string.']:['Следи за чередованием и опорой большого пальца при переходах.','Control finger alternation and thumb placement during crossings.'])[i];
  return (pick?['Чередуй штрихи медиатора без лишнего напряжения.','Alternate pick strokes without excess tension.']:['Чередуй указательный и средний пальцы.','Alternate index and middle fingers.'])[i];
 }
-export function nextTempo(record,rating){
- const start=record.initialBpm??record.bpm;
- const stable=start===record.bpm&&!record.points?.some(p=>p.bpm!==start);
- const speed=speedExercises.has(record.exercise)&&record.mode==='steady'&&!record.accompaniment;
- const ready=rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&!record.paused&&!record.audioMuted&&record.reference===false;
- return Math.max(30,Math.min(300,start+(rating==='hard'&&(record.lessonVersion??0)<4?-5:ready&&speed?5:0)));
-}
+// Remember the musician's actual tempo; never change it based on a rating.
+export function nextTempo(record){return Math.max(30,Math.min(300,record.bpm??record.initialBpm??60));}
 export function practiceTempo(exercise,mode,strings,technique,accompaniment,history){
- const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&r.technique===technique&&r.accompaniment===accompaniment&&r.reference===false&&!r.paused&&!r.audioMuted&&r.initialBpm===r.bpm&&!r.points?.some(p=>p.bpm!==r.bpm)&&['clean','okay','hard'].includes(r.rating)&&(r.completed===true||r.rating==='hard'));
- if(!prior)return exercise.bpm;
- if(prior.lessonVersion>=3&&prior.rating==='clean'&&!prior.stageEvidence)return prior.bpm;
- if(prior.stageEvidence){const bpm=prior.stageEvidence.bpm;return nextTempo({...prior,initialBpm:bpm,bpm,points:[],seconds:prior.stageEvidence.seconds},prior.rating);}
- return nextTempo(prior,prior.rating);
+ const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&(!technique||r.technique===technique)&&(r.accompaniment??null)===accompaniment&&Number.isInteger(r.bpm)&&r.bpm>=30&&r.bpm<=300);
+ return prior?prior.bpm:exercise.bpm;
 }
 
 

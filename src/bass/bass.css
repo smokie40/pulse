@@ -491,6 +491,5 @@
 /* Curriculum routes have up to eleven distinct checkpoints. Allow compact rows on narrow screens. */
 .bass-route-steps{flex-wrap:wrap;min-width:0}.bass-route-steps i{flex:none}#bassSkillTechnique{margin:8px 0 12px}.bass-skill-progress{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto}.bass-skill-progress .bass-route-steps{max-width:176px}@media(max-width:380px){.bass-skill-progress{gap:8px}.bass-skill-progress .bass-route-steps{max-width:112px}}
 
-/* Optional, contextual feedback. No extra controls on clean or free results. */
+
 #gallopBlockChoice{margin-top:8px;min-height:44px;text-align:left}
-.bass-difficulty{margin-top:16px;display:grid;gap:8px;min-width:0}.bass-difficulty[hidden]{display:none}.bass-difficulty>p{margin:0;color:var(--muted);font-size:13px}.bass-difficulty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bass-difficulty-options button{min-height:44px;white-space:normal;overflow-wrap:anywhere}.bass-difficulty #practicePrerequisite{text-align:left;min-height:44px}

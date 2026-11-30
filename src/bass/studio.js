@@ -3,15 +3,14 @@ import {mixerChannel,bindMixerChannel} from '../studio/mixer-view.js';
 import {modeLabel,noteLabel,gridLabel} from '../studio/music-labels.js';
 import {freeDefaults,freeModeOptions,renderFreeWorkspace} from './free-workspace.js';
 import {freeDrumPart} from './practice-sound.js';
-import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonCriterion,lessonOptions,currentApproach,remainingLessonSeconds,lessonDecision,retryLesson,deferLesson} from './lesson.js';
+import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonCriterion,lessonOptions,currentApproach,remainingLessonSeconds,retryLesson} from './lesson.js';
 import {createBassProgress} from './progress-view.js';
 import {lessonArt,renderLesson,renderSkillProgress} from './lesson-view.js';
 import {drumPartFor,drumPositions} from './practice-sound.js';
 import {routeProgress} from './routes.js';
-import {difficultyOptions,difficultyAction} from './learning-blocks.js';
 import {createBassPreview,supportsPreview} from './sound-preview.js';
 import {bassMaterial} from './material.js';
-import {repeatedNote,supportsMode,reviewCriteria,primaryReview,nextTempo,modeInstruction,practiceTempo,techniqueCue} from './pedagogy.js';
+import {repeatedNote,supportsMode,reviewCriteria,primaryReview,modeInstruction,practiceTempo,techniqueCue} from './pedagogy.js';
 import {mountBassWorkspace} from './workspace-template.js';
 import {rememberInstrument,instrumentUrl,renderInstrument,bindInstrument,setInstrumentDisabled} from '../studio/instrument-nav.js';
 import {createScreenAids} from '../studio/play-controls.js';
@@ -36,7 +35,7 @@ function readHistory(){try{const parsed=JSON.parse(localStorage.getItem(key)||'[
 let strings=readStrings(),history=readHistory(),lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ru',exercise=exercisesFor(strings)[0],session=null,lastResult=null,starting=false,screen='training',lastStep=-2;
 const t=k=>words[lang][k]??translations[lang][k]??translate(lang,k),name=e=>e[lang],hint=e=>e[lang+'Hint'],group=e=>groups[e.group][lang==='ru'?0:1];
 function save(){try{localStorage.setItem(key,JSON.stringify(history));}catch{storageFailed=true;}renderHistory();}
-function editTempo(value){const bpm=setTempo(value);if(guided&&checkpoint?.version>=4)storeLesson({...checkpoint,retryBpm:bpm});return bpm;}
+function editTempo(value){const bpm=setTempo(value);if(guided&&checkpoint?.version>=3)storeLesson({...checkpoint,retryBpm:bpm});return bpm;}
 function setTempo(value){preview?.stop();const parsed=Number(value),bpm=Math.max(30,Math.min(300,Math.round(Number.isFinite(parsed)&&value!==''?parsed:exercise.bpm)));$('bpm').value=bpm;$('bpmRange').value=bpm;$('bpmRange').style.setProperty('--fill',((bpm-30)/270*100)+'%');return bpm;}
 
 let browserNav=null;
@@ -170,7 +169,7 @@ function soundName(v){const ru=['Деревянный блок','Студийн�
 function accompanimentName(value){return ({groove:labels('Грув','Groove'),lock:labels('Бочка с басом','Kick follows bass'),'half-time':labels('Брейкдаун','Half-time breakdown'),'double-kick':labels('Двойная педаль','Double kick')})[value]??labels('Без сопровождения','No backing');}
 function renderSetupMix(){
  const available=supportsPreview(exercise,strings),root=$('setupMix');
- root.innerHTML=mixerChannel('setupClickLevel',labels('Метроном','Metronome'),config.volume)+mixerChannel('setupBassLevel',labels('Бас-гитара','Bass guitar'),config.referenceVolume,{disabled:!available})+mixerChannel('setupDrumLevel',labels('Барабаны','Drums'),config.drumVolume,{disabled:!config.drumEnabled,min:guided&&config.drumEnabled?10:0})+(guided?'<p class="guide-mix-note">'+labels('Басовый образец помогает разучить рисунок. Для отметки чистого самостоятельного исполнения сыграй без него.','The bass guide helps you learn the phrase. Play without it for an independent self-rating.')+'</p>':'');
+ root.innerHTML=mixerChannel('setupClickLevel',labels('Метроном','Metronome'),config.volume)+mixerChannel('setupBassLevel',labels('Бас-гитара','Bass guitar'),config.referenceVolume,{disabled:!available})+mixerChannel('setupDrumLevel',labels('Барабаны','Drums'),config.drumVolume,{disabled:!config.drumEnabled,min:guided&&config.drumEnabled?10:0})+(guided?'<p class="guide-mix-note">'+labels('Басовый образец помогает разучить рисунок.','The bass guide helps you learn the phrase.')+'</p>':'');
  for(const [id,key] of [['setupClickLevel','volume'],['setupBassLevel','referenceVolume'],['setupDrumLevel','drumVolume']])bindMixerChannel($(id),v=>{preview?.stop();config[key]=v;browserNav?.sync();});
 }
 function renderAccompaniment(){
@@ -218,23 +217,17 @@ function renderFree(){saveFreeSettings();renderFreeWorkspace({$,cfg:freeConfig,e
  },onStart:startFree});const e=freeExercise();if(e)renderTab('freePatternScore',e,0,variableMode(freeConfig.mode)?2:e.sub,freeConfig.mode,freeConfig);}
 const bassProgress=createBassProgress({$,getState:()=>({strings,history,lang,storageFailed,bank:config.bassBank}),t,name,accompanimentName,renderSkillProgress});
 function renderHistory(){bassProgress.render();}
-function renderDifficulty(lesson){
- let panel=$('bassDifficulty');if(!panel){panel=document.createElement('section');panel.id='bassDifficulty';panel.className='bass-difficulty';$('recommendation').before(panel);}
- const item=lesson?.items[lesson.index];panel.hidden=!(lesson?.block==='gallop'&&item&&['okay','hard'].includes(lastResult?.rating));panel.replaceChildren();if(panel.hidden)return null;
- const title=document.createElement('p');title.textContent=labels('Что помешало? (необязательно)','What got in the way? (optional)');panel.append(title);
- const choices=document.createElement('div');choices.className='bass-difficulty-options';panel.append(choices);
- for(const option of difficultyOptions(item,lang)){const button=document.createElement('button');button.type='button';button.className='ensemble-option';button.dataset.difficulty=option.id;button.textContent=option.label;button.setAttribute('aria-pressed',String(lastResult.difficulty===option.id));button.onclick=()=>{lastResult.difficulty=lastResult.difficulty===option.id?null:option.id;save();renderResult();};choices.append(button);}
- const action=difficultyAction(item,lastResult.difficulty,lang);
- if(action?.exercise){const button=document.createElement('button');button.type='button';button.id='practicePrerequisite';button.className='text-action';button.textContent=labels('Отработать отдельно: ','Practise separately: ')+name(getExercise(action.exercise,strings));button.onclick=()=>{const tempo=lastResult.initialBpm,bank=lesson.bank;selectExercise(action.exercise);config.bassBank=bank;config.drumEnabled=false;config.referenceVolume=0;if(action.id==='pulse')config.mode='burst';setTempo(action.id==='drums'?tempo:Math.min(tempo,exercise.bpm));renderSetup();};panel.append(button);}
- return action;
-}
-function renderResult(){if(!lastResult)return;const free=lastResult.kind==='free';$('adjustPractice').hidden=free;$('resultEndMetric').hidden=lastResult.initialBpm===lastResult.bpm;$('resultTempoLabel').textContent=labels(lastResult.initialBpm===lastResult.bpm?'Темп':'Начальный темп',lastResult.initialBpm===lastResult.bpm?'Tempo':'Starting tempo');$('results').classList.toggle('free-result',free);$('resultAnalysis').hidden=free;$('recommendation').hidden=free;$('resultAnalysisState').hidden=free;if(free){if($('bassDifficulty'))$('bassDifficulty').hidden=true;$('resultSummary').textContent=[lastResult.exercise?name(getExercise(lastResult.exercise,lastResult.strings)):labels('Своя партия','Own part'),t(lastResult.mode),lastResult.beats+'/'+(lastResult.beats===7?8:4),(['burst','morph'].includes(lastResult.mode)?labels('Переменное деление доли','Changing subdivision'):gridLabel(lastResult.sub,lang,lastResult.beats)),labels('Барабаны: ','Drums: ')+accompanimentName(lastResult.accompaniment),lastResult.reference?labels('С басовым образцом','With bass guide'):''].filter(Boolean).join(' · ');$('resultTime').textContent=formatTime(lastResult.seconds);$('resultStart').textContent=lastResult.initialBpm+' BPM';$('resultEnd').textContent=lastResult.bpm+' BPM';$('retry').textContent=labels('Играть ещё','Play again');$('adjustPractice').textContent=labels('Изменить настройки','Adjust settings');$('back').textContent=labels('К свободной практике','Free practice');$('results').querySelector('h1').textContent=labels('Практика завершена','Practice finished');return;}$('resultSummary').textContent=name(getExercise(lastResult.exercise,lastResult.strings));$('resultTime').textContent=formatTime(lastResult.seconds);$('resultStart').textContent=lastResult.initialBpm+' BPM';$('resultEnd').textContent=lastResult.bpm+' BPM';$('resultAnalysisState').textContent=t('self');const resultExercise=getExercise(lastResult.exercise,lastResult.strings),ensembleCriterion=lessonCriterion({exercise:lastResult.exercise,accompaniment:lastResult.accompaniment},lang);$('selfQuestion').textContent=lastResult.lessonVersion>=4?(['lock','double-kick'].includes(lastResult.accompaniment)||lastResult.exercise==='kick-complement'&&lastResult.accompaniment==='groove'?ensembleCriterion:primaryReview(resultExercise,lastResult.mode??'steady',lang)):[reviewCriteria(resultExercise,lastResult.mode??'steady',lang),ensembleCriterion].filter(Boolean).join(' ');const rating=lastResult.rating;document.querySelectorAll('[data-rating]').forEach(b=>{b.textContent=t(b.dataset.rating);b.setAttribute('aria-pressed',String(b.dataset.rating===rating));});const lesson=checkpoint&&lastResult.lessonId===checkpoint.id&&lastResult.lessonIndex===checkpoint.index?checkpoint:null;
- const next=lesson?advanceLesson(lesson,lastResult):null,decision=lesson?lessonDecision(lesson,lastResult):null,difficulty=renderDifficulty(lesson);
- $('retry').textContent=next?(next.index===next.items.length?labels('Завершить занятие','Finish lesson'):next.index===lesson.index?labels('Следующий подход','Next attempt'):labels('Следующий этап','Next stage')):t('retry');
- const guidance={diagnose:labels('Разбери рисунок с образцом. Если мешает скорость, снизь темп в настройке подхода; если проблема в переходах или глушении, отработай их отдельно.','Review the pattern with the guide. Lower tempo if speed is the issue; isolate crossings or muting if needed.'),slow:labels('Снизь темп на 5 BPM. Расслабь руки, затем повтори подход.','Reduce tempo by 5 BPM. Relax your hands, then repeat.'),repeat:labels('Повтори рисунок в этом темпе, сосредоточься на главном критерии.','Repeat at this tempo, focusing on the main criterion.'),incomplete:labels('Заверши полный подход, прежде чем переходить дальше.','Finish a full attempt before moving on.'),unassisted:labels('Повтори без звучащего басового образца.','Repeat without the audible bass guide.'),stable:labels('Повтори без паузы, выключения клика или изменения темпа.','Repeat without pausing, muting the click or changing tempo.')};
- $('adjustPractice').textContent=lesson?(rating&&!next&&decision!=='mismatch'?labels('Дальше без зачёта','Continue without credit'):labels('Повторить подход','Repeat attempt')):labels('Изменить настройки','Adjust settings');
+function renderResult(){if(!lastResult)return;const free=lastResult.kind==='free';$('adjustPractice').hidden=free;$('resultEndMetric').hidden=lastResult.initialBpm===lastResult.bpm;$('resultTempoLabel').textContent=labels(lastResult.initialBpm===lastResult.bpm?'Темп':'Начальный темп',lastResult.initialBpm===lastResult.bpm?'Tempo':'Starting tempo');$('results').classList.toggle('free-result',free);$('resultAnalysis').hidden=free;$('recommendation').hidden=free;$('resultAnalysisState').hidden=free;if(free){$('resultSummary').textContent=[lastResult.exercise?name(getExercise(lastResult.exercise,lastResult.strings)):labels('Своя партия','Own part'),t(lastResult.mode),lastResult.beats+'/'+(lastResult.beats===7?8:4),(['burst','morph'].includes(lastResult.mode)?labels('Переменное деление доли','Changing subdivision'):gridLabel(lastResult.sub,lang,lastResult.beats)),labels('Барабаны: ','Drums: ')+accompanimentName(lastResult.accompaniment),lastResult.reference?labels('С басовым образцом','With bass guide'):''].filter(Boolean).join(' · ');$('resultTime').textContent=formatTime(lastResult.seconds);$('resultStart').textContent=lastResult.initialBpm+' BPM';$('resultEnd').textContent=lastResult.bpm+' BPM';$('retry').textContent=labels('Играть ещё','Play again');$('adjustPractice').textContent=labels('Изменить настройки','Adjust settings');$('back').textContent=labels('К свободной практике','Free practice');$('results').querySelector('h1').textContent=labels('Практика завершена','Practice finished');return;}$('resultSummary').textContent=name(getExercise(lastResult.exercise,lastResult.strings));$('resultTime').textContent=formatTime(lastResult.seconds);$('resultStart').textContent=lastResult.initialBpm+' BPM';$('resultEnd').textContent=lastResult.bpm+' BPM';$('resultAnalysisState').textContent=t('self');const resultExercise=getExercise(lastResult.exercise,lastResult.strings),ensembleCriterion=lessonCriterion({exercise:lastResult.exercise,accompaniment:lastResult.accompaniment},lang);$('selfQuestion').textContent=lastResult.lessonVersion>=4?(['lock','double-kick'].includes(lastResult.accompaniment)||lastResult.exercise==='kick-complement'&&lastResult.accompaniment==='groove'?ensembleCriterion:primaryReview(resultExercise,lastResult.mode??'steady',lang)):[reviewCriteria(resultExercise,lastResult.mode??'steady',lang),ensembleCriterion].filter(Boolean).join(' ');const rating=lastResult.rating;document.querySelectorAll('[data-rating]').forEach(b=>{b.textContent=t(b.dataset.rating);b.setAttribute('aria-pressed',String(b.dataset.rating===rating));});const lesson=checkpoint&&lastResult.lessonId===checkpoint.id&&lastResult.lessonIndex===checkpoint.index?checkpoint:null;
+ const next=lesson?advanceLesson(lesson,lastResult):null;
+ $('retry').textContent=labels('Повторить','Repeat');
+ $('adjustPractice').hidden=!next;
+ $('adjustPractice').textContent=next?(next.index===next.items.length?labels('Завершить тренировку','Finish training'):next.index===lesson.index?labels('Следующий подход','Next set'):labels('Следующее упражнение','Next exercise')):'';
  $('back').textContent=lesson?labels('К плану занятия','Lesson plan'):labels('Выбрать другое упражнение','Choose another exercise');
- $('recommendation').textContent=rating?(lesson?(next?(next.index===lesson.index?labels('Подход выполнен. Отдохни 20–30 секунд, затем продолжи.','Attempt complete. Rest 20–30 seconds before continuing.'):labels('Этап выполнен. Отдохни перед следующим упражнением.','Stage complete. Rest before the next exercise.')):(difficulty?.advice??guidance[decision]??labels('Повтори этап в удобном темпе.','Repeat at a comfortable tempo.'))):t('recommend')+' '+nextTempo(lastResult,rating)+' BPM. '+t('saved')):'';$('results').querySelector('h1').textContent=t(lastResult.completed?'result':'cancelled');}
+ $('recommendation').hidden=!rating;
+ $('recommendation').textContent=rating?labels('Самооценка сохранена · ','Self-rating saved · ')+lastResult.bpm+' BPM':'';
+ $('results').querySelector('h1').textContent=t(lastResult.completed?'result':'cancelled');
+}
+
 function leaveGuided(){
  if(!guided)return;
  guided=null;
@@ -281,16 +274,14 @@ function loadLessonStage(tempo){
 }
 function nextLesson(){
  const next=advanceLesson(checkpoint,lastResult);
- if(!next){if(checkpoint.version>=3){const reason=checkpoint.block==='gallop'&&lastResult.rating!=='clean'?lastResult.difficulty:null;storeLesson(retryLesson(checkpoint,lastResult));loadLessonStage();if(reason==='pattern'){config.referenceVolume=50;renderSetup();}}else loadLessonStage(lastResult?.rating==='hard'?Math.max(30,lastResult.initialBpm-5):lastResult?.initialBpm);return;}
- if(checkpoint.version>=3&&next.index>checkpoint.index){const result=next.results.at(-1);lastResult.stageEvidence={seconds:result.seconds,bpm:result.bpm,approaches:result.approaches.length,tempos:result.approaches.map(r=>r.bpm),targetSeconds:checkpoint.items[checkpoint.index].seconds};save();}
- continueLesson(next);
+ if(next)continueLesson(next);
 }
 function continueLesson(next){
  if(next.index<next.items.length){storeLesson(next);loadLessonStage();return;}
  // Preserve individual session records; the checkpoint is no longer needed.
  leaveGuided();storeLesson(null);completedLesson=next;draft=restoreDraft(next);show('training');
 }
-function routeText(route){return route.complete?labels('Все этапы пройдены · самооценка','All stages self-rated'):labels('Этап ','Stage ')+(route.index+1)+' / '+route.stages.length;}
+function routeText(route){return route.complete?labels('Все упражнения отработаны','All exercises practised'):labels('Этап ','Stage ')+(route.index+1)+' / '+route.stages.length;}
 const directionDescriptions={
  rhythm:['Устойчивый пульс, ровные деления и игра без клика.','Steady pulse, even subdivisions and playing without the click.'],
  hands:['Чистота нот, глушение струн и координация рук.','Clean notes, string muting and hand coordination.'],
@@ -306,7 +297,7 @@ function renderGoals(){
  $('homeKicker').textContent=checkpoint?labels('Незавершённая тренировка','Unfinished training'):labels('Рекомендуемая тренировка','Recommended training');
  $('homeTitle').textContent=groups[recommended.id][lang==='ru'?0:1];
  $('homeMeta').textContent=checkpoint?labels('Осталось: ','Remaining: ')+formatTime(remainingLessonSeconds(checkpoint)):routeText(recommended)+' · '+labels('до ','up to ')+lessonDraft(recommended.id,strings,history,config.bassBank).minutes+' '+labels('мин','min')+' · '+recommended.bpm+' BPM';
- $('homeDesc').textContent=checkpoint?labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length:hint(pick);$('homeExerciseName').hidden=false;$('homeExerciseName').textContent=name(pick);$('routeProgressNote').textContent=labels('Пройденные этапы отмечаются по самооценке.','Completed stages are based on self-ratings.');
+ $('homeDesc').textContent=checkpoint?labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length:hint(pick);$('homeExerciseName').hidden=false;$('homeExerciseName').textContent=name(pick);$('routeProgressNote').textContent=labels('Отмечены завершённые упражнения.','Completed exercises are marked.');
  $('welcomeStart').textContent=checkpoint?labels('Продолжить тренировку','Continue training'):labels('Посмотреть план','View plan');
  $('welcomeStart').onclick=()=>checkpoint?loadLessonStage():openRoute(recommended.id);
  $('homeViewPlan').hidden=!checkpoint;$('homeViewPlan').textContent=labels('Посмотреть план','View plan');$('homeViewPlan').onclick=()=>openRoute(recommended.id);
@@ -321,7 +312,7 @@ function renderGoals(){
   const arrow=document.createElement('span');arrow.className='choice-arrow';arrow.textContent='›';copy.append(title,caption);arrow.setAttribute('aria-hidden','true');
   const progress=document.createElement('span');progress.className='bass-route-progress';const meter=document.createElement('span');meter.className='bass-route-steps';meter.setAttribute('aria-hidden','true');
   for(let i=0;i<route.stages.length;i++){const mark=document.createElement('i');mark.classList.toggle('done',route.done[i]);mark.classList.toggle('current',i===route.index&&!route.complete);meter.append(mark);}
-  const graphic=document.createElement('span');graphic.className='route-notation';graphic.innerHTML=lessonArt(e,strings,route.next.mode,route.next.accompaniment);const status=document.createElement('small');status.className='bass-route-caption';status.textContent=labels('Пройдено: ','Completed: ')+route.passed+' / '+route.stages.length;progress.append(meter,status);button.append(copy,graphic,progress,arrow);button.onclick=()=>openRoute(id);root.append(button);
+  const graphic=document.createElement('span');graphic.className='route-notation';graphic.innerHTML=lessonArt(e,strings,route.next.mode,route.next.accompaniment);const status=document.createElement('small');status.className='bass-route-caption';status.textContent=labels('Отработано: ','Practised: ')+route.passed+' / '+route.stages.length;progress.append(meter,status);button.append(copy,graphic,progress,arrow);button.onclick=()=>openRoute(id);root.append(button);
  }
  if(screen==='training')browserNav?.sync();
 }
@@ -365,8 +356,11 @@ async function togglePause(){if(!session||starting||pauseBusy)return;pauseBusy=t
 $('pause').onclick=togglePause;$('fullscreenPlay').onclick=()=>aids.toggleFullscreen();$('restartPlay').onclick=()=>{if(!session||starting||pauseBusy)return;const isFree=session.kind==='free';clock.stop();aids.stop();session=null;void (isFree?startFree():start());};
 document.addEventListener('keydown',e=>{if(!session||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!$('overlay').hidden||['INPUT','SELECT','BUTTON','TEXTAREA'].includes(document.activeElement?.tagName))return;const f={Space:togglePause,KeyR:()=>$('restartPlay').click(),KeyF:()=>aids.toggleFullscreen()}[e.code];if(f){e.preventDefault();void f();}});
 for(const id of ['ru','en'])$(id).onclick=()=>{stopBackingPreview();lang=id;renderLanguage();if(session){renderLiveContext();$('liveHint').textContent=session.kind==='free'?'':hint(exercise);}};
-document.querySelectorAll('[data-rating]').forEach(b=>b.onclick=()=>{if(!lastResult||lastResult.kind==='free')return;lastResult.rating=b.dataset.rating;if(lastResult.rating==='clean')delete lastResult.difficulty;save();renderResult();});
-$('retry').onclick=()=>{if(checkpoint&&lastResult?.lessonId===checkpoint.id){nextLesson();return;}if(lastResult?.kind==='free'){void startFree();return;}if(lastResult)setTempo(nextTempo(lastResult,lastResult.rating));show('setup');};$('back').onclick=()=>{if(lastResult?.kind==='free'){show('free');return;}if(checkpoint&&lastResult?.lessonId===checkpoint.id){draft=restoreDraft(checkpoint);show('training');}else openCatalog(catalogGroup);};$('adjustPractice').onclick=()=>{if(lastResult?.kind==='free'){show('free');return;}if(checkpoint&&lastResult?.lessonId===checkpoint.id){const next=deferLesson(checkpoint,lastResult);if(next){dialog(labels('Отложить упражнение?','Defer exercise?'),'<p>'+labels('Результат сохранится в истории. Этап не будет засчитан; к нему можно вернуться позже.','The result stays in history. This stage will not be credited; return to it later.')+'</p><button class="option" id="confirmDefer">'+labels('Продолжить без зачёта','Continue without credit')+'</button><button class="option" id="cancelDefer">'+labels('Остаться','Stay')+'</button>');$('confirmDefer').onclick=()=>{closeDialog();continueLesson(next);};$('cancelDefer').onclick=closeDialog;}else if(checkpoint.version>=3){storeLesson(retryLesson(checkpoint,lastResult));loadLessonStage();}else loadLessonStage(lastResult.rating==='hard'?Math.max(30,lastResult.initialBpm-5):lastResult.initialBpm);}else show('setup');};
+document.querySelectorAll('[data-rating]').forEach(b=>b.onclick=()=>{if(!lastResult||lastResult.kind==='free')return;lastResult.rating=b.dataset.rating;save();renderResult();});
+$('retry').onclick=()=>{if(checkpoint&&lastResult?.lessonId===checkpoint.id&&lastResult.lessonIndex===checkpoint.index){if(checkpoint.version>=3){storeLesson(retryLesson(checkpoint,lastResult));loadLessonStage();}else loadLessonStage(lastResult.bpm);return;}if(lastResult?.kind==='free'){void startFree();return;}if(lastResult)setTempo(lastResult.bpm);show('setup');};
+$('back').onclick=()=>{if(lastResult?.kind==='free'){show('free');return;}if(checkpoint&&lastResult?.lessonId===checkpoint.id){draft=restoreDraft(checkpoint);show('training');}else openCatalog(catalogGroup);};
+$('adjustPractice').onclick=()=>{if(checkpoint&&lastResult?.lessonId===checkpoint.id)nextLesson();};
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session){if(starting)$('stop').click();else if(!clock.paused&&!pauseBusy)void togglePause();}});window.addEventListener('pagehide',()=>clock.stop());
 function renderPreviewButton(){
  const b=$('previewBass'),active=previewState==='loading'||previewState==='playing';

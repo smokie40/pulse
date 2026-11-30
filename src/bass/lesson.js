@@ -2,7 +2,7 @@ import {routeStages,routeProgress} from './routes.js';
 import {getExercise,groups,exercisesFor,transferExercises} from './catalog.js';
 import {practiceTempo} from './pedagogy.js';
 import {learningTask} from './curriculum.js';
-import {gallopItems,blockRetryTempo,difficultyAction} from './learning-blocks.js';
+import {gallopItems} from './learning-blocks.js';
 export const lessonLengths=[5,10,15,20];
 export const techniques=['bass-finger','bass-pick'];
 export function lessonOptions(route,strings,version=4){
@@ -18,7 +18,7 @@ export function splitApproaches(seconds){
 export function currentApproach(plan){
  const item=plan?.items[plan.index];if(!item)return null;
  const index=plan.approachIndex??0;
- const compared=plan.version>=4&&item.compare?plan.results.find(r=>r.stage===item.compare&&!r.deferred):null;
+ const compared=plan.version>=4&&item.compare?plan.results.find(r=>r.stage===item.compare&&!r.deferred&&r.seconds>0):null;
  return {index,count:item.approaches?.length??1,seconds:item.approaches?.[index]??item.seconds,bpm:plan.retryBpm??compared?.approaches?.at(-1)?.bpm??item.bpm};
 }
 export function remainingLessonSeconds(plan){
@@ -84,46 +84,35 @@ export function restoreLesson(raw,strings){
  if(!raw||![1,2,3,4].includes(raw.version)||raw.strings!==strings||!Object.hasOwn(groups,raw.route)||typeof raw.id!=='string'||!Array.isArray(raw.results))return null;
  try{
   const expected=makeLesson(raw);
-  if(!Array.isArray(raw.items)||JSON.stringify(raw.items)!==JSON.stringify(expected.items)||!Number.isInteger(raw.index)||raw.index<0||raw.index>=expected.items.length||raw.results.length!==raw.index||raw.results.some((r,i)=>r.stage!==expected.items[i].id||!['clean','okay','hard'].includes(r.rating)))return null;
-  if(raw.version>=3){const item=raw.items[raw.index];if(!Number.isInteger(raw.approachIndex)||raw.approachIndex<0||raw.approachIndex>=item.approaches.length||!Array.isArray(raw.approachResults)||raw.approachResults.length!==raw.approachIndex||raw.approachResults.some((r,i)=>r.stage!==item.id||r.rating!=='clean'||r.seconds!==item.approaches[i]||!Number.isInteger(r.bpm)||r.bpm<30||r.bpm>300)||raw.retryBpm!==null&&(!Number.isInteger(raw.retryBpm)||raw.retryBpm<30||raw.retryBpm>300))return null;}
+  if(!Array.isArray(raw.items)||JSON.stringify(raw.items)!==JSON.stringify(expected.items)||!Number.isInteger(raw.index)||raw.index<0||raw.index>=expected.items.length||raw.results.length!==raw.index||raw.results.some((r,i)=>r.stage!==expected.items[i].id||![null,'clean','okay','hard'].includes(r.rating)))return null;
+  if(raw.version>=3){const item=raw.items[raw.index];if(!Number.isInteger(raw.approachIndex)||raw.approachIndex<0||raw.approachIndex>=item.approaches.length||!Array.isArray(raw.approachResults)||raw.approachResults.length!==raw.approachIndex||raw.approachResults.some((r,i)=>r.stage!==item.id||![null,'clean','okay','hard'].includes(r.rating)||!Number.isFinite(r.seconds)||r.seconds<0||r.seconds>item.approaches[i]||!Number.isInteger(r.bpm)||r.bpm<30||r.bpm>300)||raw.retryBpm!==null&&(!Number.isInteger(raw.retryBpm)||raw.retryBpm<30||raw.retryBpm>300))return null;}
   return raw;
  }catch{return null;}
 }
-export function lessonDecision(plan,record){
+// The user chooses whether to repeat or continue. A rating is an optional
+// history annotation, never permission to navigate the plan.
+function matchesAttempt(plan,record){
  const item=plan?.items[plan.index],approach=currentApproach(plan);
- if(!item||!record||record.lessonId!==plan.id||record.lessonIndex!==plan.index||plan.version>=3&&(record.lessonApproach!==approach.index||record.strings!==plan.strings||record.technique!==plan.bank)||record.exercise!==item.exercise||record.mode!==item.mode||record.accompaniment!==item.accompaniment)return 'mismatch';
- if(!['clean','okay','hard'].includes(record.rating))return 'unrated';
- if(record.rating==='hard')return plan.version>=4?'diagnose':'slow';
- if(!record.completed||record.seconds<approach.seconds)return 'incomplete';
- if(record.rating!=='clean')return 'repeat';
- if(record.reference!==false)return 'unassisted';
- if(record.paused||record.audioMuted||record.initialBpm!==record.bpm||!Number.isFinite(record.bpm)||record.bpm<30||record.bpm>300||record.points?.some(p=>p.bpm!==record.bpm))return 'stable';
- return 'advance';
+ return !!(item&&record&&record.lessonId===plan.id&&record.lessonIndex===plan.index&&record.exercise===item.exercise&&record.mode===item.mode&&record.accompaniment===item.accompaniment&&(plan.version<3||record.lessonApproach===approach.index&&record.strings===plan.strings&&record.technique===plan.bank));
+}
+function actualTempo(record,fallback){
+ return Number.isInteger(record?.bpm)&&record.bpm>=30&&record.bpm<=300?record.bpm:fallback;
 }
 export function retryLesson(plan,record){
- if(!plan||plan.version<3||lessonDecision(plan,record)==='mismatch')return plan;
- const bpm=Number.isInteger(record.initialBpm)?record.initialBpm:currentApproach(plan).bpm;
- const reason=plan.block==='gallop'&&record.rating!=='clean'?difficultyAction(plan.items[plan.index],record.difficulty,'en')?.id:null;
- return {...plan,retryBpm:plan.block==='gallop'?blockRetryTempo(bpm,reason):Math.max(30,Math.min(300,bpm-(plan.version<4&&record.rating==='hard'?5:0)))};
+ if(!matchesAttempt(plan,record)||plan.version<3)return plan;
+ return {...plan,retryBpm:actualTempo(record,currentApproach(plan).bpm)};
 }
 export function advanceLesson(plan,record){
- if(lessonDecision(plan,record)!=='advance')return null;
+ if(!matchesAttempt(plan,record))return null;
  const item=plan.items[plan.index],approach=currentApproach(plan);
- const result={stage:item.id,rating:'clean',seconds:approach.seconds,bpm:record.bpm};
+ const result={stage:item.id,rating:['clean','okay','hard'].includes(record.rating)?record.rating:null,seconds:Math.min(approach.seconds,Math.max(0,Number(record.seconds)||0)),bpm:actualTempo(record,approach.bpm)};
  if(plan.version>=3){
   const attempts=[...plan.approachResults,result];
-  if(approach.index+1<approach.count)return {...plan,approachIndex:approach.index+1,approachResults:attempts,retryBpm:record.bpm};
-  const summary={stage:item.id,rating:'clean',seconds:item.seconds,bpm:Math.min(...attempts.map(r=>r.bpm)),approaches:attempts};
+  if(approach.index+1<approach.count)return {...plan,approachIndex:approach.index+1,approachResults:attempts,retryBpm:result.bpm};
+  const summary={stage:item.id,rating:result.rating,seconds:attempts.reduce((n,r)=>n+r.seconds,0),bpm:result.bpm,approaches:attempts};
   return {...plan,index:plan.index+1,results:[...plan.results,summary],approachIndex:0,approachResults:[],retryBpm:null};
  }
  return {...plan,index:plan.index+1,results:[...plan.results,result]};
-}
-// Deliberate navigation is not evidence of successful execution.
-export function deferLesson(plan,record){
- if(!plan||!['clean','okay','hard'].includes(record?.rating)||lessonDecision(plan,record)==='mismatch'||lessonDecision(plan,record)==='advance')return null;
- const item=plan.items[plan.index],attempts=plan.approachResults??[];
- const result={stage:item.id,rating:record.rating,seconds:attempts.reduce((sum,r)=>sum+r.seconds,0)+Math.min(currentApproach(plan).seconds,Math.max(0,record.seconds)),bpm:record.bpm,deferred:true};
- return {...plan,index:plan.index+1,results:[...plan.results,result],...(plan.version>=3?{approachIndex:0,approachResults:[],retryBpm:null}:{})};
 }
 export function lessonDraft(route,strings,history,bank='bass-pick'){
  const progress=routeProgress(route,strings,history,{bank});
