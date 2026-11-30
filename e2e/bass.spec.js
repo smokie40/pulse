@@ -37,7 +37,7 @@ test('live tempo, pause and history without microphone',async({page})=>{
  await expect(page.locator('#pause')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#liveTimer')).not.toHaveText('1:00',{timeout:10000});
  await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
- await page.locator('[data-rating="clean"]').click();await expect(page.locator('#recommendation')).toContainText('240 BPM');
+ await page.locator('[data-rating="clean"]').click();await expect(page.locator('#recommendation')).toContainText('241 BPM');await page.locator('#retry').click();await expect(page.locator('#bpm')).toHaveValue('241');
  await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('Чисто и уверенно');
 });
 test('five strings and instrument preference persist',async({page})=>{

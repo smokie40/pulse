@@ -13,7 +13,3 @@ export const gallopBlock=Object.freeze([
 export function blockStages(strings){
  return gallopBlock.map(s=>({...s,bpm:getExercise(s.exercise,strings).bpm,seconds:learningTask(s.exercise).approachSeconds}));
 }
-export function gallopItems(strings,bpm,minutes){
- const count=minutes===10?2:1;
- return blockStages(strings).map(s=>({...s,bpm,seconds:s.seconds*count,approaches:Array(count).fill(s.seconds)}));
-}

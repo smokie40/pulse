@@ -128,7 +128,7 @@ function renderSetup(){
  setup.classList.toggle('guided-setup',!!guided);if(guided)parameters.append(strip);else actions.prepend(strip);
  for(const [id,ru,en] of [['setupTempoLabel','Темп','Tempo'],['setupModeLabel','Режим','Mode'],['setupDurationLabel','Длительность','Duration'],['setupCountLabel','Отсчёт и клик','Count-in and click']]){$(id).hidden=!guided;$(id).textContent=labels(ru,en);}
  $('setup').querySelector('.pattern-nav').hidden=!!guided;
- $('stagePrep').hidden=!guided;$('stagePrep').textContent=guided?groups[guided.id][lang==='ru'?0:1]+' · '+labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length+(currentApproach(checkpoint).count>1?' · '+labels('Подход ','Attempt ')+(currentApproach(checkpoint).index+1)+' / '+currentApproach(checkpoint).count:''):'';
+ $('stagePrep').hidden=!guided;$('stagePrep').textContent=guided?(checkpoint.block==='gallop'?labels('Галоп','Gallop'):groups[guided.id][lang==='ru'?0:1])+' · '+labels('Упражнение ','Exercise ')+(checkpoint.index+1)+' / '+checkpoint.items.length+(currentApproach(checkpoint).count>1?' · '+labels('Подход ','Attempt ')+(currentApproach(checkpoint).index+1)+' / '+currentApproach(checkpoint).count:''):'';
  $('stageCue').hidden=!guided;$('stageCue').textContent=guided?[hint(exercise)+(lessonCriterion(checkpoint.items[checkpoint.index],lang)?' '+lessonCriterion(checkpoint.items[checkpoint.index],lang):''),techniqueCue(exercise,config.bassBank,lang)].join(' '):'';
  $('exerciseTitle').textContent=name(exercise);
  $('setupCount').disabled=!!guided;
@@ -283,7 +283,7 @@ function continueLesson(next){
  // Preserve individual session records; the checkpoint is no longer needed.
  leaveGuided();storeLesson(null);completedLesson=next;draft=restoreDraft(next);show('training');
 }
-function routeText(route){return route.complete?labels('Все упражнения отработаны','All exercises practised'):labels('Этап ','Stage ')+(route.index+1)+' / '+route.stages.length;}
+function routeText(route){return route.complete?labels('Все упражнения отработаны','All exercises practised'):labels('Упражнение ','Exercise ')+(route.index+1)+' / '+route.stages.length;}
 const directionDescriptions={
  rhythm:['Устойчивый пульс, ровные деления и игра без клика.','Steady pulse, even subdivisions and playing without the click.'],
  hands:['Чистота нот, глушение струн и координация рук.','Clean notes, string muting and hand coordination.'],
@@ -299,7 +299,7 @@ function renderGoals(){
  $('homeKicker').textContent=checkpoint?labels('Незавершённая тренировка','Unfinished training'):labels('Рекомендуемая тренировка','Recommended training');
  $('homeTitle').textContent=groups[recommended.id][lang==='ru'?0:1];
  $('homeMeta').textContent=checkpoint?labels('Осталось: ','Remaining: ')+formatTime(remainingLessonSeconds(checkpoint)):routeText(recommended)+' · '+labels('до ','up to ')+lessonDraft(recommended.id,strings,history,config.bassBank).minutes+' '+labels('мин','min')+' · '+recommended.bpm+' BPM';
- $('homeDesc').textContent=checkpoint?labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length:hint(pick);$('homeExerciseName').hidden=false;$('homeExerciseName').textContent=name(pick);$('routeProgressNote').textContent=labels('Отмечены завершённые упражнения.','Completed exercises are marked.');
+ $('homeDesc').textContent=checkpoint?labels('Упражнение ','Exercise ')+(checkpoint.index+1)+' / '+checkpoint.items.length:hint(pick);$('homeExerciseName').hidden=false;$('homeExerciseName').textContent=name(pick);$('routeProgressNote').textContent=labels('Отмечены завершённые упражнения.','Completed exercises are marked.');
  $('welcomeStart').textContent=checkpoint?labels('Продолжить тренировку','Continue training'):labels('Посмотреть план','View plan');
  $('welcomeStart').onclick=()=>checkpoint?loadLessonStage():openRoute(recommended.id);
  $('homeViewPlan').hidden=!checkpoint;$('homeViewPlan').textContent=labels('Посмотреть план','View plan');$('homeViewPlan').onclick=()=>openRoute(recommended.id);

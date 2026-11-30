@@ -2,14 +2,14 @@ import {routeStages,routeProgress} from './routes.js';
 import {getExercise,groups,exercisesFor,transferExercises} from './catalog.js';
 import {practiceTempo} from './pedagogy.js';
 import {learningTask} from './curriculum.js';
-import {gallopItems} from './learning-blocks.js';
+import {blockStages} from './learning-blocks.js';
 export const lessonLengths=[5,10,15,20];
 export const techniques=['bass-finger','bass-pick'];
 export function lessonOptions(route,strings,version=4){
  const base=routeStages(route,strings,version),ids=new Set(base.map(s=>s.exercise));
  return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)&&(version>=3||!transferExercises.some(t=>t.id===e.id))).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:version>=4?learningTask(e.id).approachSeconds:60,bpm:e.bpm,accompaniment:version<3?(route==='groove'?'groove':route==='metal'?'double-kick':null):['pedal-riff','low-b-riff','gallop-riff'].includes(e.id)?'double-kick':['root-fifth-octave','octaves','groove-qa','kick-complement','root-motion'].includes(e.id)?'groove':null}))];
 }
-// Planned duration counts active playing; rest and unsuccessful retries are extra.
+// Legacy v3 plans split their scheduled playing time into shorter attempts.
 export function splitApproaches(seconds){
  const sets=[];let left=seconds;
  while(left>75){const n=left-60<30?45:60;sets.push(n);left-=n;}
@@ -29,8 +29,13 @@ export function makeLesson({route,strings,minutes=10,focus=0,bpm,bank='bass-pick
  if(![1,2,3,4].includes(version)||!lessonLengths.includes(minutes)||!techniques.includes(bank)||!Number.isInteger(focus)||focus<0||focus>=stages.length||!Number.isInteger(bpm)||bpm<30||bpm>300)throw new RangeError('Invalid lesson');
  // Start at the chosen skill, then work forward. The final stage can be repeated as a focused lesson.
  const chosen=stages[focus];
- if(block!==undefined){if(version!==4||block!=='gallop'||route!=='metal'||![5,10].includes(minutes)||chosen.exercise!=='gallop')throw new RangeError('Invalid block');const items=gallopItems(strings,bpm,minutes);return {route,strings,minutes,focus,bpm,bank,version,block,id:globalThis.crypto?.randomUUID?.()??String(Date.now()),items,index:0,results:[],stageTempos:Object.fromEntries(items.map(s=>[s.id,s.bpm])),approachIndex:0,approachResults:[],retryBpm:null};}
- if(version===4)return buildCurriculumLesson({route,strings,minutes,focus,bpm,bank,stageTempos},stages,base,history);
+ if(block!==undefined&&(version!==4||block!=='gallop'||route!=='metal'||![5,10].includes(minutes)||chosen.exercise!=='gallop'))throw new RangeError('Invalid block');
+ if(version===4)return buildCurriculumLesson({route,strings,minutes,focus,bpm,bank,stageTempos,...(block?{block}:{})},stages,base,history);
+ return legacyLesson({route,strings,minutes,focus,bpm,bank,version,stageTempos},stages,base,history);
+}
+// Kept solely to reconstruct stored v1–v3 checkpoints.
+function legacyLesson({route,strings,minutes,focus,bpm,bank,version,stageTempos},stages,base,history){
+ const chosen=stages[focus];
  const selected=focus<base.length?base.slice(focus):version===3||getExercise(chosen.exercise,strings).beats===7?[chosen]:[chosen,base.at(-1)].filter((s,i,a)=>i===0||s.exercise!==a[0].exercise);
  const weights=selected.reduce((n,s)=>n+s.seconds,0);
  // Allocate quarter-minute units by largest remainder. Retain the original
@@ -54,8 +59,8 @@ export function makeLesson({route,strings,minutes=10,focus=0,bpm,bank='bass-pick
 function buildCurriculumLesson(draft,stages,base,history){
  const {route,strings,minutes,focus,bpm,bank,stageTempos}=draft;
  const chosen=stages[focus],available=exercisesFor(strings),ids=new Set(available.map(e=>e.id));
- const candidates=focus<base.length?base.slice(focus):[chosen];
- if(focus>=base.length){
+ const candidates=draft.block?blockStages(strings):focus<base.length?base.slice(focus):[chosen];
+ if(!draft.block&&focus>=base.length){
   let next=learningTask(chosen.exercise)?.transfer;
   while(next&&ids.has(next)&&candidates.length<3&&!candidates.some(s=>s.exercise===next)){
    const e=getExercise(next,strings),existing=base.find(s=>s.exercise===next&&s.mode==='steady');
@@ -68,13 +73,13 @@ function buildCurriculumLesson(draft,stages,base,history){
  for(const [i,s] of candidates.entries()){
   const target=learningTask(s.exercise).approachSeconds;
   if(target>budget)break;
-  const tempo=i===0?bpm:stageTempos?.[s.id]??(s.compare&&tempos[s.compare]!==undefined?tempos[s.compare]:practiceTempo(getExercise(s.exercise,strings),s.mode,strings,bank,s.accompaniment,history));
+  const tempo=i===0||draft.block?bpm:stageTempos?.[s.id]??(s.compare&&tempos[s.compare]!==undefined?tempos[s.compare]:practiceTempo(getExercise(s.exercise,strings),s.mode,strings,bank,s.accompaniment,history));
   if(!Number.isInteger(tempo)||tempo<30||tempo>300)throw new RangeError('Invalid stage tempo');
   tempos[s.id]=tempo;items.push({...s,bpm:tempo,seconds:target,approaches:[target]});budget-=target;
  }
  // Longer sessions reinforce the sequence, but no isolated task is stretched
  // indefinitely just to fill the chosen budget.
- for(const item of items){const target=item.approaches[0];if(target<=budget){item.approaches.push(target);item.seconds+=target;budget-=target;}}
+ for(const item of items){const target=item.approaches[0];if((!draft.block||minutes===10)&&target<=budget){item.approaches.push(target);item.seconds+=target;budget-=target;}}
  return {...draft,version:4,id:globalThis.crypto?.randomUUID?.()??String(Date.now()),items,index:0,results:[],stageTempos:tempos,approachIndex:0,approachResults:[],retryBpm:null};
 }
 export function restoreLesson(raw,strings){

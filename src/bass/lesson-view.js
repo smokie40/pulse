@@ -36,10 +36,12 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
  let blockChoice=$('gallopBlockChoice');if(!blockChoice){blockChoice=document.createElement('button');blockChoice.id='gallopBlockChoice';blockChoice.type='button';blockChoice.className='text-action';$('focusDesc').after(blockChoice);}
  blockChoice.hidden=locked||draft.route!=='metal';blockChoice.textContent=plan.block==='gallop'?l('К общему маршруту металла','Back to metal route'):l('Тренировка галопа','Gallop practice');blockChoice.onclick=()=>onChange('block',plan.block==='gallop'?null:'gallop');
  if(plan.block==='gallop'&&!locked)$('focusDesc').textContent=l('От ритмического рисунка до риффа под двойную педаль.','From the rhythmic pattern to a riff over double kick.');
- $('planLengthLabel').textContent=plan.block==='gallop'?l('Объём','Volume'):plan.version>=4?l('До','Up to'):l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
+ $('planLengthLabel').textContent=plan.block==='gallop'?l('Подходы','Sets'):l('Время игры','Playing time');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
  $('planLength').setAttribute('aria-label',l('Продолжительность тренировки','Training duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));
- $('planLength').innerHTML=plan.block==='gallop'?[5,10].map(n=>'<option value="'+n+'">'+(n===5?l('Основной','Core'):l('Два подхода','Two sets'))+'</option>').join(''):lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');
- $('planLength').value=String(plan.minutes);$('planLength').disabled=locked;$('planLength').onchange=event=>onChange('minutes',Number(event.target.value));
+ const choices=(plan.block?[5,10]:lessonLengths).map(n=>{const preview=makeLesson({...draft,minutes:n},history),seconds=preview.items.reduce((sum,s)=>sum+s.seconds,0);return {n,seconds,key:preview.items.map(s=>s.id+':'+s.seconds).join('|')};});
+ const distinct=choices.filter((choice,i)=>choices.findIndex(x=>x.key===choice.key)===i||choice.n===plan.minutes).filter((choice,i,all)=>all.findIndex(x=>x.key===choice.key&&x.n===plan.minutes)>=0?choice.n===plan.minutes:all.findIndex(x=>x.key===choice.key)===i);
+ $('planLength').innerHTML=distinct.map(({n,seconds})=>'<option value="'+n+'">'+(plan.block?(n===5?l('Основной','Core'):l('Два подхода','Two sets'))+' · ':'')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'</option>').join('');
+ $('planLength').value=String(plan.minutes);$('planLength').disabled=locked||distinct.length===1;$('planLength').onchange=event=>onChange('minutes',Number(event.target.value));
  const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(plan.block==='gallop'&&s.id==='gallop-riff-solo'?' · '+l('без барабанов','no drums'):plan.block==='gallop'&&s.id==='gallop-riff'?' · '+l('с барабанами','with drums'):'')+(s.mode==='ghost'?' · '+l('без клика','silent bars'):s.mode==='burst'?' · '+l('смена деления','subdivision changes'):s.accompaniment==='lock'?' · '+l('с бочкой','kick lock'):'');
  $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
  $('planPattern').textContent=focusLabel(stages[draft.focus]);
@@ -58,7 +60,7 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
  }).join('');
  $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить тренировку','Continue training'):l('Начать тренировку','Start training');$('beginPlan').onclick=onStart;
  const active=plan.items.reduce((n,s)=>n+s.seconds,0),time=Math.floor(active/60)+':'+String(active%60).padStart(2,'0');
- $('planBasis').textContent=done?l('Занятие завершено. Результаты в истории.','Practice finished. Results saved in history.'):l('Активная игра: ','Active playing: ')+time+'. '+l('Отдых отдельно.','Rest is separate.');
+ $('planBasis').textContent=done?l('Занятие завершено. Результаты в истории.','Practice finished. Results saved in history.'):l('Активная игра: ','Active playing: ')+time+'. '+l('Отдых отдельно.','Rest is separate.')+(plan.items.some(s=>s.compare)?' '+l('Связанные рисунки сохраняют выбранный темп.','Related patterns keep the chosen tempo.'):'');
  $('chooseDirection').hidden=true;
  $('cancelPlan').hidden=!locked||done;$('cancelPlan').textContent=l('Завершить план','End lesson');$('cancelPlan').onclick=onCancel;
 }

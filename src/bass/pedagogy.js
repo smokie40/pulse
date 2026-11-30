@@ -47,7 +47,7 @@ const criteria={
  'note-length':['Первые две ноты длинные, последние две короткие; паузы без звука.','First two notes long, final two short; silent rests.'],
  offbeats:['Атаки только на «и», основной пульс не смещался.','Attacks only on offbeats; underlying pulse unchanged.'],
  'tied-syncopation':['Удержания через долю без повторной атаки.','Notes held across beats without reattacking.'],
- 'root-fifth-octave':['Все три высоты чистые; переходы не меняют громкость и пульс.','All three pitches clear; crossings preserve volume and pulse.'],
+ 'root-fifth-octave':['Тоника, квинта и октава различимы; переходы не нарушают пульс.','Root, fifth and octave are distinct; crossings preserve the pulse.'],
  'minor-pentatonic':['Правильные ноты, ровный ритм, чистые переходы.','Correct notes, even rhythm, clean crossings.'],
  'groove-qa':['Второй такт не ускорялся, первая доля цикла точна.','Second bar did not rush; loop returned precisely to beat one.'],
  'pedal-riff':['Педальная E чистая; паузы и переходы точны.','Clear pedal E, accurate rests and crossings.'],
