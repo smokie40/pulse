@@ -1,6 +1,6 @@
 /* RC9 — shared open musical surface. Boundaries are rules, not containers. */
 :root{
- --choice-rule:#35383b;
+ --choice-rule:var(--tone-35383b);
  --choice-pad:20px;
  --choice-art:88px;
  --choice-title:18px;
@@ -22,7 +22,7 @@
 #training #skillPath .choice-tile::after,#library #exerciseLibrary .choice-tile::after{
  content:"";position:absolute;right:0;top:12px;bottom:12px;width:1px;background:var(--choice-rule);pointer-events:none;
 }
-#training #skillPath .choice-tile:hover,#library #exerciseLibrary .choice-tile:hover{background:#191b1d}
+#training #skillPath .choice-tile:hover,#library #exerciseLibrary .choice-tile:hover{background:var(--tone-191b1d)}
 #training #skillPath .choice-tile:focus-visible,#library #exerciseLibrary .choice-tile:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;z-index:1}
 #training #skillPath .choice-tile .glyph,#library #exerciseLibrary .choice-tile .glyph{
  display:block;width:100%;height:var(--choice-art);max-width:none;min-width:0;align-self:stretch;justify-self:auto;margin:0;
@@ -35,11 +35,11 @@
  padding:0;margin:0;white-space:normal;overflow-wrap:break-word;
 }
 #training #skillPath .choice-caption,#library #exerciseLibrary .choice-caption{
- display:block;font-size:var(--choice-caption);line-height:1.4;font-weight:400;color:#b4b6b8;
+ display:block;font-size:var(--choice-caption);line-height:1.4;font-weight:400;color:var(--tone-b4b6b8);
  margin-top:4px;white-space:normal;overflow-wrap:break-word;
 }
 #training #skillPath .choice-arrow,#library #exerciseLibrary .choice-arrow{
- display:block;position:absolute;top:0;right:0;bottom:auto;font-size:21px;font-weight:400;line-height:1.05;color:#a4a7aa;
+ display:block;position:absolute;top:0;right:0;bottom:auto;font-size:21px;font-weight:400;line-height:1.05;color:var(--tone-a4a7aa);
 }
 #training #skillPath .choice-tile:hover .choice-arrow,#library #exerciseLibrary .choice-tile:hover .choice-arrow{color:var(--accent)}
 #training #skillPath .home-skill-status{margin-top:0}
@@ -102,7 +102,7 @@
 #setup .drum-free-mode-grid{gap:10px}
 #setup .drum-free-mode-grid>.free-mode{border:0;border-bottom:1px solid var(--choice-rule);border-radius:0;background:transparent}
 #setup .drum-free-mode-grid>.free-mode[aria-pressed=true]{border-bottom-color:var(--accent);background:#ff78400d;color:var(--accent)}
-#setup .drum-free-mode-grid>.free-mode[aria-pressed=false]:hover{background:#191b1d;color:var(--ink)}
+#setup .drum-free-mode-grid>.free-mode[aria-pressed=false]:hover{background:var(--tone-191b1d);color:var(--ink)}
 @media(min-width:651px){#free .free-modes>.free-mode:nth-child(3n)::after{display:none}}
 @media(max-width:650px){#free .free-modes>.free-mode:nth-child(2n)::after{display:none}}
 @media(min-width:761px){#free .free-backing:not(:has([data-free-backing=lock]))>.free-backing-choice:nth-child(3n)::after,#free .free-backing:has([data-free-backing=lock])>.free-backing-choice:nth-child(4n)::after{display:none}}

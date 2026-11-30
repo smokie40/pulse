@@ -1,0 +1,277 @@
+/* Shared palette. Legacy tone aliases retain the exact existing dark colors; light values are assigned by surface, line, ink and status roles. */
+:root{
+ --accent-fill:#ff7840;--on-accent:#1a140f;
+ --tone-131416:#131416;
+ --tone-17191b:#17191b;
+ --tone-15171a:#15171a;
+ --tone-191b1e:#191b1e;
+ --tone-191b1d:#191b1d;
+ --tone-191b1f:#191b1f;
+ --tone-181a1d:#181a1d;
+ --tone-1b1d20:#1b1d20;
+ --tone-1d1f21:#1d1f21;
+ --tone-222428:#222428;
+ --tone-212429:#212429;
+ --tone-232528:#232528;
+ --tone-232529:#232529;
+ --tone-23262a:#23262a;
+ --tone-242629:#242629;
+ --tone-25272b:#25272b;
+ --tone-27292b:#27292b;
+ --tone-282b2f:#282b2f;
+ --tone-2c2f34:#2c2f34;
+ --tone-292b2f:#292b2f;
+ --tone-303237:#303237;
+ --tone-303236:#303236;
+ --tone-34363a:#34363a;
+ --tone-343639:#343639;
+ --tone-35373a:#35373a;
+ --tone-35383b:#35383b;
+ --tone-37393c:#37393c;
+ --tone-383a3d:#383a3d;
+ --tone-383b3f:#383b3f;
+ --tone-383b40:#383b40;
+ --tone-393b3d:#393b3d;
+ --tone-3b3e41:#3b3e41;
+ --tone-3b3e42:#3b3e42;
+ --tone-3c3f43:#3c3f43;
+ --tone-414347:#414347;
+ --tone-424448:#424448;
+ --tone-42454a:#42454a;
+ --tone-42403e:#42403e;
+ --tone-44474b:#44474b;
+ --tone-44484d:#44484d;
+ --tone-45484b:#45484b;
+ --tone-484b4f:#484b4f;
+ --tone-515458:#515458;
+ --tone-53565b:#53565b;
+ --tone-535650:#535650;
+ --tone-55585d:#55585d;
+ --tone-55595d:#55595d;
+ --tone-5d6064:#5d6064;
+ --tone-62666a:#62666a;
+ --tone-686b70:#686b70;
+ --tone-71757a:#71757a;
+ --tone-72757a:#72757a;
+ --tone-77797d:#77797d;
+ --tone-7a7c7f:#7a7c7f;
+ --tone-85888c:#85888c;
+ --tone-919398:#919398;
+ --tone-919399:#919399;
+ --tone-929397:#929397;
+ --tone-929497:#929497;
+ --tone-939599:#939599;
+ --tone-97999b:#97999b;
+ --tone-a1a5a9:#a1a5a9;
+ --tone-a4a7aa:#a4a7aa;
+ --tone-a8a9aa:#a8a9aa;
+ --tone-aaa:#aaa;
+ --tone-aaaeb1:#aaaeb1;
+ --tone-b0b0b0:#b0b0b0;
+ --tone-b4b5b7:#b4b5b7;
+ --tone-b4b6b8:#b4b6b8;
+ --tone-b7babe:#b7babe;
+ --tone-b8b9bb:#b8b9bb;
+ --tone-bfc1c4:#bfc1c4;
+ --tone-c4c5c7:#c4c5c7;
+ --tone-c5c7ca:#c5c7ca;
+ --tone-c6c9cb:#c6c9cb;
+ --tone-c9c9c7:#c9c9c7;
+ --tone-d7d9da:#d7d9da;
+ --tone-eeedea:#eeedea;
+ --tone-eee:#eee;
+ --tone-f3f0e9:#f3f0e9;
+ --tone-2b211d:#2b211d;
+ --tone-211c19:#211c19;
+ --tone-201c19:#201c19;
+ --tone-1f1b19:#1f1b19;
+ --tone-201b18:#201b18;
+ --tone-35251e:#35251e;
+ --tone-38241d:#38241d;
+ --tone-69422e:#69422e;
+ --tone-604332:#604332;
+ --tone-a7502d:#a7502d;
+ --tone-a65332:#a65332;
+ --tone-293b31:#293b31;
+ --tone-8bd5aa:#8bd5aa;
+ --tone-a8d3b2:#a8d3b2;
+ --tone-ff9869:#ff9869;
+ --tone-ff9b75:#ff9b75;
+ --tone-ff8b59:#ff8b59;
+ --tone-ff8c59:#ff8c59;
+ --tone-ffffff08:#ffffff08;
+ --tone-919498:#919498;
+}
+:root[data-theme=light]{
+ color-scheme:light;--bg:#faf9f6;--panel:#fff;--panel2:#f4f4f0;--ink:#24282b;--muted:#50575b;--quiet:#646b6e;--line:#d5d7d5;--accent:#b53d16;--accent-fill:#ff7840;--on-accent:#1a140f;
+ --tone-131416:#faf9f6;
+ --tone-17191b:#faf9f6;
+ --tone-15171a:#faf9f6;
+ --tone-191b1e:#ffffff;
+ --tone-191b1d:#ffffff;
+ --tone-191b1f:#ffffff;
+ --tone-181a1d:#ffffff;
+ --tone-1b1d20:#efefeb;
+ --tone-1d1f21:#efefeb;
+ --tone-222428:#efefeb;
+ --tone-212429:#efefeb;
+ --tone-232528:#efefeb;
+ --tone-232529:#efefeb;
+ --tone-23262a:#efefeb;
+ --tone-242629:#efefeb;
+ --tone-25272b:#efefeb;
+ --tone-27292b:#efefeb;
+ --tone-282b2f:#efefeb;
+ --tone-2c2f34:#e5e5e1;
+ --tone-292b2f:#e5e5e1;
+ --tone-303237:#e5e5e1;
+ --tone-303236:#e5e5e1;
+ --tone-34363a:#d3d5d3;
+ --tone-343639:#d3d5d3;
+ --tone-35373a:#d3d5d3;
+ --tone-35383b:#d3d5d3;
+ --tone-37393c:#d3d5d3;
+ --tone-383a3d:#d3d5d3;
+ --tone-383b3f:#d3d5d3;
+ --tone-383b40:#d3d5d3;
+ --tone-393b3d:#d3d5d3;
+ --tone-3b3e41:#d3d5d3;
+ --tone-3b3e42:#d3d5d3;
+ --tone-3c3f43:#d3d5d3;
+ --tone-414347:#d3d5d3;
+ --tone-424448:#d3d5d3;
+ --tone-42454a:#d3d5d3;
+ --tone-42403e:#d3d5d3;
+ --tone-44474b:#b5b9b9;
+ --tone-44484d:#b5b9b9;
+ --tone-45484b:#b5b9b9;
+ --tone-484b4f:#b5b9b9;
+ --tone-515458:#b5b9b9;
+ --tone-53565b:#b5b9b9;
+ --tone-535650:#b5b9b9;
+ --tone-55585d:#b5b9b9;
+ --tone-55595d:#b5b9b9;
+ --tone-5d6064:#687074;
+ --tone-62666a:#687074;
+ --tone-686b70:#687074;
+ --tone-71757a:#687074;
+ --tone-72757a:#687074;
+ --tone-77797d:#687074;
+ --tone-7a7c7f:#687074;
+ --tone-85888c:#62686c;
+ --tone-919398:#62686c;
+ --tone-919399:#62686c;
+ --tone-929397:#62686c;
+ --tone-929497:#62686c;
+ --tone-939599:#62686c;
+ --tone-97999b:#62686c;
+ --tone-a1a5a9:#62686c;
+ --tone-a4a7aa:#62686c;
+ --tone-a8a9aa:#62686c;
+ --tone-aaa:#62686c;
+ --tone-aaaeb1:#62686c;
+ --tone-b0b0b0:#41484c;
+ --tone-b4b5b7:#41484c;
+ --tone-b4b6b8:#41484c;
+ --tone-b7babe:#41484c;
+ --tone-b8b9bb:#41484c;
+ --tone-bfc1c4:#41484c;
+ --tone-c4c5c7:#41484c;
+ --tone-c5c7ca:#41484c;
+ --tone-c6c9cb:#41484c;
+ --tone-c9c9c7:#41484c;
+ --tone-d7d9da:#24282b;
+ --tone-eeedea:#24282b;
+ --tone-eee:#24282b;
+ --tone-f3f0e9:#24282b;
+ --tone-2b211d:#fbe9df;
+ --tone-211c19:#fbe9df;
+ --tone-201c19:#fbe9df;
+ --tone-1f1b19:#fbe9df;
+ --tone-201b18:#fbe9df;
+ --tone-35251e:#fbe9df;
+ --tone-38241d:#fbe9df;
+ --tone-69422e:#e5b6a0;
+ --tone-604332:#e5b6a0;
+ --tone-a7502d:#e5b6a0;
+ --tone-a65332:#e5b6a0;
+ --tone-293b31:#e0f0e6;
+ --tone-8bd5aa:#237045;
+ --tone-a8d3b2:#237045;
+ --tone-ff9869:#b53d16;
+ --tone-ff9b75:#b53d16;
+ --tone-ff8b59:#ff9a6d;
+ --tone-ff8c59:#ff9a6d;
+ --tone-ffffff08:#00000009;
+ --tone-919498:#62686c;
+}
+:root[data-theme=light] svg :where([fill="#72757a"]){fill:var(--tone-72757a)}
+:root[data-theme=light] svg :where([stroke="#72757a"]){stroke:var(--tone-72757a)}
+:root[data-theme=light] svg :where([fill="#383b3f"]){fill:var(--tone-383b3f)}
+:root[data-theme=light] svg :where([stroke="#383b3f"]){stroke:var(--tone-383b3f)}
+:root[data-theme=light] svg :where([fill="#34363a"]){fill:var(--tone-34363a)}
+:root[data-theme=light] svg :where([stroke="#34363a"]){stroke:var(--tone-34363a)}
+:root[data-theme=light] svg :where([fill="#a8a9aa"]){fill:var(--tone-a8a9aa)}
+:root[data-theme=light] svg :where([stroke="#a8a9aa"]){stroke:var(--tone-a8a9aa)}
+:root[data-theme=light] svg :where([fill="#414347"]){fill:var(--tone-414347)}
+:root[data-theme=light] svg :where([stroke="#414347"]){stroke:var(--tone-414347)}
+:root[data-theme=light] svg :where([fill="#d7d9da"]){fill:var(--tone-d7d9da)}
+:root[data-theme=light] svg :where([stroke="#d7d9da"]){stroke:var(--tone-d7d9da)}
+:root[data-theme=light] svg :where([fill="#929397"]){fill:var(--tone-929397)}
+:root[data-theme=light] svg :where([stroke="#929397"]){stroke:var(--tone-929397)}
+:root[data-theme=light] svg :where([fill="#292b2f"]){fill:var(--tone-292b2f)}
+:root[data-theme=light] svg :where([stroke="#292b2f"]){stroke:var(--tone-292b2f)}
+:root[data-theme=light] svg :where([fill="#85888c"]){fill:var(--tone-85888c)}
+:root[data-theme=light] svg :where([stroke="#85888c"]){stroke:var(--tone-85888c)}
+:root[data-theme=light] svg :where([fill="#eeedea"]){fill:var(--tone-eeedea)}
+:root[data-theme=light] svg :where([stroke="#eeedea"]){stroke:var(--tone-eeedea)}
+:root[data-theme=light] svg :where([fill="#35251e"]){fill:var(--tone-35251e)}
+:root[data-theme=light] svg :where([stroke="#35251e"]){stroke:var(--tone-35251e)}
+:root[data-theme=light] svg :where([fill="#c9c9c7"]){fill:var(--tone-c9c9c7)}
+:root[data-theme=light] svg :where([stroke="#c9c9c7"]){stroke:var(--tone-c9c9c7)}
+:root[data-theme=light] svg :where([fill="#77797d"]){fill:var(--tone-77797d)}
+:root[data-theme=light] svg :where([stroke="#77797d"]){stroke:var(--tone-77797d)}
+:root[data-theme=light] svg :where([fill="#b0b0b0"]){fill:var(--tone-b0b0b0)}
+:root[data-theme=light] svg :where([stroke="#b0b0b0"]){stroke:var(--tone-b0b0b0)}
+:root[data-theme=light] svg :where([fill="#515458"]){fill:var(--tone-515458)}
+:root[data-theme=light] svg :where([stroke="#515458"]){stroke:var(--tone-515458)}
+:root[data-theme=light] svg :where([fill="#b7babe"]){fill:var(--tone-b7babe)}
+:root[data-theme=light] svg :where([stroke="#b7babe"]){stroke:var(--tone-b7babe)}
+:root[data-theme=light] svg :where([fill="#919498"]){fill:var(--tone-919498)}
+:root[data-theme=light] svg :where([stroke="#919498"]){stroke:var(--tone-919498)}
+:root[data-theme=light] svg :where([fill="#343639"]){fill:var(--tone-343639)}
+:root[data-theme=light] svg :where([stroke="#343639"]){stroke:var(--tone-343639)}
+:root[data-theme=light] svg :where([fill="#919399"]){fill:var(--tone-919399)}
+:root[data-theme=light] svg :where([stroke="#919399"]){stroke:var(--tone-919399)}
+:root[data-theme=light] svg :where([fill="#929497"]){fill:var(--tone-929497)}
+:root[data-theme=light] svg :where([stroke="#929497"]){stroke:var(--tone-929497)}
+:root[data-theme=light] svg :where([fill="#393b3d"]){fill:var(--tone-393b3d)}
+:root[data-theme=light] svg :where([stroke="#393b3d"]){stroke:var(--tone-393b3d)}
+:root[data-theme=light] svg :where([fill="#a1a5a9"]){fill:var(--tone-a1a5a9)}
+:root[data-theme=light] svg :where([stroke="#a1a5a9"]){stroke:var(--tone-a1a5a9)}
+:root[data-theme=light] svg :where([fill="#686b70"]){fill:var(--tone-686b70)}
+:root[data-theme=light] svg :where([stroke="#686b70"]){stroke:var(--tone-686b70)}
+:root[data-theme=light] svg :where([fill="#3b3e41"]){fill:var(--tone-3b3e41)}
+:root[data-theme=light] svg :where([stroke="#3b3e41"]){stroke:var(--tone-3b3e41)}
+:root[data-theme=light] svg :where([fill="#383b40"]){fill:var(--tone-383b40)}
+:root[data-theme=light] svg :where([stroke="#383b40"]){stroke:var(--tone-383b40)}
+:root[data-theme=light] svg :where([fill="#c6c9cb"]){fill:var(--tone-c6c9cb)}
+:root[data-theme=light] svg :where([stroke="#c6c9cb"]){stroke:var(--tone-c6c9cb)}
+:root[data-theme=light] svg :where([fill="#8bd5aa"]){fill:var(--tone-8bd5aa)}
+:root[data-theme=light] svg :where([stroke="#8bd5aa"]){stroke:var(--tone-8bd5aa)}
+:root[data-theme=light] svg :where([fill="#f3f0e9"]){fill:var(--tone-f3f0e9)}
+:root[data-theme=light] svg :where([stroke="#f3f0e9"]){stroke:var(--tone-f3f0e9)}
+:root[data-theme=light] svg :where([fill="#ff7840"]){fill:var(--accent)}
+:root[data-theme=light] svg :where([stroke="#ff7840"]){stroke:var(--accent)}
+/* The brand's orange path is unchanged; white brand paths become ink. */
+:root[data-theme=light] .repett-logo path[fill="#ff7840"]{fill:var(--accent-fill)}
+.theme-settings{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.theme-settings legend{padding:0;margin-bottom:10px;font-size:13px;color:var(--muted);font-weight:650}
+.theme-settings{border:0;border-bottom:1px solid var(--line);min-width:0}
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme-options button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:13px}
+.theme-options button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--tone-2b211d)}
+.theme-options svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:root[data-theme=light] #progress .tempo-observation[aria-pressed=true]{background:#00000009}
+:root[data-theme=light] .hit-track i[style*="#c6c9cb"]{background:var(--tone-c6c9cb)!important}
+:root[data-theme=light] .hit-track i[style*="#686b70"]{background:var(--tone-686b70)!important}
