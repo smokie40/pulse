@@ -15,5 +15,8 @@
     "vite": "^6.1.0",
     "vitest": "^3.0.5",
     "@playwright/test": "1.51.1"
+  },
+  "overrides": {
+    "rollup": "4.69.0"
   }
 }
