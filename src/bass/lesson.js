@@ -2,6 +2,7 @@ import {routeStages,routeProgress} from './routes.js';
 import {getExercise,groups,exercisesFor,transferExercises} from './catalog.js';
 import {practiceTempo} from './pedagogy.js';
 import {learningTask} from './curriculum.js';
+import {gallopItems,blockRetryTempo,difficultyAction} from './learning-blocks.js';
 export const lessonLengths=[5,10,15,20];
 export const techniques=['bass-finger','bass-pick'];
 export function lessonOptions(route,strings,version=4){
@@ -23,11 +24,12 @@ export function currentApproach(plan){
 export function remainingLessonSeconds(plan){
  return plan.items.slice(plan.index).reduce((n,s)=>n+s.seconds,0)-(plan.items[plan.index]?.approaches??[]).slice(0,plan.approachIndex??0).reduce((n,s)=>n+s,0);
 }
-export function makeLesson({route,strings,minutes=10,focus=0,bpm,bank='bass-pick',version=4,stageTempos},history=[]){
+export function makeLesson({route,strings,minutes=10,focus=0,bpm,bank='bass-pick',version=4,stageTempos,block},history=[]){
  const stages=lessonOptions(route,strings,version),base=routeStages(route,strings,version);
  if(![1,2,3,4].includes(version)||!lessonLengths.includes(minutes)||!techniques.includes(bank)||!Number.isInteger(focus)||focus<0||focus>=stages.length||!Number.isInteger(bpm)||bpm<30||bpm>300)throw new RangeError('Invalid lesson');
  // Start at the chosen skill, then work forward. The final stage can be repeated as a focused lesson.
  const chosen=stages[focus];
+ if(block!==undefined){if(version!==4||block!=='gallop'||route!=='metal'||![5,10].includes(minutes)||chosen.exercise!=='gallop')throw new RangeError('Invalid block');const items=gallopItems(strings,bpm,minutes);return {route,strings,minutes,focus,bpm,bank,version,block,id:globalThis.crypto?.randomUUID?.()??String(Date.now()),items,index:0,results:[],stageTempos:Object.fromEntries(items.map(s=>[s.id,s.bpm])),approachIndex:0,approachResults:[],retryBpm:null};}
  if(version===4)return buildCurriculumLesson({route,strings,minutes,focus,bpm,bank,stageTempos},stages,base,history);
  const selected=focus<base.length?base.slice(focus):version===3||getExercise(chosen.exercise,strings).beats===7?[chosen]:[chosen,base.at(-1)].filter((s,i,a)=>i===0||s.exercise!==a[0].exercise);
  const weights=selected.reduce((n,s)=>n+s.seconds,0);
@@ -101,7 +103,8 @@ export function lessonDecision(plan,record){
 export function retryLesson(plan,record){
  if(!plan||plan.version<3||lessonDecision(plan,record)==='mismatch')return plan;
  const bpm=Number.isInteger(record.initialBpm)?record.initialBpm:currentApproach(plan).bpm;
- return {...plan,retryBpm:Math.max(30,Math.min(300,bpm-(plan.version<4&&record.rating==='hard'?5:0)))};
+ const reason=plan.block==='gallop'&&record.rating!=='clean'?difficultyAction(plan.items[plan.index],record.difficulty,'en')?.id:null;
+ return {...plan,retryBpm:plan.block==='gallop'?blockRetryTempo(bpm,reason):Math.max(30,Math.min(300,bpm-(plan.version<4&&record.rating==='hard'?5:0)))};
 }
 export function advanceLesson(plan,record){
  if(lessonDecision(plan,record)!=='advance')return null;

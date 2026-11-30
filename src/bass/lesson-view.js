@@ -31,16 +31,19 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings,checkpoint?.version??draft.version??4),plan=checkpoint??makeLesson(draft,history),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
  $('planBack').textContent=l('← К направлениям','← Directions');$('planBack').onclick=onBack;
- $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
+ $('focusTitle').textContent=plan.block==='gallop'?l('Галоп','Gallop'):groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
- $('planLengthLabel').textContent=plan.version>=4?l('До','Up to'):l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
+ let blockChoice=$('gallopBlockChoice');if(!blockChoice){blockChoice=document.createElement('button');blockChoice.id='gallopBlockChoice';blockChoice.type='button';blockChoice.className='text-action';$('focusDesc').after(blockChoice);}
+ blockChoice.hidden=locked||draft.route!=='metal';blockChoice.textContent=plan.block==='gallop'?l('К общему маршруту металла','Back to metal route'):l('Учебный блок: галоп','Learning block: gallop');blockChoice.onclick=()=>onChange('block',plan.block==='gallop'?null:'gallop');
+ if(plan.block==='gallop'&&!locked)$('focusDesc').textContent=l('От ритмического рисунка до риффа под двойную педаль.','From the rhythmic pattern to a riff over double kick.');
+ $('planLengthLabel').textContent=plan.block==='gallop'?l('Объём','Volume'):plan.version>=4?l('До','Up to'):l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
  $('planLength').setAttribute('aria-label',l('Продолжительность тренировки','Training duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));
- $('planLength').innerHTML=lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');
+ $('planLength').innerHTML=plan.block==='gallop'?[5,10].map(n=>'<option value="'+n+'">'+(n===5?l('Основной','Core'):l('Два подхода','Two sets'))+'</option>').join(''):lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');
  $('planLength').value=String(plan.minutes);$('planLength').disabled=locked;$('planLength').onchange=event=>onChange('minutes',Number(event.target.value));
- const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):s.mode==='burst'?' · '+l('смена деления','subdivision changes'):s.accompaniment==='lock'?' · '+l('с бочкой','kick lock'):'');
+ const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(plan.block==='gallop'&&s.id==='gallop-riff-solo'?' · '+l('без барабанов','no drums'):plan.block==='gallop'&&s.id==='gallop-riff'?' · '+l('с барабанами','with drums'):'')+(s.mode==='ghost'?' · '+l('без клика','silent bars'):s.mode==='burst'?' · '+l('смена деления','subdivision changes'):s.accompaniment==='lock'?' · '+l('с бочкой','kick lock'):'');
  $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
  $('planPattern').textContent=focusLabel(stages[draft.focus]);
- $('planPattern').disabled=locked;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
+ $('planPattern').disabled=locked||!!plan.block;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
  $('planSub').previousElementSibling.textContent=l('Техника','Technique');
  $('planSub').textContent=(draft.bank==='bass-finger'?l('Пальцы','Fingers'):l('Медиатор','Pick'));
  $('planSub').disabled=locked;$('planSub').onclick=()=>onChange('bank',techniques.map((v,i)=>({value:v,label:i?l('Медиатор','Pick'):l('Пальцы','Fingers')})));
