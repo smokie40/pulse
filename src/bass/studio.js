@@ -113,7 +113,7 @@ function renderTab(id,view=exercise,bar=0,sub=view.sub,mode=config.mode,settings
  cell(grid,'','count');slots.forEach((_,i)=>cell(grid,i%sub===0?String(Math.floor(i/sub)%view.beats+1):sub===4?['','e','&','a'][i%4]:sub===3?['','tri','let'][i%3]:sub===6?['','2','3','4','5','6'][i%6]:'&','count',i));
  for(let string=strings-1;string>=0;string--){cell(grid,tunings[strings][string],'string');slots.forEach((slot,i)=>cell(grid,slot.kind==='attack'&&slot.event.string===string?String(slot.event.fret):null,'cell',i));}
  cell(grid,'','count');slots.forEach((slot,i)=>cell(grid,slot.kind==='hold'?'—':slot.kind==='rest'?'×':'','rest',i));
- if(mode==='accent'){cell(grid,'','count');slots.forEach((slot,i)=>cell(grid,slot.kind==='attack'&&slot.event.accent?'>':'','accent-mark',i));}
+ if(mode==='accent'||slots.some(slot=>slot.kind==='attack'&&slot.event.accent)){cell(grid,'','count');slots.forEach((slot,i)=>cell(grid,slot.kind==='attack'&&slot.event.accent?'>':'','accent-mark',i));}
  if(id!=='homeArt'&&(settings.accompanimentEnabled??settings.drumEnabled??settings.drumVolume>0)){
   appendDrumRows(grid,drumPartFor(view,strings,mode,bar,sub,settings.accompaniment),sub,slots.length);
  }
@@ -136,7 +136,7 @@ function renderSetup(){
  for(const id of ['patternBtn','prevPattern','nextPattern','durationBtn'])$(id).disabled=!!guided;
  preview?.stop();$('previewBass').hidden=!supportsPreview(exercise,strings);renderPreviewButton();
  $('exerciseTitle').textContent=name(exercise);$('exerciseHint').hidden=!!guided;$('exerciseHint').textContent=hint(exercise);$('patternText').textContent=name(exercise);$('meter').textContent=(exercise.beats===7?'7/8':'4/4')+(exercise.notes.length>exercise.beats*exercise.sub?' × '+exercise.notes.length/(exercise.beats*exercise.sub):'');
- $('strokeCount').textContent=noteLabel(variableMode(config.mode)?2:exercise.sub,lang,exercise.beats)+(exercise.beats===7?labels(' · пульс — восьмая',' · eighth-note pulse'):'');$('setupLegend').textContent=t('legend')+' '+tunings[strings].join(' ')+(config.mode==='accent'?labels(' · > — сильная атака',' · > — stronger attack'):'');
+ $('strokeCount').textContent=noteLabel(variableMode(config.mode)?2:exercise.sub,lang,exercise.beats)+(exercise.beats===7?labels(' · пульс — восьмая',' · eighth-note pulse'):'');$('setupLegend').textContent=t('legend')+' '+tunings[strings].join(' ')+(config.mode==='accent'||exercise.accents?.length?labels(' · > — сильная атака',' · > — stronger attack'):'');
  $('stageBack').hidden=false;$('stageBack').textContent=guided?labels('← К плану','← Lesson plan'):labels('← К упражнениям','← Exercises');$('durationText').textContent=durationText();$('setupClick').disabled=!!guided;$('setupClick').textContent=labels('Клик · ','Click · ')+(config.subClick?labels('по сетке','on grid'):labels('доли','beats'));$('setupCount').textContent=t('countIn')+' · '+config.countIn;
  $('setupModeSettings').hidden=!!guided||!['ghost','ladder'].includes(config.mode);$('setupModeSettings').textContent=labels('Настроить режим','Mode settings');
  $('choices').replaceChildren();$('choices').hidden=!!guided||!oneNote(exercise)||variableMode(config.mode);$('modePreview').hidden=config.mode==='steady';$('modeHint').textContent=variableMode(config.mode)?t(config.mode+'Hint'):config.mode==='steady'?'':modeInstruction(config.mode,lang);
@@ -145,7 +145,7 @@ function renderSetup(){
  renderTab('setupTab',exercise,0,variableMode(config.mode)?2:exercise.sub);if(screen==='setup')browserNav?.sync();
 }
 let catalogGroup='rhythm';
-function selectExercise(id){leaveGuided();exercise=getExercise(id,strings);config.mode='steady';config.drumEnabled=['pedal-riff','low-b-riff','gallop-riff','kick-complement','root-motion'].includes(id);config.accompaniment=['pedal-riff','low-b-riff','gallop-riff'].includes(id)?'double-kick':'groove';config.referenceVolume=0;config.seconds=60;setTempo(practiceTempo(exercise,config.mode,strings,config.bassBank,config.drumEnabled?config.accompaniment:null,history));renderSetup();show('setup');}
+function selectExercise(id){leaveGuided();exercise=getExercise(id,strings);config.mode='steady';const backing=exercise.backing??(['pedal-riff','low-b-riff','gallop-riff'].includes(id)?'double-kick':['kick-complement','root-motion'].includes(id)?'groove':null);config.drumEnabled=!!backing;config.accompaniment=backing??'groove';config.referenceVolume=0;config.seconds=60;setTempo(practiceTempo(exercise,config.mode,strings,config.bassBank,config.drumEnabled?config.accompaniment:null,history));renderSetup();show('setup');}
 function renderCatalog(){
  const root=$('exerciseLibrary');root.className='bass-exercise-catalog';root.replaceChildren();
  $('library').querySelector('h1').textContent=labels('Упражнения','Exercises');

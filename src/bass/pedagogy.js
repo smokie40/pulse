@@ -15,6 +15,12 @@ export function preferredPattern(list,mode,current){
 }
 export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===movingAccent(bar,e.sub)?[i]:[]):[];}
 const criteria={
+ "chord-tones-am":["В каждом такте прозвучали основной тон, нужная терция, квинта и октава.","Each bar contained the root, correct third, fifth and octave."],
+ "chord-bass-line":["Последняя восьмая каждого такта связана со следующим основным тоном, первая доля не запаздывает.","The final eighth leads into the next root without delaying its downbeat."],
+ "accented-groove":["Отмеченные атаки выделяются, остальные остаются тише, пульс не меняется.","Marked attacks stand out, other notes stay softer, and the pulse is unchanged."],
+ "half-time-pocket":["В первом такте атаки совпали с бочкой; во втором дополнительные ноты сохранили свои места.","Bar one matched the kick; added notes in bar two retained their own timing."],
+ "metal-accent-riff":["Акценты слышны как 3+3+2, основной пульс остаётся в 4/4.","Accents form 3+3+2 while the underlying pulse stays in 4/4."],
+ "position-phrase-em":["Смена позиции перед B и возврат к началу не нарушили восьмые.","The shift before B and the loop return preserved even eighths."],
  'adjacent-crossing':['Восьмые ровные; при переходе слышна только указанная струна.','Even eighths; only the intended string sounds at a crossing.'],
  'rhythm-transfer':['Пульс не менялся при смене восьмых на шестнадцатые и при переходах между струнами.','The beat stayed constant through changes of subdivision and string.'],
  'gallop-pitches':['Каждая смена лада пришлась на долю; пропорция галопа сохранилась.','Each fret change landed on the beat; gallop proportions stayed intact.'],
