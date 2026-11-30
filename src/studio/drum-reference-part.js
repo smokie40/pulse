@@ -1,9 +1,11 @@
 import {barSpec,rudiments} from '../training';
+import {ensembleTask,ensembleScore} from '../music/ensemble-tasks.js';
 import {compileDrumGrid} from '../music/score';
 
 // The existing drum workspace trains sticking on one surface (snare).
 // R/L labels specify the player's hands, not different instrument pitches.
 export function drumReferencePart(cfg,bar,sub){
+ if(cfg.ensembleTask)return ensembleScore(cfg.ensembleTask).drums;
  const meter={numerator:cfg.beats,denominator:4,tempoUnit:4};
  const accent=cfg.mode==='accent'?barSpec(cfg,bar).accent:-1;
  return compileDrumGrid(meter,sub,1,Array.from({length:cfg.beats*sub},(_,slot)=>({
@@ -11,6 +13,7 @@ export function drumReferencePart(cfg,bar,sub){
  })));
 }
 export function referenceConfig(cfg){
+ if(cfg.ensembleTask){if(!ensembleTask(cfg.ensembleTask)||cfg.beats!==4||cfg.sub!==4||cfg.mode!=='steady')return null;const bars=ensembleScore(cfg.ensembleTask).drums.bars;return {...cfg,countIn:0,minutes:bars*4/cfg.bpm,volume:0,clickSub:false};}
  if(!rudiments.some(r=>r.id===cfg.rudiment)||cfg.mode==='adaptive')return null;
  const mode=['accent','burst','morph'].includes(cfg.mode)?cfg.mode:'steady';
  const sub=barSpec({...cfg,mode},0).sub;
