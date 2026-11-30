@@ -19,7 +19,7 @@
 .home-mic-line{font-size:13px;gap:14px;margin-top:12px}
 .home-mic-line button,.home-secondary button{font-size:13px;min-height:32px}
 .home-recommend{padding:19px 0;border-block:1px solid var(--line)}
-.home-copy{grid-template-columns:minmax(0,1fr) minmax(220px,280px);column-gap:32px;row-gap:5px}
+.home-copy{row-gap:5px}
 .home-copy h2{font-size:clamp(24px,3vw,34px);line-height:1.18}
 .home-copy .kicker,.home-copy #homeDesc{font-size:13px}
 .home-copy .home-meta{font-size:15px}

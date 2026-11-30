@@ -13,12 +13,12 @@ test('free practice opens directly without a prescribed exercise or skill assess
  await page.locator('[data-free-param=countIn]').click();await page.locator('[data-free-value="0"]').click();
  await page.locator('#freeStart').click();
  await expect(page.locator('#playing')).toBeVisible();
- await expect(page.locator('#liveSig')).toHaveText('3/4');await expect(page.locator('#liveTitle')).toHaveText('Свободная практика');await expect(page.locator('#liveNoteValue')).toHaveText('Сетка: Восьмые');await expect(page.locator('#beatLights')).toBeHidden();
+ await expect(page.locator('#liveSig')).toHaveText('3/4');await expect(page.locator('#liveTitle')).toHaveText('Свободная практика');await expect(page.locator('#liveNoteValue')).toHaveText('Деление доли: Восьмые');await expect(page.locator('#beatLights')).toBeHidden();
  await expect(page.locator('#liveTab .free-live-grid .pulse-dot')).toHaveCount(6);
  await expect(page.locator('#liveTab .bass-tab')).toHaveCount(0);
  await expect.poll(async()=>Number((await page.locator('#liveTimer').textContent()).split(':')[1])).toBeGreaterThanOrEqual(2);
  await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
- await expect(page.locator('#resultAnalysis')).toBeHidden();await expect(page.locator('#resultSummary')).toContainText('Сетка: Восьмые');
+ await expect(page.locator('#resultAnalysis')).toBeHidden();await expect(page.locator('#resultSummary')).toContainText('Деление доли: Восьмые');
  const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse.bass.history.v1'))[0]);
  expect(record.kind).toBe('free');expect(record.exercise).toBeNull();expect(record.rating).toBeNull();expect(record.beats).toBe(3);
  await page.locator('#back').click();await expect(page.locator('#free')).toBeVisible();
@@ -169,4 +169,20 @@ test('free pulse and all drum voices share the same timing columns',async({page}
  await expect(page.locator('#liveTab .drum-mark.active')).toHaveCount(3);
  const aligned=await page.locator('#liveTab .free-live-grid').evaluate(grid=>Array.from(grid.querySelectorAll('.pulse-dot')).every(dot=>Array.from(grid.querySelectorAll('.drum-mark[data-free-step="'+dot.dataset.freeStep+'"]')).every(mark=>Math.abs(dot.getBoundingClientRect().x+dot.getBoundingClientRect().width/2-mark.getBoundingClientRect().x-mark.getBoundingClientRect().width/2)<1)));
  expect(aligned).toBe(true);await page.locator('#stop').click();
+});
+
+test('zero accompaniment level remains distinct from off across toggle and reload',async({page})=>{
+ await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
+ await page.locator('[data-free-backing=groove]').click();
+ const slider=page.locator('#freeDrumLevel'),toggle=page.locator('#freeBackingOff');
+ await slider.fill('0');
+ await expect(toggle).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-free-backing=groove]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#freePreview')).toBeDisabled();
+ await expect(slider).toBeEnabled();
+ await toggle.click();await expect(slider).toBeDisabled();await expect(slider).toHaveValue('0');
+ await toggle.click();await expect(slider).toBeEnabled();await expect(slider).toHaveValue('0');
+ await page.reload();await page.locator('#libraryBtn').click();
+ await expect(toggle).toHaveAttribute('aria-pressed','true');await expect(slider).toHaveValue('0');
+ await slider.fill('38');await expect(page.locator('#freePreview')).toBeEnabled();
 });

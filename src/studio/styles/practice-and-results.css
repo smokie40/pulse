@@ -19,9 +19,8 @@
 #setup .sub-choice span{font-size:11px}
 #setup .mode-preview{margin:12px auto 0;max-width:100%}
 #setup .mode-preview .glyph{height:64px;max-width:280px}
-#setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-parameters{grid-template-columns:1fr}
 #setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-tempo{border:0;padding:0}
-#setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-rhythm{display:none}
+#setup.guided-setup:not(:has(#modePreview:not([hidden]))) .setup-rhythm{display:flex}
 #setup.guided-setup #choices{display:none}
 #setup .score{padding:15px 0 10px;margin:0 auto}
 #setup .meter-control{min-height:36px;text-align:left;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:3px;padding:4px 8px;justify-self:start}
@@ -284,7 +283,7 @@
 #progress .history-detail{padding:0 0 12px 0}
 #progress .history-detail p{color:var(--muted);font-size:12px}
 #progress #historyMore{margin-top:12px}
-@media(max-width:600px){#progress .observation-metrics,#progress .observation-trend .observation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#progress .tempo-observation{grid-template-columns:minmax(100px,1fr) minmax(40px,1fr) 48px;gap:8px}#progress .tempo-observation>small:last-child{display:none}#progress .history-row summary{grid-template-columns:minmax(0,1fr) 58px 64px;gap:8px}#progress .history-row summary>span:nth-child(2){display:none}}
+@media(max-width:600px){#progress .observation-metrics,#progress .observation-trend .observation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#progress .tempo-observation{grid-template-columns:minmax(100px,1fr) minmax(40px,1fr) 48px;gap:8px}#progress .tempo-observation>small:last-child{display:none}#progress .history-row summary{grid-template-columns:minmax(0,1fr) 58px 64px;gap:8px}}
 
 /* Shared performance hierarchy: one musical display, concise transport, visible mix. */
 #playing .play-head h1{font-size:clamp(24px,3vw,36px);margin:0 0 6px;letter-spacing:-.035em}
@@ -310,7 +309,7 @@
 /* Compact fixed tempo and shared preparation actions on both instruments. */
 body:not(.bass-workspace) #setup .bpm-box input{font-size:clamp(48px,5vw,68px);letter-spacing:-.065em}
 body:not(.bass-workspace) #setup .bpm-box{width:128px}
-body:not(.bass-workspace) #setup .tempo .round{width:36px;height:36px;font-size:24px}
+body:not(.bass-workspace) #setup .tempo .round{width:44px;height:44px;font-size:24px}
 body:not(.bass-workspace) #setup .tempo{margin:0 auto 8px;gap:12px}
 body:not(.bass-workspace) #setup .setup-intro .stage-cue{margin:8px 0 0;font-size:14px;line-height:1.5}
 body:not(.bass-workspace) #setup .action-area{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}

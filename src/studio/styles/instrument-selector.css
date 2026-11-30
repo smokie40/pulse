@@ -25,9 +25,9 @@
  .top .instrument-brand .logo{grid-area:logo;font-size:26px;justify-self:start}
  .top .instrument-control{grid-area:instrument;width:100%;gap:8px}
  .top .instrument-segments{flex:1;min-width:0}
- .top .instrument-choice{min-width:0;min-height:38px;padding:4px 7px;gap:6px;font-size:13px}
+ .top .instrument-choice{min-width:0;min-height:44px;padding:4px 7px;gap:6px;font-size:13px}
  .top .instrument-symbol{width:30px;height:24px}
- .top .instrument-select{min-height:44px;font-size:12px}
+ .top .instrument-select{font-size:12px}
  .top:has(.instrument-control) .tools{grid-area:tools;margin:0;justify-self:end;max-width:100%;gap:3px}
  .top:has(.instrument-control) .main-nav{grid-area:nav;justify-content:space-between;gap:8px;min-width:0}
  .top:has(.instrument-control) .main-nav button{font-size:clamp(11px,3.2vw,14px)}
@@ -38,7 +38,6 @@
  .top .instrument-choice{font-size:12px;gap:4px;padding-inline:4px}
  .top .instrument-symbol{width:26px;height:21px}
  .top .instrument-select{font-size:11px;padding-inline:3px}
- .top:has(.instrument-control) .tools .icon-btn{width:30px;height:30px}
 }
 .performing .top:has(.instrument-control){height:52px;min-height:0;padding:0;display:flex;flex-wrap:nowrap;justify-content:flex-start}
 .performing .top .instrument-brand{display:flex}

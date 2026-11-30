@@ -52,8 +52,8 @@ test('five strings and instrument preference persist',async({page})=>{
 });
 test('legacy history stays separate',async({page})=>{
  await openBass(page);await page.evaluate(()=>localStorage.setItem('pulse.bass.history.v1',JSON.stringify([{id:'old',exercise:'quarters',bpm:70,seconds:60,at:1,rating:'clean'},{id:'new',exercise:'quarters',strings:5,bpm:100,seconds:60,at:2,rating:'hard'}])));
- await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('70 BPM');await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
- await page.locator('#bassStrings').selectOption('bass5');await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');
+ await page.reload();await page.locator('#progressBtn').click();await expect(page.locator('#historyRows')).not.toContainText('70 BPM');await page.locator('#historyAllTime').click();await expect(page.locator('#historyRows')).toContainText('70 BPM');await expect(page.locator('#historyRows')).not.toContainText('100 BPM');
+ await page.locator('#bassStrings').selectOption('bass5');await page.locator('#progressBtn').click();await page.locator('#historyAllTime').click();await expect(page.locator('#historyRows')).toContainText('100 BPM');await expect(page.locator('#historyRows')).not.toContainText('70 BPM');
 });
 test('mode settings reuse shared modal',async({page})=>{
  await openBass(page);await page.locator('[data-exercise-mode=ghost]').click();await page.locator('#setupModeSettings').click();
@@ -85,9 +85,9 @@ test('bass performance prioritizes large notation and keeps live controls operab
  await page.locator('[data-route=rhythm]').click();await page.locator('#beginPlan').click();
  await page.locator('#start').click();
  await expect(page.locator('#liveTab .active').first()).toBeVisible({timeout:15000});
- await expect(page.locator('.bass-live-metrics #liveTempo')).toBeVisible();
- await expect(page.locator('.bass-live-metrics #beatLights')).toBeVisible();
- await expect(page.locator('.bass-live-metrics #liveTimer')).toBeVisible();
+ await expect(page.locator('.live-metrics #liveTempo')).toBeVisible();
+ await expect(page.locator('.live-metrics #beatLights')).toBeVisible();
+ await expect(page.locator('.live-metrics #liveTimer')).toBeVisible();
  const font=await page.locator('#liveTab .bass-tab').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
  expect(font).toBeGreaterThanOrEqual(22);
  await expect(page.locator('#liveMicStatus')).toContainText('самостоятельно');
@@ -120,4 +120,18 @@ test('instrument switch is explicit, aligned, responsive and remembers five stri
   }
  }
  await page.screenshot({path:'test-results/instrument-switch-desktop.png'});
+});
+
+test('exercise accompaniment toggle and sound dialog share one independent mixer state',async({page})=>{
+ await page.goto('/bass.html?instrument=bass4&lang=ru');
+ await page.locator('#browseExercises').click();await page.locator('[data-exercise]').first().click();
+ const slider=page.locator('#setupDrumLevel'),groove=page.locator('[data-backing=groove]'),off=page.locator('[data-backing=off]');
+ await groove.click();await slider.fill('0');
+ await expect(groove).toHaveAttribute('aria-pressed','true');await expect(slider).toBeEnabled();
+ await off.click();await expect(slider).toBeDisabled();await expect(slider).toHaveValue('0');
+ await groove.click();await expect(slider).toHaveValue('0');await expect(slider).toBeEnabled();
+ await page.locator('#soundBtn').click();await page.locator('#drumLevel').fill('38');
+ await page.locator('#close').click();await expect(slider).toHaveValue('38');
+ await expect(slider.locator('..').locator('output')).toHaveText('38%');
+ await expect(groove).toHaveAttribute('aria-pressed','true');
 });

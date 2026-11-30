@@ -1,3 +1,4 @@
+import {createHistoryFilter,sessionCategory} from './history-filter.js';
 import {practiceObservations} from './progress-observations.js';
 import {currentModelHistory} from '../storage.js';
 import {progressOverview,periodHistory,practiceSummary} from '../analytics';
@@ -6,6 +7,7 @@ import {localDay,fmt} from '../studio-state.js';
 
 export function createProgress({$,t,getState,initialRudiment,initialSub,stickings,subdivisions,patternNames,exercises,importBackup,exportBackup,renderStorageNotice,startProbe}){
 let progressDays=30,progressRudiment=initialRudiment,progressSub=initialSub,comparisonBpm=null,trendKey=null,historyExpanded=false;
+const historyFilter=createHistoryFilter({$,getLang:()=>getState().lang,onChange:()=>{historyExpanded=false;renderProgress();}});
 const locale=()=>getState().lang==='ru'?'ru-RU':'en-GB';
 const shortDay=d=>new Date(d+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'short'});
 const delta=(n,suffix='')=>n==null?'—':(n>0?'+':'')+Number(n.toFixed(1))+suffix;
@@ -39,10 +41,10 @@ function renderProgress(){
  $('totalTime').textContent=p.seconds>0&&p.seconds<60?'<1':(p.seconds/60).toFixed(1);$('totalSessions').textContent=p.exercises;$('totalSessions').nextElementSibling.textContent=lang==='ru'?'сессий':'sessions';$('activeDays').textContent=p.days;
  $('progressRange').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===progressDays)));
  $('activityGraph').innerHTML=activityChart(p.activity);
- const rows=periodHistory(historyData,localDay(),progressDays);renderObservations(rows);
+ const rows=periodHistory(historyData,localDay(),progressDays);renderObservations(rows);const historyRows=historyFilter.apply(rows,historyData);historyFilter.render(rows,historyData);
  let split=$('drumActivitySplit');if(!split){split=document.createElement('div');split.id='drumActivitySplit';split.className='activity-split';$('practiceTotals').append(split);}
- const kinds=[['free',lang==='ru'?'Свободная игра':'Free playing'],['training',lang==='ru'?'Тренировки':'Training'],['legacy',lang==='ru'?'Прежние записи':'Earlier records']];
- const totals=kinds.map(([kind,label])=>({label,seconds:rows.filter(r=>kind==='free'?r.kind==='free':kind==='training'?['exercise','plan'].includes(r.kind):!r.kind).reduce((n,r)=>n+r.seconds,0)}));
+ const kinds=[['free',lang==='ru'?'Свободная практика':'Free practice'],['training',lang==='ru'?'Тренировки':'Training'],['legacy',lang==='ru'?'Прежние записи':'Earlier records']];
+ const totals=kinds.map(([kind,label])=>({label,seconds:rows.filter(r=>sessionCategory(r)===kind).reduce((n,r)=>n+r.seconds,0)}));
  split.innerHTML=totals.filter(x=>x.seconds>0).map(x=>'<div><span>'+x.label+'</span><strong>'+fmt(x.seconds)+'</strong></div>').join('');split.hidden=!totals.some(x=>x.seconds>0);
  $('progressPattern').innerHTML=stickings.map((r,i)=>'<option value="'+r+'" '+(r===progressRudiment?'selected':'')+'>'+patternNames()[i]+'</option>').join('');
  $('progressSub').innerHTML=subdivisions.map((n,i)=>'<option value="'+n+'" '+(n===progressSub?'selected':'')+'>'+t('notes')[i]+'</option>').join('');
@@ -53,17 +55,17 @@ function renderProgress(){
  $('timingComparison').innerHTML=choice?'<div class="analytics-metrics"><div><span>'+t('rhythmScore')+'</span><strong>'+choice.points.at(-1).accuracy+'%</strong><small>'+delta(choice.accuracyDelta,' '+t('percentagePoints'))+'</small></div><div><span>'+t('timingDeviation')+'</span><strong>'+choice.points.at(-1).rms+' <small>ms</small></strong><small>'+delta(choice.rmsDelta,' ms')+'</small></div></div>'+(choice.points.length>=2?comparisonChart(choice.points):'<p class="analytics-empty">'+t('analyticsNeedTwoDays')+'</p>'):'<p class="analytics-empty">'+t('analyticsNoCompare')+'</p>';
  const assessed=data.skills.filter(x=>x.assessed);$('progressSkillSection').hidden=!assessed.length;$('progressEmpty').hidden=hasTempo||hasTimeline||!!choice||assessed.length>0;$('progressSkills').innerHTML=assessed.map(x=>'<div class="skill-progress-row"><div><strong>'+t('skill_'+x.skill)+'</strong><small>'+t(x.assessed?x.key:'analyticsUnassessed')+'</small></div><div class="skill-milestones">'+[1,2,3].map(n=>'<i class="'+(x.assessed&&(n<x.level||x.mastered)?'passed':x.assessed&&n===x.level?'current':'')+'"></i>').join('')+'<small>'+(x.assessed?(x.mastered?t('levelMastered'):t('level')+' '+x.level+' / 3'):'—')+'</small></div></div>').join('');
  $('activitySection').hidden=!p.exercises;
- $('historyRows').innerHTML=rows.length?rows.slice(0,historyExpanded?rows.length:8).map(x=>{
+ $('historyRows').innerHTML=historyRows.length?historyRows.slice(0,historyExpanded?historyRows.length:8).map(x=>{
  const e=exercises.find(y=>y.id===x.mode),measured=x.stats&&x.stats.hits>=12&&x.stats.hits>=x.stats.expected*.5,r=x.stats?.rhythm;
  const pattern=patternNames()[stickings.indexOf(x.rudiment)]??'',sub=t('notes')[subdivisions.indexOf(x.sub)]??'';
- return '<details class="history-row"><summary><div><strong>'+(x.kind==='free'?(lang==='ru'?'Свободная практика':'Free practice'):x.footTask?(lang==='ru'?'Двойная педаль под бас':'Double kick over bass'):(e?.[lang][0]||'PULSE'))+'</strong><p>'+new Date(x.date).toLocaleDateString(locale())+(pattern?' · '+pattern:'')+(x.accompaniment?(lang==='ru'?' · Бас':' · Bass'):'')+(sub?' · '+sub:'')+(measured?' · '+t(x.modelVersion==='pulse-rhythm-v3.0-experimental'?'rhythmVersion':x.modelVersion==='pulse-rhythm-v2.0-experimental'?'rhythmVersionOld':'legacyVersion')+' · '+scope(x):'')+'</p></div><span>'+fmt(x.seconds||0)+'</span><span>'+(x.bpm===(x.last??x.bpm)?String(x.bpm):x.bpm+' → '+x.last)+' BPM</span><strong class="history-score">'+(measured?metric(x.stats.accuracy,'%'):'—')+'</strong></summary><div class="history-detail">'+(measured?'<div class="observation-metrics">'+cell('resultNotesPlayed',x.stats.hits+' / '+x.stats.expected)+cell('resultEvenness',metric(r?.intervalRmseMs,' ms'))+cell('resultPlacement',signed(x.stats.bias))+cell('extra',x.stats.extra)+'</div>':'<p>'+t('noAnalysis')+'</p>')+'</div></details>';
- }).join(''):'<p class="history-empty">'+t('emptyHistory')+'</p>';
- $('historyMore').hidden=rows.length<=8;$('historyMore').textContent=t(historyExpanded?'progressLess':'progressMore')+' ('+rows.length+')';
+ return '<details class="history-row"><summary><div><strong>'+(x.kind==='free'?(lang==='ru'?'Свободная практика':'Free practice'):x.footTask?(lang==='ru'?'Двойная педаль под бас':'Double kick over bass'):(e?.[lang][0]||'Repett'))+'</strong><p>'+new Date(x.date).toLocaleDateString(locale())+(pattern?' · '+pattern:'')+(x.accompaniment?(lang==='ru'?' · Бас':' · Bass'):'')+(sub?' · '+sub:'')+(measured?' · '+t(x.modelVersion==='pulse-rhythm-v3.0-experimental'?'rhythmVersion':x.modelVersion==='pulse-rhythm-v2.0-experimental'?'rhythmVersionOld':'legacyVersion')+' · '+scope(x):'')+'</p></div><span>'+fmt(x.seconds||0)+'</span><span>'+(x.bpm===(x.last??x.bpm)?String(x.bpm):x.bpm+' → '+x.last)+' BPM</span><strong class="history-score">'+(measured?metric(x.stats.accuracy,'%'):'—')+'</strong></summary><div class="history-detail">'+(measured?'<div class="observation-metrics">'+cell('resultNotesPlayed',x.stats.hits+' / '+x.stats.expected)+cell('resultEvenness',metric(r?.intervalRmseMs,' ms'))+cell('resultPlacement',signed(x.stats.bias))+cell('extra',x.stats.extra)+'</div>':'<p>'+t('noAnalysis')+'</p>')+'</div></details>';
+ }).join('') :'<p class="history-empty">'+(historyData.length?(lang==='ru'?'Нет записей по выбранному фильтру.':'No sessions match this filter.'):t('emptyHistory'))+'</p>';
+ $('historyMore').hidden=historyRows.length<=8;$('historyMore').textContent=t(historyExpanded?'progressLess':'progressMore')+' ('+historyRows.length+')';
  $('exportHistory').disabled=!historyData.length;$('importHistory').disabled=!!active||starting||calBusy;renderStorageNotice();
 }
 $('historyMore').onclick=()=>{historyExpanded=!historyExpanded;renderProgress();};
 $('progressDiagnostic').onclick=()=>startProbe({rudiment:progressRudiment,sub:progressSub});
-$('progressRange').onclick=e=>{const b=e.target.closest('[data-days]');if(b){progressDays=+b.dataset.days;renderProgress()}};
+$('progressRange').onclick=e=>{const b=e.target.closest('[data-days]');if(b){progressDays=+b.dataset.days;historyExpanded=false;renderProgress()}};
 $('progressPattern').onchange=e=>{progressRudiment=e.target.value;comparisonBpm=null;trendKey=null;renderProgress()};
 $('progressSub').onchange=e=>{progressSub=+e.target.value;comparisonBpm=null;trendKey=null;renderProgress()};
 $('compareBpm').onchange=e=>{comparisonBpm=+e.target.value;renderProgress()};

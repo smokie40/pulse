@@ -85,7 +85,7 @@ test('practice and plan controls share the same baseline and height',async({page
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});await page.goto('/bass.html?instrument=bass5&lang=ru');await page.locator('#libraryBtn').click();
   let boxes=await Promise.all(['#freePreview','#freeStart','[data-free-param=seconds]'].map(id=>page.locator(id).boundingBox()));
-  for(const b of boxes)expect(Math.abs(b.height-42)).toBeLessThan(1);
+  for(const b of boxes)expect(Math.abs(b.height-(width<=800?48:42))).toBeLessThan(1);
   expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThan(1);
   if(width===1440)expect(Math.abs(boxes[2].y-boxes[1].y)).toBeLessThan(1);
   await page.goto('/index.html?instrument=drums&lang=ru');await page.locator('[data-skill=speed]').click();
@@ -93,5 +93,57 @@ test('practice and plan controls share the same baseline and height',async({page
   for(const b of boxes)expect(Math.abs(b.height-42)).toBeLessThan(1);
   if(width===1440)for(const b of boxes)expect(Math.abs(b.y-boxes[0].y)).toBeLessThan(1);
   await page.locator('#starterTempo').click();await expect(page.locator('#starterInput')).toBeVisible();await page.keyboard.press('Escape');
+ }
+});
+
+// Both instruments must use the same recommendation layout, not merely the same colours.
+test('recommended training exposes direction, first exercise and matching launch geometry',async({page})=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});const boxes=[];
+  for(const instrument of ['drums','bass4','bass5']){
+   await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument='+instrument+'&lang=ru');
+   await expect(page.locator('#homeTitle')).toBeVisible();await expect(page.locator('#homeExerciseName')).toBeVisible();await expect(page.locator('#homeArt')).toBeVisible();
+   expect((await page.locator('#homeExerciseName').textContent()).trim().length).toBeGreaterThan(0);
+   boxes.push(await page.locator('#welcomeStart').boundingBox());
+   await page.locator('#welcomeStart').click();await expect(page.locator('#dailyPlan')).toBeVisible();
+  }
+  for(const b of boxes){expect(Math.abs(b.width-boxes[0].width)).toBeLessThan(1);expect(Math.abs(b.height-boxes[0].height)).toBeLessThan(1);}
+ }
+});
+
+test('mobile free-practice and playback controls remain reachable after scrolling',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.setViewportSize({width:390,height:600});
+  await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#libraryBtn').click();
+  if(instrument==='drums')await page.locator('[data-free-mode=steady]').click();
+  const start=page.locator(instrument==='drums'?'#start':'#freeStart'),tempo=page.locator(instrument==='drums'?'#bpm':'#freeBpm');
+  await expect(start).toBeInViewport();
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect(start).toBeInViewport();await expect(tempo).toBeInViewport();
+  await start.click();await expect(page.locator('#playing')).toBeVisible();
+  await expect(page.locator('#pause')).toBeInViewport();await expect(page.locator('#stop')).toBeInViewport();
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect(page.locator('#pause')).toBeInViewport();await expect(page.locator('#stop')).toBeInViewport();
+  await page.locator('#stop').click();
+ }
+});
+
+test('guided preparation uses the same four fields with instrument-specific tempo policy',async({page})=>{
+ for(const instrument of ['drums','bass5']){
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(instrument==='drums'?'/?instrument=drums&lang=ru':'/bass.html?instrument=bass5&lang=ru');
+  await page.locator('#welcomeStart').click();await page.locator('#beginPlan').click();
+  for(const id of ['setupTempoLabel','setupModeLabel','setupDurationLabel','setupCountLabel'])await expect(page.locator('.setup-parameters #'+id)).toBeVisible();
+  if(instrument==='drums')await expect(page.locator('.setup-parameters #bpm')).toBeDisabled();
+  else{await expect(page.locator('.setup-parameters #bpm')).toBeEnabled();await page.locator('#bpm').fill('87');await page.locator('#bpm').press('Tab');await expect(page.locator('#bpm')).toHaveValue('87');}
+  expect(await page.locator('.setup-parameters').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
+  await expect(page.locator('.setup-parameters #durationBtn')).toBeDisabled();
+  await expect(page.locator('.setup-parameters #setupCount')).toBeDisabled();
+  const score=page.locator(instrument==='drums'?'#staff':'#setupTab');
+  expect((await score.boundingBox()).y).toBeLessThan((await page.locator('#bpm').boundingBox()).y);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.locator('.setup-parameters').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  }
 });

@@ -60,9 +60,9 @@ test.describe('real bass soundbank',()=>{
   await page.goto('/bass.html?instrument=bass4&lang=ru');
   await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=rhythm]').click();await page.locator('[data-exercise=quarters]').click();
   await page.locator('#patternBtn').click();await page.locator('[data-pattern=gallop]').click();
-  await page.locator('#soundBtn').click();
+  await page.locator('[data-backing=lock]').click();await page.locator('#soundBtn').click();
   for(const id of ['referenceLevel','drumLevel'])await page.locator('#'+id).evaluate(el=>{el.value='60';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  await page.locator('#close').click();await page.locator('[data-backing=lock]').click();
+  await page.locator('#close').click();await expect(page.locator('[data-backing=lock]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#setupDrumLevel')).toHaveValue('60');
   await page.locator('#bpm').fill('180');
   const files=[];page.on('response',r=>{if(r.url().includes('/soundbanks/prototype/')&&r.ok())files.push(r.url());});
   await page.locator('#start').click();
