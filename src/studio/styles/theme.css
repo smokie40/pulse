@@ -271,21 +271,22 @@
 :root[data-theme=light] #themeToggle .theme-sun{display:none}
 :root[data-theme=light] #themeToggle .theme-moon{display:block}
 :root[data-theme=light] #settingsBtn svg circle{fill:var(--bg)}
-/* At the narrowest width retain 44px hit targets and a readable brand.
-   Only the drum header needs the extra row (it has a microphone control). */
-@media(max-width:380px){
+/* Retain 44px hit targets; keep the theme action next to the language control.
+   The drum header has one extra microphone button. */
+@media(min-width:351px) and (max-width:420px){
+ body:not(.bass-workspace) #homeLogo .repett-logo{width:84px}
+}
+@media(max-width:350px){
  body:not(.bass-workspace):not(.performing) .top:has(.instrument-control){
-  grid-template-columns:minmax(0,1fr) auto;
-  grid-template-areas:"logo lang" "tools tools" "instrument instrument" "nav nav";
+  grid-template-columns:minmax(0,1fr) 44px 44px auto;
+  grid-template-areas:"logo logo theme lang" "mic sound settings settings" "instrument instrument instrument instrument" "nav nav nav nav";
  }
  body:not(.bass-workspace):not(.performing) .top:has(.instrument-control) .tools{display:contents}
  body:not(.bass-workspace):not(.performing) .top .tools .lang{grid-area:lang;justify-self:end}
- body:not(.bass-workspace):not(.performing) .top:has(.instrument-control){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"logo logo lang lang" "mic sound settings theme" "instrument instrument instrument instrument" "nav nav nav nav"}
- body:not(.bass-workspace):not(.performing) .top .tools .icon-btn{justify-self:center}
- body:not(.bass-workspace):not(.performing) .top #labBtn{grid-area:mic}
- body:not(.bass-workspace):not(.performing) .top #soundBtn{grid-area:sound}
- body:not(.bass-workspace):not(.performing) .top #settingsBtn{grid-area:settings}
- body:not(.bass-workspace):not(.performing) .top #themeToggle{grid-area:theme}
+ body:not(.bass-workspace):not(.performing) .top #labBtn{grid-area:mic;justify-self:end}
+ body:not(.bass-workspace):not(.performing) .top #soundBtn{grid-area:sound;justify-self:center}
+ body:not(.bass-workspace):not(.performing) .top #settingsBtn{grid-area:settings;justify-self:start}
+ body:not(.bass-workspace):not(.performing) .top #themeToggle{grid-area:theme;justify-self:center}
 }
 :root[data-theme=light] #progress .tempo-observation[aria-pressed=true]{background:#00000009}
 :root[data-theme=light] .hit-track i[style*="#c6c9cb"]{background:var(--tone-c6c9cb)!important}
