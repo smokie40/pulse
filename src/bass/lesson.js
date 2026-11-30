@@ -3,9 +3,9 @@ import {getExercise,groups,exercisesFor} from './catalog.js';
 import {practiceTempo} from './pedagogy.js';
 export const lessonLengths=[5,10,15,20];
 export const techniques=['bass-finger','bass-pick'];
-export function lessonOptions(route,strings){
+export function lessonOptions(route,strings,version=3){
  const base=routeStages(route,strings),ids=new Set(base.map(s=>s.exercise));
- return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:60,bpm:e.bpm,accompaniment:route==='groove'?'groove':route==='metal'?'double-kick':null}))];
+ return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:60,bpm:e.bpm,accompaniment:version<3?(route==='groove'?'groove':route==='metal'?'double-kick':null):['pedal-riff','low-b-riff'].includes(e.id)?'double-kick':['root-fifth-octave','octaves','groove-qa'].includes(e.id)?'groove':null}))];
 }
 // Planned duration counts active playing; rest and unsuccessful retries are extra.
 export function splitApproaches(seconds){
@@ -22,11 +22,11 @@ export function remainingLessonSeconds(plan){
  return plan.items.slice(plan.index).reduce((n,s)=>n+s.seconds,0)-(plan.items[plan.index]?.approaches??[]).slice(0,plan.approachIndex??0).reduce((n,s)=>n+s,0);
 }
 export function makeLesson({route,strings,minutes=10,focus=0,bpm,bank='bass-pick',version=3,stageTempos},history=[]){
- const stages=lessonOptions(route,strings),base=routeStages(route,strings);
+ const stages=lessonOptions(route,strings,version),base=routeStages(route,strings);
  if(![1,2,3].includes(version)||!lessonLengths.includes(minutes)||!techniques.includes(bank)||!Number.isInteger(focus)||focus<0||focus>=stages.length||!Number.isInteger(bpm)||bpm<30||bpm>300)throw new RangeError('Invalid lesson');
  // Start at the chosen skill, then work forward. The final stage can be repeated as a focused lesson.
  const chosen=stages[focus];
- const selected=focus<base.length?base.slice(focus):getExercise(chosen.exercise,strings).beats===7?[chosen]:[chosen,base.at(-1)].filter((s,i,a)=>i===0||s.exercise!==a[0].exercise);
+ const selected=focus<base.length?base.slice(focus):version===3||getExercise(chosen.exercise,strings).beats===7?[chosen]:[chosen,base.at(-1)].filter((s,i,a)=>i===0||s.exercise!==a[0].exercise);
  const weights=selected.reduce((n,s)=>n+s.seconds,0);
  // Allocate quarter-minute units by largest remainder. Retain the original
  // allocation for saved v1 checkpoints so in-progress lessons remain valid.

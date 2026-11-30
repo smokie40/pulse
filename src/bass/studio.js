@@ -10,7 +10,7 @@ import {drumPartFor,drumPositions} from './practice-sound.js';
 import {routeProgress} from './routes.js';
 import {createBassPreview,supportsPreview} from './sound-preview.js';
 import {bassMaterial} from './material.js';
-import {repeatedNote,supportsMode,reviewCriteria,nextTempo,modeInstruction,practiceTempo} from './pedagogy.js';
+import {repeatedNote,supportsMode,reviewCriteria,nextTempo,modeInstruction,practiceTempo,techniqueCue} from './pedagogy.js';
 import {mountBassWorkspace} from './workspace-template.js';
 import {rememberInstrument,instrumentUrl,renderInstrument,bindInstrument,setInstrumentDisabled} from '../studio/instrument-nav.js';
 import {createScreenAids} from '../studio/play-controls.js';
@@ -128,7 +128,7 @@ function renderSetup(){
  for(const [id,ru,en] of [['setupTempoLabel','Темп','Tempo'],['setupModeLabel','Режим','Mode'],['setupDurationLabel','Длительность','Duration'],['setupCountLabel','Отсчёт и клик','Count-in and click']]){$(id).hidden=!guided;$(id).textContent=labels(ru,en);}
  $('setup').querySelector('.pattern-nav').hidden=!!guided;
  $('stagePrep').hidden=!guided;$('stagePrep').textContent=guided?groups[guided.id][lang==='ru'?0:1]+' · '+labels('Этап ','Stage ')+(checkpoint.index+1)+' / '+checkpoint.items.length+(currentApproach(checkpoint).count>1?' · '+labels('Подход ','Attempt ')+(currentApproach(checkpoint).index+1)+' / '+currentApproach(checkpoint).count:''):'';
- $('stageCue').hidden=!guided;$('stageCue').textContent=guided?[hint(exercise)+(lessonCriterion(checkpoint.items[checkpoint.index],lang)?' '+lessonCriterion(checkpoint.items[checkpoint.index],lang):''),config.bassBank==='bass-finger'?labels('Чередуй указательный и средний пальцы.','Alternate index and middle fingers.'):labels('Чередуй штрихи медиатора, без лишнего напряжения.','Alternate pick strokes without excess tension.')].join(' '):'';
+ $('stageCue').hidden=!guided;$('stageCue').textContent=guided?[hint(exercise)+(lessonCriterion(checkpoint.items[checkpoint.index],lang)?' '+lessonCriterion(checkpoint.items[checkpoint.index],lang):''),techniqueCue(exercise,config.bassBank,lang)].join(' '):'';
  $('exerciseTitle').textContent=name(exercise);
  $('setupCount').disabled=!!guided;
  renderAccompaniment();renderSetupMix();

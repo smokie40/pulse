@@ -47,5 +47,5 @@ export function routeProgress(id,strings,history){
  const done=recent.map(r=>r?.rating==='clean'),passed=done.filter(Boolean).length;
  const index=done.includes(false)?done.indexOf(false):stages.length-1,s=stages[index],r=recent[index];
  const bpm=r?.rating==='hard'?Math.max(30,r.bpm-5):r?.bpm??s.bpm;
- return {id,stages,index,passed,done,complete:passed===stages.length,next:s,bpm};
+ return {id,stages,index,passed,done,achievedBpm:recent.map((record,i)=>done[i]?record.bpm:null),complete:passed===stages.length,next:s,bpm};
 }

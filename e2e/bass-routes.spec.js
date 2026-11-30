@@ -105,3 +105,18 @@ test('guided parameters share one block and plan tempo updates inline',async({pa
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+// The new checkpoint records an attempt separately from its parent stage.
+test('short guided attempt shows its count and a hard rating retries at a lower tempo',async({page})=>{
+ await page.goto('/bass.html?instrument=bass4&lang=ru');
+ await page.locator('[data-route=rhythm]').click();await page.locator('#planLength').selectOption('10');
+ await expect(page.locator('#dailySteps .step-backing').first()).toContainText('подх.');
+ await page.locator('#starterTempo').fill('240');await page.locator('#starterTempo').press('Enter');
+ await expect(page.locator('#dailySteps .route-bpm').nth(1)).toContainText('80');
+ await page.locator('#beginPlan').click();await expect(page.locator('#stagePrep')).toContainText('Подход 1 /');
+ await page.locator('#start').click();await expect(page.locator('#playing')).toBeVisible();
+ await page.waitForTimeout(3200);await page.locator('#stop').click();await expect(page.locator('#results')).toBeVisible();
+ await page.locator('[data-rating=hard]').click();await expect(page.locator('#recommendation')).toContainText('Снизь темп на 5 BPM');
+ await page.locator('#retry').click();await expect(page.locator('#patternText')).toHaveText('Четверти');await expect(page.locator('#bpm')).toHaveValue('235');
+ await expect(page.locator('#stagePrep')).toContainText('Подход 1 /');await page.reload();await page.locator('#welcomeStart').click();await expect(page.locator('#bpm')).toHaveValue('235');
+});

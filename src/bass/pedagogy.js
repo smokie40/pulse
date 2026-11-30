@@ -56,6 +56,13 @@ const modeCriteria={
 export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],['burst','morph'].includes(mode)?(e.id==='low-b-sixteenths'?['Атаки на нижней B ровные, без лишнего усилия.','Even low-B attacks without excess force.'][i]:null):criteria[e.id]?.[i]].filter(Boolean).join(' ');}
 // Speed increases belong only to deliberately speed-oriented material.
 const speedExercises=new Set(['sixteenths','gallop','reverse-gallop','bursts','low-b-sixteenths','low-b-gallop']);
+// Technical cues are specific to the selected playing method, not a change of timbre alone.
+export function techniqueCue(e,bank,lang){
+ const i=lang==='ru'?0:1,pick=bank==='bass-pick';
+ if(['open-muting','low-b-muting','staccato','note-length','tied-syncopation'].includes(e.id))return (pick?['Останавливай звук свободными пальцами или ребром ладони.','Stop the sound with free fingers or the edge of the palm.']:['Используй свободные пальцы и опору большого пальца для глушения.','Use free fingers and thumb position for muting.'])[i];
+ if(['crossing','octaves','low-b-crossing','low-b-position'].includes(e.id))return (pick?['Заранее готовь переход медиатора к следующей струне.','Prepare the pick movement to the next string.']:['Следи за чередованием и опорой большого пальца при переходах.','Control finger alternation and thumb placement during crossings.'])[i];
+ return (pick?['Чередуй штрихи медиатора без лишнего напряжения.','Alternate pick strokes without excess tension.']:['Чередуй указательный и средний пальцы.','Alternate index and middle fingers.'])[i];
+}
 export function nextTempo(record,rating){
  const start=record.initialBpm??record.bpm;
  const stable=start===record.bpm&&!record.points?.some(p=>p.bpm!==start);

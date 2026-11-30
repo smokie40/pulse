@@ -35,6 +35,12 @@ describe('guided bass lesson journey',()=>{
   for(const item of plan.items){expect(item.approaches.reduce((a,b)=>a+b,0)).toBe(item.seconds);expect(item.approaches.every(n=>n>=15&&n<=75&&n%15===0)).toBe(true);}
   const old=makeLesson({...lessonDraft('rhythm',4,[]),version:2});expect(restoreLesson(old,4)).toEqual(old);
  });
+ it('isolates optional focus work instead of adding an unrelated final exercise',()=>{
+  const options=lessonOptions('metal',4),focus=options.findIndex(s=>s.exercise==='bursts');
+  const plan=makeLesson({route:'metal',strings:4,focus,bpm:85,minutes:5});
+  expect(plan.items.map(s=>s.exercise)).toEqual(['bursts']);expect(plan.items[0].accompaniment).toBeNull();
+  const old=makeLesson({route:'metal',strings:4,focus,bpm:85,minutes:5,version:2});expect(old.items[0].accompaniment).toBe('double-kick');expect(restoreLesson(old,4)).toEqual(old);
+ });
  it('can record advanced self-assessed material without claiming earlier stages',()=>{
   const route=routeProgress('metal',5,[]),s=route.stages[2];
   const record={route:'metal',routeStage:s.id,strings:5,exercise:s.exercise,mode:s.mode,seconds:s.seconds,bpm:s.bpm,initialBpm:s.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'clean'};
