@@ -1,3 +1,4 @@
+import {renderThemeToggle} from './studio/theme.js';
 import {supportsLiveDrumReference} from './studio/drum-reference-part.js';
 import {supportsDrumBacking} from './studio/drum-backing.js';
 import {lessonArt} from './bass/lesson-view.js';
@@ -153,6 +154,7 @@ function render(){
  renderStorageNotice();
  if(!runtime.active)persist();
  document.documentElement.lang=lang;
+ renderThemeToggle($('themeToggle'),lang);
  const homeLabel=lang==='ru'?'К тренировкам':'Back to training';
  $('homeLogo').title=$('homeLogo').ariaLabel=homeLabel;
  $('homeLogo').disabled=runtime.active||runtime.starting||microphone.busy||microphone.connecting;
