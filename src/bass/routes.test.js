@@ -12,7 +12,7 @@ describe('bass guided routes',()=>{
  });
  it('marks completed practice, not grades or proof of proficiency',()=>{
   const [s]=routeStages('rhythm',4);
-  for(const overrides of [{strings:5},{kind:'free'},{completed:false},{seconds:0},{accompaniment:'lock'},{exercise:'eighths'}])expect(routeProgress('rhythm',4,[record(s,overrides)]).passed).toBe(0);
+  for(const overrides of [{strings:5},{kind:'free'},{completed:false},{seconds:0},{accompaniment:'lock'},{exercise:'gallop'}])expect(routeProgress('rhythm',4,[record(s,overrides)]).passed).toBe(0);
   for(const rating of [null,'clean','okay','hard'])expect(routeProgress('rhythm',4,[record(s,{rating,reference:true,paused:true})]).passed).toBe(1);
   expect(routeProgress('rhythm',4,[record(s,{route:null})]).index).toBe(1);
  });
