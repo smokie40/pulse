@@ -75,7 +75,7 @@ export function nextTempo(record,rating){
  const stable=start===record.bpm&&!record.points?.some(p=>p.bpm!==start);
  const speed=speedExercises.has(record.exercise)&&record.mode==='steady'&&!record.accompaniment;
  const ready=rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&!record.paused&&!record.audioMuted&&record.reference===false;
- return Math.max(30,Math.min(300,start+(rating==='hard'?-5:ready&&speed?5:0)));
+ return Math.max(30,Math.min(300,start+(rating==='hard'&&(record.lessonVersion??0)<4?-5:ready&&speed?5:0)));
 }
 export function practiceTempo(exercise,mode,strings,technique,accompaniment,history){
  const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&r.technique===technique&&r.accompaniment===accompaniment&&r.reference===false&&!r.paused&&!r.audioMuted&&r.initialBpm===r.bpm&&!r.points?.some(p=>p.bpm!==r.bpm)&&['clean','okay','hard'].includes(r.rating)&&(r.completed===true||r.rating==='hard'));

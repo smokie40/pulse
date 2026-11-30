@@ -1,6 +1,6 @@
 import {routeProgress} from './routes.js';
 import {learningTask} from './curriculum.js';
-import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions,currentApproach} from './lesson.js';
+import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions,currentApproach,suggestedPrerequisites} from './lesson.js';
 import {groups,getExercise} from './catalog.js';
 import {barTicks} from '../music/timing';
 import {bassMaterial} from './material.js';
@@ -28,16 +28,16 @@ export function lessonArt(exercise,strings,mode='steady',backing=null){
 const objectives={pulse:['Равные интервалы и одинаковая атака','Even attacks and intervals'],density:['Чередование пальцев или штрихов','Alternate fingers or pick strokes'],subdivision:['Ровные шестнадцатые без напряжения','Even, relaxed sixteenths'],'inner-pulse':['Сохранять пульс в тишине','Maintain the pulse during silence'],mute:['Глушение соседних струн','Mute unused strings'],fretted:['Чистота нот и экономные движения','Clear notes and economical movement'],crossing:['Ровный ритм при смене струны','Steady rhythm during crossings'],phrase:['Связная фраза без потери пульса','A continuous phrase without losing pulse'],length:['Контроль длины нот и пауз','Control note lengths and rests'],offbeat:['Точные атаки между долями','Accurate offbeat attacks'],lock:['Совпадение атак с бочкой','Match bass attacks to the kick'],independent:['Сохранить рисунок под грув','Maintain the phrase over the groove'],even:['Ровные атаки и свободная рука','Even attacks and relaxed hand'],gallop:['Длинная и две короткие ноты','One long and two short notes'],reverse:['Две короткие и длинная нота','Two short and one long note'],riff:['Сохранить рисунок под двойную педаль','Keep the phrase over double kick']};
 export function stageObjective(stage,e,lang){return objectives[stage.id]?.[lang==='ru'?0:1]||(lessonCriterion(stage,lang)||learningTask(e.id)?.focus[lang==='ru'?0:1]||e[lang+'Hint']);}
 export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStart,onCancel,onBack}){
- const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings,checkpoint?.version??draft.version??3),plan=checkpoint??makeLesson(draft,history),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
+ const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings,checkpoint?.version??draft.version??4),plan=checkpoint??makeLesson(draft,history),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;
  $('planBack').textContent=l('← К направлениям','← Directions');$('planBack').onclick=onBack;
  $('focusTitle').textContent=groups[draft.route][ru?0:1];$('focusTitleBtn').onclick=onBack;
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
- $('planLengthLabel').textContent=l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
+ $('planLengthLabel').textContent=plan.version>=4?l('До','Up to'):l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
  $('planLength').setAttribute('aria-label',l('Продолжительность тренировки','Training duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));
  $('planLength').innerHTML=lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');
  $('planLength').value=String(plan.minutes);$('planLength').disabled=locked;$('planLength').onchange=event=>onChange('minutes',Number(event.target.value));
- const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):'');
+ const focusLabel=s=>getExercise(s.exercise,draft.strings)[lang]+(s.mode==='ghost'?' · '+l('без клика','silent bars'):s.mode==='burst'?' · '+l('смена деления','subdivision changes'):s.accompaniment==='lock'?' · '+l('с бочкой','kick lock'):'');
  $('planPattern').previousElementSibling.textContent=l('Первое упражнение','First exercise');
  $('planPattern').textContent=focusLabel(stages[draft.focus]);
  $('planPattern').disabled=locked;$('planPattern').onclick=()=>onChange('focus',stages.map((s,i)=>({value:i,label:focusLabel(s)})));
@@ -51,23 +51,25 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
   const e=getExercise(s.exercise,plan.strings),state=locked&&i<plan.index?(plan.results[i]?.deferred?'':'done'):locked&&i===plan.index?'current':'';
   const min=Math.floor(s.seconds/60),sec=s.seconds%60,duration=min+':'+String(sec).padStart(2,'0'),sets=s.approaches?.length>1?' · '+(locked&&i===plan.index?(plan.approachIndex+1)+' / ':'')+s.approaches.length+' '+l('подх.','sets'):'';
   const backing=s.accompaniment?{lock:l('Бочка с басом','Kick follows bass'),groove:l('Барабанный грув','Drum groove'),'double-kick':l('Двойная педаль','Double kick')}[s.accompaniment]:l('Метроном','Metronome');
-  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(e[lang]+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):''))+'</h2><p class="step-objective">'+esc(stageObjective(s,e,lang)||e[lang+'Hint']||'')+'</p><p class="step-backing">'+esc(plan.results[i]?(plan.results[i].deferred?l('Отложено · без зачёта','Deferred · no credit'):({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]):backing+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):'')+sets)+'</p></div><div class="route-bpm">'+(locked&&i===plan.index?currentApproach(plan).bpm:s.bpm)+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
+  return '<article class="route-card bass-plan-step '+state+'"><span class="step-index">'+String(i+1).padStart(2,'0')+'</span><div class="step-score">'+lessonArt(e,plan.strings,s.mode,s.accompaniment)+'</div><div class="step-copy"><h2>'+esc(focusLabel(s))+'</h2><p class="step-objective">'+esc(stageObjective(s,e,lang)||e[lang+'Hint']||'')+'</p><p class="step-backing">'+esc(plan.results[i]?(plan.results[i].deferred?l('Отложено · без зачёта','Deferred · no credit'):({clean:l('Чисто и уверенно','Clean and confident'),okay:l('Есть ошибки','Some mistakes'),hard:l('Слишком сложно','Too difficult')})[plan.results[i].rating]):backing+(s.mode==='ghost'?l(' · клик и тишина',' · click and silence'):'')+sets)+'</p></div><div class="route-bpm">'+(locked&&i===plan.index?currentApproach(plan).bpm:s.bpm)+' <small>BPM</small></div><span class="step-time">'+duration+'</span></article>';
  }).join('');
  $('beginPlan').textContent=done?l('К тренировкам','Back to training'):locked?l('Продолжить тренировку','Continue training'):l('Начать тренировку','Start training');$('beginPlan').onclick=onStart;
- $('planBasis').textContent=done?plan.results.filter(r=>!r.deferred&&r.rating==='clean').length+' / '+plan.items.length+' · '+l('Чисто по самооценке','Clean by self-rating'):l('Время активной игры. После каждого подхода — самооценка и отдых.','Active playing time. Self-rate and rest after each attempt.');
+ const active=plan.items.reduce((n,s)=>n+s.seconds,0),time=Math.floor(active/60)+':'+String(active%60).padStart(2,'0');
+ const pre=plan.version>=4&&!locked?suggestedPrerequisites(plan.items[0].exercise,plan.strings,plan.bank,history):[];
+ $('planBasis').textContent=done?plan.results.filter(r=>!r.deferred&&r.rating==='clean').length+' / '+plan.items.length+' · '+l('Чисто по самооценке','Clean by self-rating'):(plan.version>=4?l('Активная игра: ','Active playing: ')+time+'. '+l('Отдых отдельно.','Rest is separate.')+(pre.length?' '+l('Полезно предварительно отработать: ','Suggested preparation: ')+pre.map(id=>getExercise(id,plan.strings)[lang]).join(', ')+'.':''):l('Время активной игры. После каждого подхода — самооценка и отдых.','Active playing time. Self-rate and rest after each attempt.'));
  $('chooseDirection').hidden=true;
  $('cancelPlan').hidden=!locked||done;$('cancelPlan').textContent=l('Завершить план','End lesson');$('cancelPlan').onclick=onCancel;
 }
-export function renderSkillProgress({$,strings,history,lang}){
+export function renderSkillProgress({$,strings,history,lang,bank}){
  const ru=lang==='ru';
  $('progressSkillSection').querySelector('h2').textContent=ru?'Навыки · самооценка':'Skills · self-rated';
  $('progressSkillSection').querySelector('p').textContent=ru?'Отмечены успешно выполненные этапы, а не измеренный уровень владения.':'Completed self-rated stages, not measured mastery.';
  const root=$('progressSkills');root.replaceChildren();
  for(const [id,title] of Object.entries(groups)){
-  const progress=routeProgress(id,strings,history),row=document.createElement('div');row.className='bass-skill-progress';
+  const progress=routeProgress(id,strings,history,{bank}),row=document.createElement('div');row.className='bass-skill-progress';
   const name=document.createElement('strong');name.textContent=title[ru?0:1];
   const marks=document.createElement('span');marks.className='bass-route-steps';
-  for(let i=0;i<progress.stages.length;i++){const m=document.createElement('i');m.classList.toggle('done',progress.done[i]);const bpm=progress.achievedBpm[i];m.title=getExercise(progress.stages[i].exercise,strings)[lang]+(bpm!==null?' · '+bpm+' BPM · '+(ru?'самооценка':'self-rated'):'');marks.append(m);}marks.setAttribute('aria-label',Array.from(marks.children).map(m=>m.title).join('; '));
+  for(let i=0;i<progress.stages.length;i++){const m=document.createElement('i');m.classList.toggle('done',progress.done[i]);const range=progress.achievedRange[i],bpm=range?(range[0]===range[1]?range[0]:range.join('–')):null;m.title=getExercise(progress.stages[i].exercise,strings)[lang]+(bpm!==null?' · '+bpm+' BPM · '+(ru?'самооценка':'self-rated'):'');marks.append(m);}marks.setAttribute('aria-label',Array.from(marks.children).map(m=>m.title).join('; '));
   const score=document.createElement('span');score.textContent=progress.passed+' / '+progress.stages.length;row.append(name,marks,score);root.append(row);
  }
 }

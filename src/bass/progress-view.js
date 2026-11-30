@@ -10,7 +10,7 @@ export function createBassProgress({$,getState,t,name,accompanimentName,renderSk
  const filter=createHistoryFilter({$,getLang:()=>getState().lang,onChange:()=>{expanded=false;render();}});
  const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;};
  function render(){
-  const {strings,history,lang,storageFailed}=getState(),ru=lang==='ru',l=(a,b)=>ru?a:b,locale=ru?'ru-RU':'en-GB',today=localDay();
+  const {strings,history,lang,storageFailed,bank}=getState(),ru=lang==='ru',l=(a,b)=>ru?a:b,locale=ru?'ru-RU':'en-GB',today=localDay();
   const all=history.filter(x=>x.strings===strings&&Number.isFinite(new Date(x.at).getTime())).map(x=>({...x,date:new Date(x.at).toISOString(),practiceDay:localDay(new Date(x.at))}));
   const rows=periodHistory(all,today,days),p=practiceSummary(all,today,days);
   $('practiceTotals').querySelector('h2').textContent=l('Вся практика за период','All practice in period');
@@ -26,8 +26,8 @@ export function createBassProgress({$,getState,t,name,accompanimentName,renderSk
   $('activitySection').querySelector('h2').textContent=l('Практика по дням','Practice by day');
   $('activitySection').hidden=!p.exercises;
   $('activityGraph').innerHTML=p.exercises?renderActivityChart(t,d=>new Date(d+'T12:00:00').toLocaleDateString(locale,{day:'numeric',month:'short'}),p.activity):'';
-  renderSkillProgress({$,strings,history,lang});
-  $('progressSkillSection').querySelector('h2').textContent=l('Навыки · самооценка за всё время','Skills · all-time self-ratings');
+  renderSkillProgress({$,strings,history,lang,bank});
+  $('progressSkillSection').querySelector('h2').textContent=l('Навыки · ','Skills · ')+(bank==='bass-finger'?l('пальцы','fingers'):l('медиатор','pick'))+l(' · самооценка',' · self-ratings');
   $('progressSkillSection').querySelector('p').textContent=l('Отмечены успешно выполненные этапы, а не измеренный уровень владения.','Completed self-rated stages, not measured mastery.');
   filter.render(rows,all);const visible=filter.apply(rows,all),root=$('historyRows');root.replaceChildren();
   if(!visible.length)root.append(el('p',l('Нет записей по выбранному фильтру.','No sessions match this filter.'),'history-empty'));

@@ -1,5 +1,6 @@
 import {getExercise} from './catalog.js';
-import {supportsMode} from './pedagogy.js';
+import {supportsMode,practiceTempo} from './pedagogy.js';
+import {learningTask} from './curriculum.js';
 
 const stage=(id,exercise,mode,seconds,accompaniment=null)=>({id,exercise,mode,seconds,accompaniment});
 // Different dimensions of difficulty, rather than a fixed BPM increase.
@@ -29,23 +30,37 @@ export const routes={
   stage('riff','pedal-riff','steady',60,'double-kick')
  ]
 };
-export function routeStages(id,strings){
- const list=routes[id];if(!list)throw new RangeError('Unknown practice route');
+// Versioned ordered blocks. The exercise graph supplies the approach and
+// optional transfer; explicit ordering preserves the musical teaching intention.
+const task=(id,exercise,mode='steady',accompaniment=null,compare=null)=>({id,exercise,mode,accompaniment,compare});
+export const curriculumRoutes={
+ rhythm:[task('pulse','quarters'),task('density','eighths'),task('triplet','triplets'),task('subdivision','sixteenths'),task('switch-division','eighths','burst'),task('offbeat-rhythm','offbeats'),task('rhythm-transfer','rhythm-transfer'),task('inner-pulse','eighths','ghost')],
+ hands:[task('mute','open-muting'),task('adjacent','adjacent-crossing'),task('fretted','chromatic'),task('release','reverse'),task('crossing','crossing'),task('shift','positions'),task('phrase','minor-pentatonic')],
+ groove:[task('release-note','staccato'),task('length','note-length'),task('syncopation','syncopation'),task('tie','tied-syncopation'),task('lock','syncopation','steady','lock'),task('kick-complement','kick-complement','steady','groove'),task('independent','groove-qa','steady','groove')],
+ metal:[task('even','sixteenths'),task('burst-speed','bursts'),task('gallop','gallop'),task('reverse','reverse-gallop','steady',null,'gallop'),task('gallop-pitches','gallop-pitches','steady',null,'gallop'),task('gallop-crossing','gallop-crossing'),task('gallop-riff','gallop-riff','steady','double-kick'),task('riff','pedal-riff','steady','double-kick')]
+};
+const lowRoutes={hands:[task('low-mute','low-b-muting'),task('low-cross','low-b-crossing'),task('low-position','low-b-position'),task('five-fretted','five-chromatic')],metal:[task('low-even','low-b-sixteenths'),task('low-gallop','low-b-gallop'),task('low-riff','low-b-riff','steady','double-kick')]};
+export function routeStages(id,strings,version=4){
+ const list=version>=4?curriculumRoutes[id]&&[...curriculumRoutes[id],...(strings===5?lowRoutes[id]??[]:[])]:routes[id];if(!list)throw new RangeError('Unknown practice route');
  return list.map(s=>{
-  const exercise=strings===5&&id==='metal'?({'sixteenths':'low-b-sixteenths','gallop':'low-b-gallop','pedal-riff':'low-b-riff'}[s.exercise]??s.exercise):s.exercise;
+  const exercise=version<4&&strings===5&&id==='metal'?({'sixteenths':'low-b-sixteenths','gallop':'low-b-gallop','pedal-riff':'low-b-riff'}[s.exercise]??s.exercise):s.exercise;
   const e=getExercise(exercise,strings);
   if(e.id!==exercise||!supportsMode(e,s.mode))throw new Error('Invalid route stage');
-  return {...s,exercise,bpm:e.bpm};
+  return {...s,exercise,bpm:e.bpm,...(version>=4?{seconds:learningTask(exercise).approachSeconds}:{} )};
  });
 }
 function matches(record,s,id,strings){
- return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&(record.lessonVersion>=3?record.stageEvidence?.seconds>=s.seconds&&Number.isInteger(record.stageEvidence.bpm)&&record.stageEvidence.bpm>=30&&record.stageEvidence.bpm<=300:record.seconds>=s.seconds)&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
+ return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&(record.lessonVersion>=3?record.stageEvidence?.seconds>=(record.lessonVersion>=4?Math.min(s.seconds,record.stageEvidence?.targetSeconds??s.seconds):s.seconds)&&Number.isInteger(record.stageEvidence.bpm)&&record.stageEvidence.bpm>=30&&record.stageEvidence.bpm<=300:record.seconds>=s.seconds)&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
 }
-export function routeProgress(id,strings,history){
- const stages=routeStages(id,strings);
- const recent=stages.map(s=>history.find(r=>matches(r,s,id,strings)&&r.rating));
- const done=recent.map(r=>r?.rating==='clean'),passed=done.filter(Boolean).length;
- const index=done.includes(false)?done.indexOf(false):stages.length-1,s=stages[index],r=recent[index];
- const bpm=r?.rating==='hard'?Math.max(30,r.bpm-5):r?.stageEvidence?.bpm??r?.bpm??s.bpm;
- return {id,stages,index,passed,done,achievedBpm:recent.map((record,i)=>done[i]?(record.stageEvidence?.bpm??record.bpm):null),complete:passed===stages.length,next:s,bpm};
+export function routeProgress(id,strings,history,{version=4,bank=null}={}){
+ const stages=routeStages(id,strings,version),relevant=history.filter(r=>!bank||r.technique===bank);
+ const recent=stages.map(s=>relevant.find(r=>matches(r,s,id,strings)&&r.rating));
+ // Do not erase past successful evidence after a difficult revisit.
+ const clean=version>=4?stages.map((s,i)=>relevant.find(r=>r.rating==='clean'&&matches(r,s,id,strings))):recent.map(r=>r?.rating==='clean'?r:null);
+ const done=clean.map(Boolean),passed=done.filter(Boolean).length;
+ const index=done.includes(false)?done.indexOf(false):stages.length-1,s=stages[index],record=recent[index];
+ const bpm=version>=4&&bank?practiceTempo(getExercise(s.exercise,strings),s.mode,strings,bank,s.accompaniment,relevant):record?.rating==='hard'?Math.max(30,record.bpm-5):record?.stageEvidence?.bpm??record?.bpm??s.bpm;
+ const achievedBpm=clean.map(r=>r?(r.stageEvidence?.bpm??r.bpm):null);
+ const achievedRange=clean.map(r=>r?(r.stageEvidence?.tempos?.length?[Math.min(...r.stageEvidence.tempos),Math.max(...r.stageEvidence.tempos)]:[r.stageEvidence?.bpm??r.bpm,r.stageEvidence?.bpm??r.bpm]):null);
+ return {id,stages,index,passed,done,achievedBpm,achievedRange,complete:passed===stages.length,next:s,bpm};
 }
