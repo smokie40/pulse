@@ -81,6 +81,13 @@ export function advanceLesson(plan,record){
  }
  return {...plan,index:plan.index+1,results:[...plan.results,result]};
 }
+// Deliberate navigation is not evidence of successful execution.
+export function deferLesson(plan,record){
+ if(!plan||!record?.rating||lessonDecision(plan,record)==='mismatch'||lessonDecision(plan,record)==='advance')return null;
+ const item=plan.items[plan.index],attempts=plan.approachResults??[];
+ const result={stage:item.id,rating:record.rating,seconds:attempts.reduce((sum,r)=>sum+r.seconds,0)+Math.min(currentApproach(plan).seconds,Math.max(0,record.seconds)),bpm:record.bpm,deferred:true};
+ return {...plan,index:plan.index+1,results:[...plan.results,result],...(plan.version===3?{approachIndex:0,approachResults:[],retryBpm:null}:{})};
+}
 export function lessonDraft(route,strings,history){
  const progress=routeProgress(route,strings,history);
  return {route,strings,minutes:10,focus:progress.index,bpm:progress.bpm,bank:'bass-pick'};

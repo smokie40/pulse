@@ -26,3 +26,9 @@ describe('bass guided routes',()=>{
   expect(routeProgress('metal',5,[]).next.exercise).toBe('low-b-sixteenths');
  });
 });
+it('does not count an isolated new lesson attempt as a completed stage',()=>{
+ const [s]=routeStages('rhythm',4),r=record(s,{lessonVersion:3});
+ expect(routeProgress('rhythm',4,[r]).passed).toBe(0);
+ const done=routeProgress('rhythm',4,[{...r,stageEvidence:{seconds:90,bpm:65,approaches:2}}]);
+ expect(done.passed).toBe(1);expect(done.achievedBpm[0]).toBe(65);
+});

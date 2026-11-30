@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonOptions,lessonLengths,techniques,currentApproach,lessonDecision,retryLesson,remainingLessonSeconds} from './lesson.js';
+import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonOptions,lessonLengths,techniques,currentApproach,lessonDecision,retryLesson,remainingLessonSeconds,deferLesson} from './lesson.js';
 import {groups,exercisesFor} from './catalog.js';
 import {supportsMode} from './pedagogy.js';
 import {getExercise} from './catalog.js';
@@ -23,6 +23,7 @@ describe('guided bass lesson journey',()=>{
   const record={lessonId:plan.id,lessonIndex:0,lessonApproach:0,strings:5,technique:plan.bank,exercise:s.exercise,mode:s.mode,seconds:a.seconds,bpm:a.bpm,initialBpm:a.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'clean'};
   for(const changes of [{completed:false},{rating:null},{rating:'hard'},{rating:'okay'},{lessonIndex:1},{lessonApproach:1},{reference:true},{reference:undefined},{paused:true},{audioMuted:true},{bpm:a.bpm+1},{technique:'bass-finger'}])expect(advanceLesson(plan,{...record,...changes})).toBeNull();
   expect(lessonDecision(plan,{...record,rating:'hard'})).toBe('slow');
+  const deferred=deferLesson(plan,{...record,rating:'hard'});expect(deferred.index).toBe(1);expect(deferred.results[0].deferred).toBe(true);expect(restoreLesson(deferred,5)).toEqual(deferred);expect(deferLesson(plan,record)).toBeNull();
   const retry=retryLesson(plan,{...record,rating:'hard'});expect(currentApproach(retry).bpm).toBe(a.bpm-5);expect(restoreLesson(retry,5)).toEqual(retry);
   let next=advanceLesson(plan,record);expect(next.index).toBe(0);expect(next.approachIndex).toBe(1);
   expect(remainingLessonSeconds(next)).toBe(300-a.seconds);expect(restoreLesson(next,5)).toEqual(next);

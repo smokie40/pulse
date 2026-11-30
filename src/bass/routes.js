@@ -39,7 +39,7 @@ export function routeStages(id,strings){
  });
 }
 function matches(record,s,id,strings){
- return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&record.seconds>=s.seconds&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
+ return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&(record.lessonVersion>=3?record.stageEvidence?.seconds>=s.seconds&&Number.isInteger(record.stageEvidence.bpm)&&record.stageEvidence.bpm>=30&&record.stageEvidence.bpm<=300:record.seconds>=s.seconds)&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
 }
 export function routeProgress(id,strings,history){
  const stages=routeStages(id,strings);
@@ -47,5 +47,5 @@ export function routeProgress(id,strings,history){
  const done=recent.map(r=>r?.rating==='clean'),passed=done.filter(Boolean).length;
  const index=done.includes(false)?done.indexOf(false):stages.length-1,s=stages[index],r=recent[index];
  const bpm=r?.rating==='hard'?Math.max(30,r.bpm-5):r?.bpm??s.bpm;
- return {id,stages,index,passed,done,achievedBpm:recent.map((record,i)=>done[i]?record.bpm:null),complete:passed===stages.length,next:s,bpm};
+ return {id,stages,index,passed,done,achievedBpm:recent.map((record,i)=>done[i]?(record.stageEvidence?.bpm??record.bpm):null),complete:passed===stages.length,next:s,bpm};
 }
