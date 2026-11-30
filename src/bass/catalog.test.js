@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {exercises,exercisesFor,tunings,getExercise,groups,isSustain,clickKind,recommendTempo} from './catalog.js';
+import {exercises,exercisesFor,transferExercises,tunings,getExercise,groups,isSustain,clickKind,recommendTempo} from './catalog.js';
 describe('bass patterns',()=>{
  it('have unique IDs and complete bars in standard tuning',()=>{
   expect(new Set(exercises.map(x=>x.id)).size).toBe(exercises.length);
@@ -17,8 +17,8 @@ describe('bass patterns',()=>{
 describe('five-string bass',()=>{
  it('keeps original pitches and adds seven five-string exercises',()=>{
   expect(tunings[4]).toEqual(['E','A','D','G']);expect(tunings[5]).toEqual(['B','E','A','D','G']);
-  expect(exercisesFor(5)).toHaveLength(30);
-  for(const original of exercises){const variant=getExercise(original.id,5);expect(variant.notes).toEqual(original.notes.map(n=>n?{...n,string:n.string+1}:null));}
+  expect(exercisesFor(5)).toHaveLength(30+transferExercises.length);
+  for(const original of [...exercises,...transferExercises]){const variant=getExercise(original.id,5);expect(variant.notes).toEqual(original.notes.map(n=>n?{...n,string:n.string+1}:null));}
   for(const e of exercisesFor(5)){expect(e.notes.length%(e.beats*e.sub)).toBe(0);for(const n of e.notes.filter(Boolean)){expect(n.string).toBeGreaterThanOrEqual(0);expect(n.string).toBeLessThan(5);}}
   expect(exercisesFor(4).some(e=>e.id==='low-b-gallop')).toBe(false);
  });

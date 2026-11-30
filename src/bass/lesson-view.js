@@ -1,4 +1,5 @@
 import {routeProgress} from './routes.js';
+import {learningTask} from './curriculum.js';
 import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions,currentApproach} from './lesson.js';
 import {groups,getExercise} from './catalog.js';
 import {barTicks} from '../music/timing';
@@ -25,7 +26,7 @@ export function lessonArt(exercise,strings,mode='steady',backing=null){
  return '<svg class="lesson-score" viewBox="0 0 '+width+' '+(height+(backing?13:0))+'" aria-hidden="true">'+beats+lines+names+notes+kicks+(part.bars>1?'<text x="334" y="'+(height-2)+'" text-anchor="end" font-size="8" fill="currentColor" opacity=".7">1/'+part.bars+'</text>':'')+'</svg>';
 }
 const objectives={pulse:['Равные интервалы и одинаковая атака','Even attacks and intervals'],density:['Чередование пальцев или штрихов','Alternate fingers or pick strokes'],subdivision:['Ровные шестнадцатые без напряжения','Even, relaxed sixteenths'],'inner-pulse':['Сохранять пульс в тишине','Maintain the pulse during silence'],mute:['Глушение соседних струн','Mute unused strings'],fretted:['Чистота нот и экономные движения','Clear notes and economical movement'],crossing:['Ровный ритм при смене струны','Steady rhythm during crossings'],phrase:['Связная фраза без потери пульса','A continuous phrase without losing pulse'],length:['Контроль длины нот и пауз','Control note lengths and rests'],offbeat:['Точные атаки между долями','Accurate offbeat attacks'],lock:['Совпадение атак с бочкой','Match bass attacks to the kick'],independent:['Сохранить рисунок под грув','Maintain the phrase over the groove'],even:['Ровные атаки и свободная рука','Even attacks and relaxed hand'],gallop:['Длинная и две короткие ноты','One long and two short notes'],reverse:['Две короткие и длинная нота','Two short and one long note'],riff:['Сохранить рисунок под двойную педаль','Keep the phrase over double kick']};
-export function stageObjective(stage,e,lang){return objectives[stage.id]?.[lang==='ru'?0:1]??lessonCriterion(stage,lang)??e[lang+'Hint'];}
+export function stageObjective(stage,e,lang){return objectives[stage.id]?.[lang==='ru'?0:1]||(lessonCriterion(stage,lang)||learningTask(e.id)?.focus[lang==='ru'?0:1]||e[lang+'Hint']);}
 export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStart,onCancel,onBack}){
  const ru=lang==='ru',l=(a,b)=>ru?a:b,stages=lessonOptions(draft.route,draft.strings,checkpoint?.version??draft.version??3),plan=checkpoint??makeLesson(draft,history),locked=!!checkpoint,done=locked&&plan.index===plan.items.length;
  $('welcomeTempo').hidden=true;$('dailyPlan').hidden=false;

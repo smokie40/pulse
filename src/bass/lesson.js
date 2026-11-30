@@ -1,11 +1,11 @@
 import {routeStages,routeProgress} from './routes.js';
-import {getExercise,groups,exercisesFor} from './catalog.js';
+import {getExercise,groups,exercisesFor,transferExercises} from './catalog.js';
 import {practiceTempo} from './pedagogy.js';
 export const lessonLengths=[5,10,15,20];
 export const techniques=['bass-finger','bass-pick'];
 export function lessonOptions(route,strings,version=3){
  const base=routeStages(route,strings),ids=new Set(base.map(s=>s.exercise));
- return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:60,bpm:e.bpm,accompaniment:version<3?(route==='groove'?'groove':route==='metal'?'double-kick':null):['pedal-riff','low-b-riff'].includes(e.id)?'double-kick':['root-fifth-octave','octaves','groove-qa'].includes(e.id)?'groove':null}))];
+ return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)&&(version>=3||!transferExercises.some(t=>t.id===e.id))).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:60,bpm:e.bpm,accompaniment:version<3?(route==='groove'?'groove':route==='metal'?'double-kick':null):['pedal-riff','low-b-riff','gallop-riff'].includes(e.id)?'double-kick':['root-fifth-octave','octaves','groove-qa','kick-complement','root-motion'].includes(e.id)?'groove':null}))];
 }
 // Planned duration counts active playing; rest and unsuccessful retries are extra.
 export function splitApproaches(seconds){

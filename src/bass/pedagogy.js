@@ -15,6 +15,13 @@ export function preferredPattern(list,mode,current){
 }
 export function accentIndices(e,bar){return e.sub>1?e.notes.flatMap((n,i)=>n&&i%e.sub===movingAccent(bar,e.sub)?[i]:[]):[];}
 const criteria={
+ 'adjacent-crossing':['Восьмые ровные; при переходе слышна только указанная струна.','Even eighths; only the intended string sounds at a crossing.'],
+ 'rhythm-transfer':['Пульс не менялся при смене восьмых на шестнадцатые и при переходах между струнами.','The beat stayed constant through changes of subdivision and string.'],
+ 'gallop-pitches':['Каждая смена лада пришлась на долю; пропорция галопа сохранилась.','Each fret change landed on the beat; gallop proportions stayed intact.'],
+ 'gallop-crossing':['Ритм галопа сохранился на переходах; соседние струны не звенели.','Gallop timing survived crossings; unused strings stayed silent.'],
+ 'gallop-riff':['Полные галопы и сокращённые доли различались, паузы оставались чистыми.','Full and shortened gallops were distinct; rests remained silent.'],
+ 'kick-complement':['Атаки на первой и третьей совпали с бочкой; остальные сохранили свою позицию.','Attacks on beats one and three aligned with the kick; other attacks kept their positions.'],
+ 'root-motion':['Смена опорной ноты точно совпала с началом каждого такта.','Each root change aligned with the start of its bar.'],
  quarters:['Каждая атака совпадала с долей; звук ровный.','Every attack landed on the beat with consistent tone.'],
  eighths:['Восьмые равны, атаки пальцев или штрихов одинаковы.','Eighths and finger or pick attacks were even.'],
  sixteenths:['Все четыре ноты в доле равны; рука свободна.','All four notes per beat were even; hand relaxed.'],
