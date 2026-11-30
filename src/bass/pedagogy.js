@@ -71,7 +71,6 @@ export function techniqueCue(e,bank,lang){
  return (pick?['Чередуй штрихи медиатора без лишнего напряжения.','Alternate pick strokes without excess tension.']:['Чередуй указательный и средний пальцы.','Alternate index and middle fingers.'])[i];
 }
 // Remember the musician's actual tempo; never change it based on a rating.
-export function nextTempo(record){return Math.max(30,Math.min(300,record.bpm??record.initialBpm??60));}
 export function practiceTempo(exercise,mode,strings,technique,accompaniment,history){
  const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&(!technique||r.technique===technique)&&(r.accompaniment??null)===accompaniment&&Number.isInteger(r.bpm)&&r.bpm>=30&&r.bpm<=300);
  return prior?prior.bpm:exercise.bpm;

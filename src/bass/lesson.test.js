@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonOptions,lessonLengths,techniques,currentApproach,lessonDecision,retryLesson,remainingLessonSeconds,deferLesson} from './lesson.js';
+import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonOptions,lessonLengths,techniques,currentApproach,retryLesson,remainingLessonSeconds} from './lesson.js';
 import {groups,exercisesFor} from './catalog.js';
 import {supportsMode} from './pedagogy.js';
 import {getExercise} from './catalog.js';
@@ -20,17 +20,18 @@ describe('guided bass lesson journey',()=>{
    }
   }
  });
- it('requires an independent clean attempt; retries do not advance',()=>{
+ it('allows repeat or continuation without any rating and preserves partial attempts',()=>{
   const plan=makeLesson({...lessonDraft('metal',5,[]),minutes:5,focus:1,bpm:80,version:3}),s=plan.items[0],a=currentApproach(plan);
   const record={lessonId:plan.id,lessonIndex:0,lessonApproach:0,strings:5,technique:plan.bank,exercise:s.exercise,mode:s.mode,seconds:a.seconds,bpm:a.bpm,initialBpm:a.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'clean'};
-  for(const changes of [{completed:false},{rating:null},{rating:'hard'},{rating:'okay'},{lessonIndex:1},{lessonApproach:1},{reference:true},{reference:undefined},{paused:true},{audioMuted:true},{bpm:a.bpm+1},{technique:'bass-finger'}])expect(advanceLesson(plan,{...record,...changes})).toBeNull();
-  expect(lessonDecision(plan,{...record,rating:'hard'})).toBe('slow');
-  const deferred=deferLesson(plan,{...record,rating:'hard'});expect(deferred.index).toBe(1);expect(deferred.results[0].deferred).toBe(true);expect(restoreLesson(deferred,5)).toEqual(deferred);expect(deferLesson(plan,record)).toBeNull();
-  const retry=retryLesson(plan,{...record,rating:'hard'});expect(currentApproach(retry).bpm).toBe(a.bpm-5);expect(restoreLesson(retry,5)).toEqual(retry);
-  let next=advanceLesson(plan,record);expect(next.index).toBe(0);expect(next.approachIndex).toBe(1);
+  for(const changes of [{lessonIndex:1},{lessonApproach:1},{technique:'bass-finger'},{exercise:'quarters'},{accompaniment:'lock'}])expect(advanceLesson(plan,{...record,...changes})).toBeNull();
+  for(const changes of [{completed:false,seconds:3},{rating:null},{rating:'hard'},{rating:'okay'},{reference:true},{paused:true},{audioMuted:true},{bpm:a.bpm+1}]){
+   const next=advanceLesson(plan,{...record,...changes});expect(next).not.toBeNull();expect(restoreLesson(next,5)).toEqual(next);
+  }
+  const retry=retryLesson(plan,{...record,rating:'hard'});expect(currentApproach(retry).bpm).toBe(a.bpm);expect(retry.index).toBe(0);expect(retry.approachIndex).toBe(0);
+  let next=advanceLesson(plan,{...record,rating:null,completed:false,seconds:3});expect(next.index).toBe(0);expect(next.approachIndex).toBe(1);expect(next.approachResults[0].seconds).toBe(3);
   expect(remainingLessonSeconds(next)).toBe(300-a.seconds);expect(restoreLesson(next,5)).toEqual(next);
-  while(next.index===0){const attempt=currentApproach(next);next=advanceLesson(next,{...record,lessonApproach:attempt.index,seconds:attempt.seconds});}
-  expect(next.index).toBe(1);expect(next.results[0].rating).toBe('clean');expect(restoreLesson(next,5)).toEqual(next);expect(restoreLesson(next,4)).toBeNull();
+  while(next.index===0){const attempt=currentApproach(next);next=advanceLesson(next,{...record,lessonApproach:attempt.index,seconds:attempt.seconds,rating:'hard'});}
+  expect(next.index).toBe(1);expect(next.results[0].rating).toBe('hard');expect(restoreLesson(next,5)).toEqual(next);expect(restoreLesson(next,4)).toBeNull();
  });
  it('keeps subsequent tempos independent and bounds all new approaches',()=>{
   const plan=makeLesson({...lessonDraft('rhythm',4,[]),bpm:200,minutes:20});
@@ -50,16 +51,16 @@ describe('guided bass lesson journey',()=>{
   const record={route:'metal',routeStage:s.id,strings:5,exercise:s.exercise,mode:s.mode,seconds:s.seconds,bpm:s.bpm,initialBpm:s.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'clean'};
   const progress=routeProgress('metal',5,[record]);
   expect(progress.done[2]).toBe(true);expect(progress.done.filter(Boolean)).toHaveLength(1);expect(progress.passed).toBe(1);
-  expect(routeProgress('metal',5,[{...record,reference:true}]).passed).toBe(0);
+  expect(routeProgress('metal',5,[{...record,reference:true,rating:null}]).passed).toBe(1);
  });
 });
 it('preserves an existing v1 checkpoint with non-rounded durations',()=>{const old=makeLesson({...lessonDraft('groove',5,[]),version:1});expect(old.version).toBe(1);expect(restoreLesson(old,5)).toEqual(old);expect(makeLesson(lessonDraft('groove',5,[])).items.every(s=>s.seconds%15===0)).toBe(true);});
 
-it('v4 keeps diagnostic retry tempo, records the full tempo range, and respects transfer comparison',()=>{
+it('v4 keeps the chosen retry tempo and preserves transfer comparison',()=>{
  const plan=makeLesson({...lessonDraft('metal',4,[]),minutes:20,bpm:80,focus:2});
  expect(plan.items[0].exercise).toBe('gallop');expect(plan.items[1].bpm).toBe(80);expect(plan.items[2].bpm).toBe(80);
  const item=plan.items[0],a=currentApproach(plan),r={lessonId:plan.id,lessonIndex:0,lessonApproach:0,strings:4,technique:plan.bank,exercise:item.exercise,mode:item.mode,accompaniment:item.accompaniment,completed:true,reference:false,bpm:80,initialBpm:80,seconds:a.seconds,rating:'clean'};
- expect(lessonDecision(plan,{...r,rating:'hard'})).toBe('diagnose');expect(currentApproach(retryLesson(plan,{...r,rating:'hard'})).bpm).toBe(80);
+ expect(currentApproach(retryLesson(plan,{...r,rating:'hard'})).bpm).toBe(80);
  const next=advanceLesson(plan,r);expect(next.approachIndex).toBe(1);
  const finished=advanceLesson(next,{...r,lessonApproach:1,bpm:75,initialBpm:75});expect(finished.results[0].approaches.map(x=>x.bpm)).toEqual([80,75]);expect(currentApproach(finished).bpm).toBe(75);
  expect(restoreLesson(finished,4)).toEqual(finished);

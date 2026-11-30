@@ -77,9 +77,6 @@ function buildCurriculumLesson(draft,stages,base,history){
  for(const item of items){const target=item.approaches[0];if(target<=budget){item.approaches.push(target);item.seconds+=target;budget-=target;}}
  return {...draft,version:4,id:globalThis.crypto?.randomUUID?.()??String(Date.now()),items,index:0,results:[],stageTempos:tempos,approachIndex:0,approachResults:[],retryBpm:null};
 }
-export function suggestedPrerequisites(exercise,strings,bank,history){
- return (learningTask(exercise)?.prerequisites??[]).filter(id=>!history.some(r=>r.exercise===id&&r.strings===strings&&r.technique===bank&&r.rating==='clean'&&r.completed&&r.reference===false&&!r.paused&&!r.audioMuted));
-}
 export function restoreLesson(raw,strings){
  if(!raw||![1,2,3,4].includes(raw.version)||raw.strings!==strings||!Object.hasOwn(groups,raw.route)||typeof raw.id!=='string'||!Array.isArray(raw.results))return null;
  try{

@@ -1,6 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {gallopItems,blockStages,difficultyOptions,blockRetryTempo,gallopProgress} from './learning-blocks.js';
-import {makeLesson,lessonOptions,restoreLesson,currentApproach,advanceLesson,retryLesson,deferLesson} from './lesson.js';
+import {makeLesson,lessonOptions,restoreLesson,currentApproach,advanceLesson,retryLesson} from './lesson.js';
 import {bassMaterial} from './material.js';
 import {getExercise} from './catalog.js';
 const make=(strings=4,minutes=5)=>makeLesson({route:'metal',strings,minutes,focus:lessonOptions('metal',strings).findIndex(s=>s.exercise==='gallop'),bpm:80,bank:'bass-pick',block:'gallop'});
@@ -17,28 +16,16 @@ describe('gallop learning block',()=>{
    expect(bassMaterial(getExercise(p.items[3].exercise,strings),strings).part).toEqual(bassMaterial(getExercise(p.items[4].exercise,strings),strings).part);
   }
  });
- it('uses chosen diagnostic feedback and keeps the stage pending',()=>{
-  const p=make();expect(blockRetryTempo(30,'speed')).toBe(30);
-  expect(currentApproach(retryLesson(p,result(p,{rating:'hard',difficulty:'speed'}))).bpm).toBe(75);
-  for(const cause of ['pattern','strings','pulse','fatigue','drums',null]){
-   const r=result(p,{rating:'hard',difficulty:cause});expect(advanceLesson(p,r)).toBeNull();expect(currentApproach(retryLesson(p,r)).bpm).toBe(80);
+ it('does not restrict navigation according to the rating or use of a guide',()=>{
+  const p=make();for(const rating of [null,'clean','okay','hard']){
+   const r=result(p,{rating,reference:true,completed:false,seconds:5});
+   expect(currentApproach(retryLesson(p,r)).bpm).toBe(80);
+   const next=advanceLesson(p,r);expect(next.index).toBe(1);expect(next.results[0].rating).toBe(rating);expect(next.results[0].seconds).toBe(5);expect(restoreLesson(next,4)).toEqual(next);
   }
-  expect(difficultyOptions(p.items[0],'ru').some(s=>s.id==='drums')).toBe(false);
-  expect(difficultyOptions(p.items[4],'ru').some(s=>s.id==='drums')).toBe(true);
-  const d=deferLesson(p,result(p,{rating:'hard',difficulty:'strings'}));expect(d.results[0].deferred).toBe(true);expect(restoreLesson(d,4)).toEqual(d);
  });
- it('carries comparison tempo through all five tasks and requires independent execution',()=>{
-  let p=make();expect(advanceLesson(p,result(p,{reference:true}))).toBeNull();
-  p=advanceLesson(p,result(p,{bpm:75,initialBpm:75}));
-  while(p.index<p.items.length){expect(currentApproach(p).bpm).toBe(75);expect(restoreLesson(p,4)).toEqual(p);p=advanceLesson(p,result(p));}
-  expect(p.results).toHaveLength(5);expect(p.results.every(r=>r.rating==='clean')).toBe(true);
+ it('carries actual comparison tempo through all five tasks',()=>{
+  let p=make();p=advanceLesson(p,result(p,{bpm:75,initialBpm:75,rating:null}));
+  while(p.index<p.items.length){expect(currentApproach(p).bpm).toBe(75);expect(restoreLesson(p,4)).toEqual(p);p=advanceLesson(p,result(p,{rating:'hard'}));}
+  expect(p.results).toHaveLength(5);
  });
-});
-
-it('block progress requires the exact condition, technique and independent completed evidence',()=>{
- const p=make(),r={...result(p),lessonBlock:'gallop',route:'metal',routeStage:'gallop',stageEvidence:{seconds:30,bpm:80}};
- expect(gallopProgress(4,'bass-pick',[r]).passed).toBe(1);
- for(const changes of [{lessonBlock:null},{technique:'bass-finger'},{reference:true},{accompaniment:'groove'},{stageEvidence:null},{rating:'hard'}])expect(gallopProgress(4,'bass-pick',[{...r,...changes}]).passed).toBe(0);
- const solo={...r,routeStage:'gallop-riff-solo',exercise:'gallop-riff',seconds:60,stageEvidence:{seconds:60,bpm:80}};
- expect(gallopProgress(4,'bass-pick',[solo]).done).toEqual([false,false,false,true,false]);
 });

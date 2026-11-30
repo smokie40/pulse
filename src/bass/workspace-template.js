@@ -42,7 +42,7 @@ export function mountBassWorkspace(){
  playing.querySelector('#liveScore').id='liveTabWrap';playing.querySelector('#liveStaff').id='liveTab';
  playing.querySelector('#liveAccuracy').id='liveHint';playing.querySelector('#liveHitCount').remove();
  results.querySelector('#resultAnalysis').innerHTML='<section class="skill-review"><p id="selfQuestion"></p><div class="bass-ratings"><button class="text-action" data-rating="clean"></button><button class="text-action" data-rating="okay"></button><button class="text-action" data-rating="hard"></button></div></section>';
- results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';
+ results.querySelector('#repeatPractice').id='retry';results.querySelector('#otherExercise').id='back';results.querySelector('#retry').before(results.querySelector('#adjustPractice'));
  results.querySelector('#resultExercise').id='resultSummary';results.querySelector('#nextRecommendation').id='recommendation';results.querySelector('#recommendation').hidden=false;
  for(const id of ['progressObservations','progressEmpty','progressTempoSection','progressComparisonSection','exportHistory','importHistory','historyImportFile','importStatus'])progress.querySelector('#'+id)?.remove();
  progress.querySelector('.analytics-filters').remove();
