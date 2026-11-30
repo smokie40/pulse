@@ -1,6 +1,6 @@
 import {test,expect} from 'vitest';
 import {curriculum,learningTask} from './curriculum.js';
-import {exercisesFor,getExercise,transferExercises} from './catalog.js';
+import {exercisesFor,getExercise,transferExercises,musicalExercises} from './catalog.js';
 import {bassMaterial} from './material.js';
 import {drumPartFor} from './practice-sound.js';
 import {supportsPreview} from './sound-preview.js';
@@ -46,4 +46,31 @@ test('named musical content matches real pitch and duration on both tunings',()=
  }
  expect(new Set(pitchesForFive()).size).toBe(1);
  function pitchesForFive(){return bassMaterial(getExercise('low-b-position',5),5).part.events.map(n=>n.midi);}
+});
+
+test('RC34 musical phrases encode harmony, approach notes, accents and drum placement',()=>{
+ for(const strings of [4,5]){
+  const part=id=>bassMaterial(getExercise(id,strings),strings).part;
+  const chord=part('chord-tones-am');expect(chord.events.map(n=>n.midi)).toEqual([33,36,40,45,29,33,36,41,36,40,43,48,31,35,38,43]);
+  const line=part('chord-bass-line');expect(line.bars).toBe(4);
+  for(let bar=0;bar<4;bar++){const ns=line.events.filter(e=>Math.floor(e.tick/384)===bar),next=line.events.find(e=>e.tick===((bar+1)%4)*384);expect(ns[0].midi).toBe([33,29,36,31][bar]);expect(ns.at(-1).midi+1).toBe(next.midi);expect(ns.at(-1).tick%384).toBe(336);}
+  for(const id of ['accented-groove','metal-accent-riff']){
+   const e=getExercise(id,strings),p=part(id);expect(p.events.filter(n=>n.accent).map(n=>n.tick)).toEqual(e.accents.map(i=>i*96/e.sub));expect(p.events.every(n=>n.velocity===(n.accent?112:76))).toBe(true);
+  }
+  const e=getExercise('half-time-pocket',strings),p=part(e.id),d=drumPartFor(e,strings,'steady',0,4,'half-time'),k=d.events.filter(n=>n.voice==='kick').map(n=>n.tick);
+  expect(p.events.filter(n=>n.tick<384).map(n=>n.tick)).toEqual(k.filter(n=>n<384));
+  expect(p.events.filter(n=>n.tick>=384&&!k.includes(n.tick)).map(n=>n.tick)).toEqual([576,672]);
+  expect(d.events.filter(n=>n.voice==='snare').map(n=>n.tick)).toEqual([192,576]);
+  expect(part('position-phrase-em').events.every(n=>[4,6,7,9,11,0,2].includes(n.midi%12))).toBe(true);
+  for(const exercise of musicalExercises){expect(supportsPreview(getExercise(exercise.id,strings),strings)).toBe(true);}
+ }
+});
+
+test('chord accompaniment contains the prescribed chord tones in a higher register',()=>{
+ for(const strings of [4,5])for(const id of ['chord-tones-am','chord-bass-line']){
+  const e=getExercise(id,strings),p=bassMaterial(e,strings).part;
+  expect(e.chords.map(c=>c.name)).toEqual(['Am','F','C','G']);expect(e.chords.length).toBe(p.bars);
+  expect(e.chords.map(c=>c.midi.map(n=>n%12).sort((a,b)=>a-b))).toEqual([[0,4,9],[0,5,9],[0,4,7],[2,7,11]]);
+  expect(Math.min(...e.chords.flatMap(c=>c.midi))).toBeGreaterThan(Math.max(...p.events.map(e=>e.midi)));
+ }
 });

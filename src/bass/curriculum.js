@@ -538,7 +538,13 @@ const rows=[
   ],
   null,
   60
- ]
+ ],
+ ["chord-tones-am","pitch","transfer",["root-fifth-octave","root-motion"],["Различать терцию, квинту и октаву каждого аккорда","Distinguish the third, fifth and octave of each chord"],"chord-bass-line",60],
+ ["chord-bass-line","phrase","ensemble",["chord-tones-am","note-length"],["Подводить к следующему основному тону без потери пульса","Approach the next root without losing the pulse"],null,90],
+ ["accented-groove","dynamics","ensemble",["syncopation","note-length"],["Выделять смещённые акценты без сдвига ритма","Emphasise displaced accents without shifting timing"],"half-time-pocket",60],
+ ["half-time-pocket","ensemble","ensemble",["kick-complement","syncopation"],["От точного совпадения с бочкой к независимым атакам","Move from exact kick alignment to independent attacks"],null,60],
+ ["metal-accent-riff","dynamics","ensemble",["pedal-riff","eighths"],["Удерживать группировку 3+3+2 в размере 4/4","Maintain 3+3+2 grouping within 4/4"],null,60],
+ ["position-phrase-em","fretting","transfer",["positions","minor-pentatonic"],["Плавная смена позиции внутри связной фразы","Smooth position shifts within a connected phrase"],null,60]
 ];
 export const curriculum=Object.freeze(Object.fromEntries(rows.map(([id,skill,role,prerequisites,focus,transfer,approachSeconds])=>[id,Object.freeze({skill,role,prerequisites:Object.freeze(prerequisites),focus:Object.freeze(focus),transfer,approachSeconds})])));
 export function learningTask(id){return curriculum[id]??null;}

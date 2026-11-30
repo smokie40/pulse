@@ -6,6 +6,7 @@ import {loadManifest,prepareBank,DEFAULT_MEMORY_LIMIT} from '../audio/sample-loa
 import {SamplePlayer} from '../audio/sample-player';
 import {ScorePlayback} from '../audio/score-playback';
 import {LayerGroup} from '../audio/scheduled-layer';
+import {ChordPlayback} from './chord-playback.js';
 
 export function bassPartProvider(exercise,strings,mode){
  const cache=new Map();
@@ -89,7 +90,7 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
  const players=[],layers=[],byBank=new Map();
  // Reserve headroom at the output; reference and drums remain independent.
  const master=ctx.createGain();master.gain.value=.48*(options.masterVolume??100)/100;master.connect(ctx.destination);
- let remaining=DEFAULT_MEMORY_LIMIT;
+ let remaining=DEFAULT_MEMORY_LIMIT,harmony=null;
  try{
   for(const entry of providers){
    const bank=manifest.banks.find(b=>b.id===entry.id);if(!bank)throw new Error('Missing instrument bank');
@@ -99,6 +100,7 @@ export async function preparePracticeSound(engine,options,signal,onProgress){
    const player=new SamplePlayer(ctx,loaded,master,entry.volume/100);
    players.push(player);byBank.set(entry.id,player);layers.push(new ScorePlayback(player,entry.provider));
   }
-  return {layer:new LayerGroup(ctx,layers),setReference(value){byBank.get(bassBank)?.setVolume(Math.max(0,Math.min(100,value))/100);},setDrums(value){byBank.get('muldjord')?.setVolume(Math.max(0,Math.min(100,value))/100);},setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){for(const p of players)p.dispose();master.disconnect();}};
- }catch(error){for(const p of players)p.dispose();master.disconnect();throw error;}
+  if(exercise?.chords&&(drumVolume||options.accompanimentEnabled)){harmony=new ChordPlayback(ctx,master,exercise.chords,drumVolume/100);layers.push(harmony);}
+  return {layer:new LayerGroup(ctx,layers),setReference(value){byBank.get(bassBank)?.setVolume(Math.max(0,Math.min(100,value))/100);},setDrums(value){const level=Math.max(0,Math.min(100,value))/100;byBank.get('muldjord')?.setVolume(level);harmony?.setVolume(level);},setMaster(value){master.gain.setTargetAtTime(.48*Math.max(0,Math.min(100,value))/100,ctx.currentTime,.015);},dispose(){harmony?.dispose();for(const p of players)p.dispose();master.disconnect();}};
+ }catch(error){harmony?.dispose();for(const p of players)p.dispose();master.disconnect();throw error;}
 }

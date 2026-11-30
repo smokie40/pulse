@@ -7,7 +7,7 @@ export const lessonLengths=[5,10,15,20];
 export const techniques=['bass-finger','bass-pick'];
 export function lessonOptions(route,strings,version=4){
  const base=routeStages(route,strings,version),ids=new Set(base.map(s=>s.exercise));
- return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)&&(version>=3||!transferExercises.some(t=>t.id===e.id))).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:version>=4?learningTask(e.id).approachSeconds:60,bpm:e.bpm,accompaniment:version<3?(route==='groove'?'groove':route==='metal'?'double-kick':null):['pedal-riff','low-b-riff','gallop-riff'].includes(e.id)?'double-kick':['root-fifth-octave','octaves','groove-qa','kick-complement','root-motion'].includes(e.id)?'groove':null}))];
+ return [...base,...exercisesFor(strings).filter(e=>e.group===route&&!ids.has(e.id)&&(version>=3||!transferExercises.some(t=>t.id===e.id))).map(e=>({id:'focus-'+e.id,exercise:e.id,mode:'steady',seconds:version>=4?learningTask(e.id).approachSeconds:60,bpm:e.bpm,accompaniment:version<3?(route==='groove'?'groove':route==='metal'?'double-kick':null):e.backing??(['pedal-riff','low-b-riff','gallop-riff'].includes(e.id)?'double-kick':['root-fifth-octave','octaves','groove-qa','kick-complement','root-motion'].includes(e.id)?'groove':null)}))];
 }
 // Legacy v3 plans split their scheduled playing time into shorter attempts.
 export function splitApproaches(seconds){
@@ -64,7 +64,7 @@ function buildCurriculumLesson(draft,stages,base,history){
   let next=learningTask(chosen.exercise)?.transfer;
   while(next&&ids.has(next)&&candidates.length<3&&!candidates.some(s=>s.exercise===next)){
    const e=getExercise(next,strings),existing=base.find(s=>s.exercise===next&&s.mode==='steady');
-   candidates.push(existing??{id:'transfer-'+next,exercise:next,mode:'steady',accompaniment:['gallop-riff','pedal-riff','low-b-riff'].includes(next)?'double-kick':['kick-complement','groove-qa','root-motion','root-fifth-octave'].includes(next)?'groove':null,bpm:e.bpm,seconds:learningTask(next).approachSeconds});
+   candidates.push(existing??{id:'transfer-'+next,exercise:next,mode:'steady',accompaniment:e.backing??(['gallop-riff','pedal-riff','low-b-riff'].includes(next)?'double-kick':['kick-complement','groove-qa','root-motion','root-fifth-octave'].includes(next)?'groove':null),bpm:e.bpm,seconds:learningTask(next).approachSeconds});
    next=learningTask(next)?.transfer;
   }
  }
@@ -121,6 +121,9 @@ export function lessonDraft(route,strings,history,bank='bass-pick'){
  return {route,strings,minutes:10,focus:progress.index,bpm:progress.bpm,bank,version:4};
 }
 export function lessonCriterion(item,lang){
+ if(item.exercise==='metal-accent-riff'&&item.accompaniment==='double-kick')return lang==='ru'?'Сохраняй группировку 3+3+2 поверх ровных шестнадцатых бочки.':'Keep the 3+3+2 accents over even sixteenth-note kicks.';
+ if(item.exercise==='half-time-pocket'&&item.accompaniment==='half-time')return lang==='ru'?'Первый такт совпадает с бочкой, во втором две дополнительные атаки.':'Match the kick in bar one; keep two additional attacks in bar two.';
+ if(['chord-tones-am','chord-bass-line'].includes(item.exercise)&&item.accompaniment==='groove')return lang==='ru'?'Слушай смену трезвучия на первой доле каждого такта.':'Listen to the triad change on each downbeat.';
  if(item.exercise==='kick-complement'&&item.accompaniment==='groove')return lang==='ru'?'Совпадение с бочкой на первой и третьей долях, независимые атаки между ними.':'Align with the kick on beats one and three; independent attacks in between.';
  if(item.exercise==='root-motion'&&item.accompaniment==='groove')return lang==='ru'?'Меняй опорную ноту на первой доле такта.':'Change the root on each downbeat.';
  if(item.accompaniment==='lock')return lang==='ru'?'Совпадение каждой атаки с бочкой.':'Match each attack to the kick.';

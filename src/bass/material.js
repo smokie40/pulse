@@ -12,7 +12,7 @@ export function bassMaterial(exercise,strings,{mode='steady',bar=0,sub=exercise.
  if(dynamic&&(!repeatedNote(exercise)||![2,3,4,6].includes(sub)))throw new RangeError('Invalid variable subdivision');
  const notes=dynamic?Array.from({length:exercise.beats*sub},()=>exercise.notes[0]):exercise.notes;
  const holds=dynamic?[]:exercise.holds;
- const accentSlots=mode==='accent'?notes.flatMap((n,i)=>n&&i%sub===movingAccent(bar,sub)?[i]:[]):[];
+ const accentSlots=mode==='accent'?notes.flatMap((n,i)=>n&&i%sub===movingAccent(bar,sub)?[i]:[]):dynamic?[]:exercise.accents??[];
  const meter=exercise.beats===7?SEVEN_EIGHT:COMMON_TIME;
  const part=compileBassGrid({meter,sub,strings,notes,holds,accentSlots});
  return {part,sub,slots:bassSlots(part,sub)};
