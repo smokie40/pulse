@@ -31,3 +31,12 @@ export function ensembleGrid(id,lang,bar=null,step=-1){
   return '<div class="ensemble-bar"><p>'+(lang==='ru'?'Такт ':'Bar ')+(b+1)+' / '+bass.bars+'</p><div class="ensemble-grid"><span></span>'+Array.from({length:16},(_,i)=>'<span class="ensemble-grid-count">'+(i%4===0?i/4+1:['','e','&amp;','a'][i%4])+'</span>').join('')+markers+'</div></div>';
  }).join('')+'<p class="ensemble-grid-legend">'+(lang==='ru'?'HH — хай-хэт · SD — малый · BD — бочка · Бас — атаки басовой партии':'HH — hi-hat · SD — snare · BD — kick · Bass — bass attacks')+'</p></div>';
 }
+
+// Reuse the current bar's DOM between subdivisions rather than rebuilding it
+// on every transport tick.
+export function updateEnsembleGrid(root,id,lang,bar,step){
+ const key=id+':'+lang+':'+bar;
+ const current=root.querySelector('.ensemble-score');
+ if(!current||current.dataset.barKey!==key){root.innerHTML=ensembleGrid(id,lang,bar,step);root.firstElementChild.dataset.barKey=key;return;}
+ for(const cell of current.querySelectorAll('[data-step]'))cell.classList.toggle('active',Number(cell.dataset.step)===step);
+}

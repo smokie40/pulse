@@ -5,7 +5,7 @@ import {loadManifest,prepareBank} from '../audio/sample-loader';
 import {SamplePlayer} from '../audio/sample-player';
 import {ScorePlayback} from '../audio/score-playback';
 import {renderNotation} from '../studio-notation.js';
-import {ensembleGrid} from '../music/ensemble-tasks.js';
+import {updateEnsembleGrid} from '../music/ensemble-tasks.js';
 import {referenceConfig,drumReferencePart} from './drum-reference-part.js';
 
 export function createDrumReference({button,staff,getConfig,getLang,canPreview,onError,drumBacking,canUseBacking=()=>false}){
@@ -48,7 +48,7 @@ export function createDrumReference({button,staff,getConfig,getLang,canPreview,o
     const note=snap.current;
     if(note&&note.global!==run.lastNote){
      run.lastNote=note.global;
-     staff.innerHTML=cfg.ensembleTask?ensembleGrid(cfg.ensembleTask,getLang(),note.bar,note.step):renderNotation({beats:cfg.beats,sticking:cfg.rudiment,mode:cfg.mode,width:innerWidth},note.sub,note.step,note.bar,note.global-note.step);
+     if(cfg.ensembleTask)updateEnsembleGrid(staff,cfg.ensembleTask,getLang(),note.bar,note.step);else staff.innerHTML=renderNotation({beats:cfg.beats,sticking:cfg.rudiment,mode:cfg.mode,width:innerWidth},note.sub,note.step,note.bar,note.global-note.step);
     }
     run.raf=requestAnimationFrame(frame);
    }

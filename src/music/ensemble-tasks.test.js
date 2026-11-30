@@ -8,6 +8,7 @@ test('both instruments derive the same original musical events',()=>{
  for(const task of ensembleTasks){
   const {bass,drums,exercise}=ensembleScore(task.id);
   expect(bass).toEqual(bassMaterial(getExercise(task.exercise,4),4).part);
+  const five=ensembleScore(task.id,5);expect(five.bass.events.map(n=>[n.tick,n.duration,n.midi])).toEqual(bass.events.map(n=>[n.tick,n.duration,n.midi]));expect(five.drums).toEqual(drums);
   expect(drums).toEqual(drumPartFor(exercise,4,'steady',0,exercise.sub,task.backing));
   expect(drums.length).toBe(bass.length);
   expect(drumReferencePart({ensembleTask:task.id},0,4)).toEqual(drums);

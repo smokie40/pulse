@@ -4,7 +4,7 @@ import {supportsLiveDrumReference} from './drum-reference-part.js';
 import {modeLabel,gridLabel} from './music-labels.js';
 import {supportsDrumBacking} from './drum-backing.js';
 import {createLiveNotation} from '../studio-notation.js';
-import {ensembleTask,ensembleGrid} from '../music/ensemble-tasks.js';
+import {ensembleTask,updateEnsembleGrid} from '../music/ensemble-tasks.js';
 import {getExercise as getBassExercise} from '../bass/catalog.js';
 import {timingDistribution} from '../studio-charts.js';
 import {fmt,fmtElapsed} from '../studio-state.js';
@@ -104,7 +104,7 @@ async function start(){
    const target=runtime.requestedBpm??actual;if(Number($('liveTempoRange').value)!==target)$('liveTempoRange').value=target;$('liveTempoRange').style.setProperty('--fill',((target-30)/270*100)+'%');
    Array.from($('beatLights').children).forEach((el,i)=>el.classList.toggle('on',!silent&&(counting?snap.countBeat>0&&i===(snap.countBeat-1)%beats:!!cur&&i===Math.floor(cur.step/cur.sub))));
    if(counting)$('countdown').textContent=snap.countBeat>0?(snap.countBeat-1)%beats+1:'—';
-   else if(cur&&(cur.global!==lastVisual||lastCompact!==(innerWidth<=800))){if(!silent){$('barLabel').textContent=t('bar')+' '+(cur.bar+1);if(session.ensembleTask)$('liveStaff').innerHTML=ensembleGrid(session.ensembleTask,getLang(),cur.bar,cur.step);else liveNotation.update({beats,sticking:session.origin==='free'&&!session.showSticking?' ':rudiment,mode,width:innerWidth},cur.sub,cur.step,cur.bar,cur.global-cur.step);}lastVisual=cur.global;lastCompact=innerWidth<=800;}
+   else if(cur&&(cur.global!==lastVisual||lastCompact!==(innerWidth<=800))){if(!silent){$('barLabel').textContent=t('bar')+' '+(cur.bar+1);if(session.ensembleTask)updateEnsembleGrid($('liveStaff'),session.ensembleTask,getLang(),cur.bar,cur.step);else liveNotation.update({beats,sticking:session.origin==='free'&&!session.showSticking?' ':rudiment,mode,width:innerWidth},cur.sub,cur.step,cur.bar,cur.global-cur.step);}lastVisual=cur.global;lastCompact=innerWidth<=800;}
    if(cur&&actual!==session.last){session.last=actual;session.points.push({time:Math.max(0,cur.time-engine.startTime),bpm:actual});}
    $('remaining').textContent=minutes?fmt(minutes*60-snap.elapsed):fmtElapsed(snap.elapsed);$('progressBar').style.width=minutes?Math.min(100,100*snap.elapsed/(minutes*60))+'%':'0%';
    const feedback=liveFeedback(snap,runtime.runVerified);$('liveAccuracy').hidden=silent||counting||snap.paused;$('liveHitCount').hidden=silent||counting||snap.paused||feedback.count===null;setText('liveAccuracy',!snap.measured?'':feedback.accuracy===null?t(feedback.key):feedback.accuracy+'% · '+t(feedback.key));setText('liveHitCount',feedback.count===null?'':t('liveDetected')+' '+feedback.count);

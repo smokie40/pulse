@@ -21,3 +21,5 @@
 .ensemble-grid-cell[data-hit=true]{color:var(--ink)}.ensemble-grid-cell.bass-cue[data-hit=true]{color:var(--accent)}
 .ensemble-grid-cell.beat-start{border-inline-start:1px solid var(--line)}.ensemble-grid-cell.active{background:var(--accent-fill);color:var(--accent)}
 #liveStaff .ensemble-grid-cell{min-height:36px}#liveStaff .ensemble-grid-label{font-size:12px}
+
+#setup.ensemble-setup .pattern-nav,#setup.ensemble-setup #choices,#setup.ensemble-setup .legend{display:none}
