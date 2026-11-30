@@ -31,7 +31,7 @@
 .exercise-browse strong{font-size:18px;font-weight:650;line-height:1.3}
 .exercise-browse small{margin-top:4px;color:var(--muted);font-size:14px;line-height:1.4;font-weight:400}
 .exercise-browse .browse-arrow{display:block;flex:0 0 16px;width:16px;height:16px;background:var(--chevron-right) center/16px no-repeat}
-#drumBrowseExercises.exercise-browse:hover,#browseExercises.exercise-browse:hover{border-color:var(--accent);background:#191b1d}
+#drumBrowseExercises.exercise-browse:hover,#browseExercises.exercise-browse:hover{border-color:var(--accent);background:var(--tone-191b1d)}
 body:not(.bass-workspace) #dailyPlan .plan-head{grid-template-columns:minmax(0,1fr);gap:12px}
 body:not(.bass-workspace) #dailyPlan .plan-controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.6fr) minmax(0,1fr);align-items:end;gap:12px;width:100%;max-width:none}
 body:not(.bass-workspace) #dailyPlan .plan-context{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);min-width:0}
@@ -50,7 +50,7 @@ body:not(.bass-workspace) #playing .score svg.staff{max-height:240px}
 #progress .analytics-section h2,#progress .history-section h2{font-weight:650;letter-spacing:-.02em}
 .dialog .option{position:relative;padding:12px;min-height:44px;gap:12px;border-top:1px solid var(--line)}
 .dialog .option.selected{background:#ff784010;color:var(--accent);box-shadow:inset 2px 0 var(--accent)}
-.dialog .option:not(.selected):hover{background:#27292b}
+.dialog .option:not(.selected):hover{background:var(--tone-27292b)}
 .dialog .option:focus-visible{outline-offset:-2px}
 .dialog .ensemble-preview{min-height:42px;display:inline-flex;justify-content:center;align-items:center;gap:8px}
 #lab .cal-track button{line-height:1.35}
@@ -204,7 +204,7 @@ body:not(.bass-workspace) #setup.guided-setup .mode-preview .glyph{max-height:44
  #setup.free-drum-setup .setup-intro{margin-bottom:12px}
 }
 .dialog{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
-.dialog .dialog-head{position:sticky;top:0;z-index:1;background:var(--panel,#1b1d20)}
+.dialog .dialog-head{position:sticky;top:0;z-index:1;background:var(--panel,var(--tone-1b1d20))}
 .dialog .close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0}
 @media(max-width:800px){.popover{padding:12px}.dialog{max-height:calc(100dvh - 24px);padding:16px}}
 
