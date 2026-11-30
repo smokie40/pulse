@@ -54,7 +54,20 @@ const modeCriteria={
  ladder:['Темп рос без потери чистоты; на первом признаке напряжения остановись.','Tempo rose without loss of clarity; stop at the first sign of tension.']
 };
 export function reviewCriteria(e,mode,lang){const i=lang==='ru'?0:1;return [modeCriteria[mode]?.[i],['burst','morph'].includes(mode)?(e.id==='low-b-sixteenths'?['Атаки на нижней B ровные, без лишнего усилия.','Even low-B attacks without excess force.'][i]:null):criteria[e.id]?.[i]].filter(Boolean).join(' ');}
-export function nextTempo(record,rating){const start=record.initialBpm??record.bpm;const stable=start===record.bpm&&!(record.points?.some(p=>p.bpm!==start));return Math.max(30,Math.min(300,start+(rating==='hard'?-5:rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&record.mode!=='ladder'?5:0)));}
+// Speed increases belong only to deliberately speed-oriented material.
+const speedExercises=new Set(['sixteenths','gallop','reverse-gallop','bursts','low-b-sixteenths','low-b-gallop']);
+export function nextTempo(record,rating){
+ const start=record.initialBpm??record.bpm;
+ const stable=start===record.bpm&&!record.points?.some(p=>p.bpm!==start);
+ const speed=speedExercises.has(record.exercise)&&record.mode==='steady'&&!record.accompaniment;
+ const ready=rating==='clean'&&stable&&record.completed===true&&record.seconds>=30&&!record.paused&&!record.audioMuted&&record.reference===false;
+ return Math.max(30,Math.min(300,start+(rating==='hard'?-5:ready&&speed?5:0)));
+}
+export function practiceTempo(exercise,mode,strings,technique,accompaniment,history){
+ const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&r.technique===technique&&r.accompaniment===accompaniment&&r.reference===false&&!r.paused&&!r.audioMuted&&r.initialBpm===r.bpm&&!r.points?.some(p=>p.bpm!==r.bpm)&&['clean','okay','hard'].includes(r.rating)&&(r.completed===true||r.rating==='hard'));
+ return prior?nextTempo(prior,prior.rating):exercise.bpm;
+}
+
 
 const instructions={
  accent:['Играй все ноты ровно. Усиливай только ноты со знаком >; через такт акцент сдвигается на следующую ноту каждой доли.','Play all notes evenly. Accentuate only > notes; each bar the accent moves to the next subdivision.'],

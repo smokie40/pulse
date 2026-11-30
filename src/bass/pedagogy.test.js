@@ -27,7 +27,7 @@ describe('bass learning contract',()=>{
   expect(e.notes.filter(Boolean)).toHaveLength(4);expect(e.holds).toHaveLength(8);expect(isSustain(e,10)).toBe(false);expect(isSustain(e,9)).toBe(true);
  });
  it('does not award speed on incomplete or variable-tempo attempts',()=>{
-  const r={mode:'steady',initialBpm:80,bpm:80,seconds:60,completed:true,points:[{bpm:80}]};
-  expect(nextTempo(r,'clean')).toBe(85);expect(nextTempo({...r,completed:false},'clean')).toBe(80);expect(nextTempo({...r,bpm:95,points:[{bpm:80},{bpm:95}]},'clean')).toBe(80);expect(nextTempo({...r,mode:'ladder'},'clean')).toBe(80);expect(nextTempo(r,'hard')).toBe(75);
+  const r={exercise:'sixteenths',reference:false,mode:'steady',initialBpm:80,bpm:80,seconds:60,completed:true,points:[{bpm:80}]};
+  expect(nextTempo(r,'clean')).toBe(85);expect(nextTempo({...r,completed:false},'clean')).toBe(80);expect(nextTempo({...r,bpm:95,points:[{bpm:80},{bpm:95}]},'clean')).toBe(80);expect(nextTempo({...r,mode:'ladder'},'clean')).toBe(80);expect(nextTempo(r,'hard')).toBe(75);expect(nextTempo({...r,exercise:'note-length'},'clean')).toBe(80);expect(nextTempo({...r,reference:true},'clean')).toBe(80);expect(nextTempo({...r,paused:true},'clean')).toBe(80);expect(nextTempo({...r,accompaniment:'groove'},'clean')).toBe(80);
  });
 });

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonOptions,lessonLengths,techniques} from './lesson.js';
+import {makeLesson,restoreLesson,advanceLesson,lessonDraft,lessonOptions,lessonLengths,techniques,currentApproach,lessonDecision,retryLesson,remainingLessonSeconds} from './lesson.js';
 import {groups,exercisesFor} from './catalog.js';
 import {supportsMode} from './pedagogy.js';
 import {getExercise} from './catalog.js';
@@ -18,17 +18,22 @@ describe('guided bass lesson journey',()=>{
    }
   }
  });
- it('advances only after the actual exercise is completed and rated, regardless of mastery',()=>{
-  const plan=makeLesson({...lessonDraft('metal',5,[]),minutes:5,focus:1,bpm:80});
-  const s=plan.items[0],record={lessonId:plan.id,lessonIndex:0,exercise:s.exercise,mode:s.mode,seconds:s.seconds,bpm:s.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'okay'};
-  expect(advanceLesson(plan,{...record,completed:false})).toBeNull();
-  expect(advanceLesson(plan,{...record,rating:null})).toBeNull();
-  expect(advanceLesson(plan,{...record,lessonIndex:1})).toBeNull();
-  expect(advanceLesson(plan,{...record,reference:true}).index).toBe(1);
-  expect(advanceLesson(plan,{...record,reference:undefined})).toBeNull();
-  const next=advanceLesson(plan,record);
-  expect(next.index).toBe(1);expect(next.results[0].rating).toBe('okay');
-  expect(restoreLesson(next,5)).toEqual(next);expect(restoreLesson(next,4)).toBeNull();
+ it('requires an independent clean attempt; retries do not advance',()=>{
+  const plan=makeLesson({...lessonDraft('metal',5,[]),minutes:5,focus:1,bpm:80}),s=plan.items[0],a=currentApproach(plan);
+  const record={lessonId:plan.id,lessonIndex:0,lessonApproach:0,strings:5,technique:plan.bank,exercise:s.exercise,mode:s.mode,seconds:a.seconds,bpm:a.bpm,initialBpm:a.bpm,reference:false,accompaniment:s.accompaniment,completed:true,rating:'clean'};
+  for(const changes of [{completed:false},{rating:null},{rating:'hard'},{rating:'okay'},{lessonIndex:1},{lessonApproach:1},{reference:true},{reference:undefined},{paused:true},{audioMuted:true},{bpm:a.bpm+1},{technique:'bass-finger'}])expect(advanceLesson(plan,{...record,...changes})).toBeNull();
+  expect(lessonDecision(plan,{...record,rating:'hard'})).toBe('slow');
+  const retry=retryLesson(plan,{...record,rating:'hard'});expect(currentApproach(retry).bpm).toBe(a.bpm-5);expect(restoreLesson(retry,5)).toEqual(retry);
+  let next=advanceLesson(plan,record);expect(next.index).toBe(0);expect(next.approachIndex).toBe(1);
+  expect(remainingLessonSeconds(next)).toBe(300-a.seconds);expect(restoreLesson(next,5)).toEqual(next);
+  while(next.index===0){const attempt=currentApproach(next);next=advanceLesson(next,{...record,lessonApproach:attempt.index,seconds:attempt.seconds});}
+  expect(next.index).toBe(1);expect(next.results[0].rating).toBe('clean');expect(restoreLesson(next,5)).toEqual(next);expect(restoreLesson(next,4)).toBeNull();
+ });
+ it('keeps subsequent tempos independent and bounds all new approaches',()=>{
+  const plan=makeLesson({...lessonDraft('rhythm',4,[]),bpm:200,minutes:20});
+  expect(plan.items[0].bpm).toBe(200);expect(plan.items[1].bpm).toBe(80);
+  for(const item of plan.items){expect(item.approaches.reduce((a,b)=>a+b,0)).toBe(item.seconds);expect(item.approaches.every(n=>n>=15&&n<=75&&n%15===0)).toBe(true);}
+  const old=makeLesson({...lessonDraft('rhythm',4,[]),version:2});expect(restoreLesson(old,4)).toEqual(old);
  });
  it('can record advanced self-assessed material without claiming earlier stages',()=>{
   const route=routeProgress('metal',5,[]),s=route.stages[2];
