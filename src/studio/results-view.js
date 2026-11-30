@@ -16,7 +16,7 @@ function renderAnalysis(){
  $('resultGraph').hidden=session.points.length<2;$('resultEndMetric').hidden=session.initial===session.last&&session.points.length<2;$('resultTempoLabel').textContent=t($('resultEndMetric').hidden?'tempoOnly':'tempoStart');$('resultCharts').innerHTML='';
  if(!st){$('resultAnalysis').innerHTML='';return;}
  const sum=st.expected+st.extra,scale=n=>sum?100*n/sum:0;
- const counts='<div class="hit-summary"><div class="hit-track" aria-hidden="true"><i style="width:'+scale(st.hits)+'%;background:#c6c9cb"></i><i style="width:'+scale(st.missed)+'%;background:#686b70"></i><i style="width:'+scale(st.extra)+'%;background:#ff7840"></i></div><div class="hit-labels"><span>'+t('matchedStrokes')+' '+st.hits+'</span><span>'+t('missedStrokes')+' '+st.missed+'</span><span>'+t('extra')+' '+st.extra+'</span></div></div>';
+ const counts='<div class="hit-summary"><div class="hit-track" aria-hidden="true"><i style="width:'+scale(st.hits)+'%;background:var(--tone-c6c9cb)"></i><i style="width:'+scale(st.missed)+'%;background:var(--tone-686b70)"></i><i style="width:'+scale(st.extra)+'%;background:var(--accent)"></i></div><div class="hit-labels"><span>'+t('matchedStrokes')+' '+st.hits+'</span><span>'+t('missedStrokes')+' '+st.missed+'</span><span>'+t('extra')+' '+st.extra+'</span></div></div>';
  const r=st.rhythm,metric=(v,suffix='')=>v==null?'—':Number(v.toFixed(1))+suffix,ms=v=>metric(v,' ms');
  const bias=st.bias==null?'—':Math.abs(st.bias)<.05?t('resultOnGrid'):ms(Math.abs(st.bias))+' '+t(st.bias<0?'resultEarlier':'resultLater');
  const row=(label,value,hint)=>'<div><span>'+t(label)+'</span><strong>'+value+'</strong>'+(hint?'<small>'+t(hint)+'</small>':'')+'</div>';
