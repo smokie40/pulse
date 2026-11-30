@@ -46,6 +46,6 @@ export function routeProgress(id,strings,history){
  const recent=stages.map(s=>history.find(r=>matches(r,s,id,strings)&&r.rating));
  const done=recent.map(r=>r?.rating==='clean'),passed=done.filter(Boolean).length;
  const index=done.includes(false)?done.indexOf(false):stages.length-1,s=stages[index],r=recent[index];
- const bpm=r?.rating==='hard'?Math.max(30,r.bpm-5):r?.bpm??s.bpm;
+ const bpm=r?.rating==='hard'?Math.max(30,r.bpm-5):r?.stageEvidence?.bpm??r?.bpm??s.bpm;
  return {id,stages,index,passed,done,achievedBpm:recent.map((record,i)=>done[i]?(record.stageEvidence?.bpm??record.bpm):null),complete:passed===stages.length,next:s,bpm};
 }

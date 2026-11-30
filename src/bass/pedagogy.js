@@ -67,7 +67,7 @@ const speedExercises=new Set(['sixteenths','gallop','reverse-gallop','bursts','l
 export function techniqueCue(e,bank,lang){
  const i=lang==='ru'?0:1,pick=bank==='bass-pick';
  if(['open-muting','low-b-muting','staccato','note-length','tied-syncopation'].includes(e.id))return (pick?['Останавливай звук свободными пальцами или ребром ладони.','Stop the sound with free fingers or the edge of the palm.']:['Используй свободные пальцы и опору большого пальца для глушения.','Use free fingers and thumb position for muting.'])[i];
- if(['crossing','octaves','low-b-crossing','low-b-position'].includes(e.id))return (pick?['Заранее готовь переход медиатора к следующей струне.','Prepare the pick movement to the next string.']:['Следи за чередованием и опорой большого пальца при переходах.','Control finger alternation and thumb placement during crossings.'])[i];
+ if(['crossing','octaves','low-b-crossing','low-b-position','adjacent-crossing','gallop-crossing'].includes(e.id))return (pick?['Заранее готовь переход медиатора к следующей струне.','Prepare the pick movement to the next string.']:['Следи за чередованием и опорой большого пальца при переходах.','Control finger alternation and thumb placement during crossings.'])[i];
  return (pick?['Чередуй штрихи медиатора без лишнего напряжения.','Alternate pick strokes without excess tension.']:['Чередуй указательный и средний пальцы.','Alternate index and middle fingers.'])[i];
 }
 export function nextTempo(record,rating){
@@ -79,7 +79,10 @@ export function nextTempo(record,rating){
 }
 export function practiceTempo(exercise,mode,strings,technique,accompaniment,history){
  const prior=history.find(r=>r.kind!=='free'&&r.exercise===exercise.id&&r.strings===strings&&(r.mode??'steady')===mode&&r.technique===technique&&r.accompaniment===accompaniment&&r.reference===false&&!r.paused&&!r.audioMuted&&r.initialBpm===r.bpm&&!r.points?.some(p=>p.bpm!==r.bpm)&&['clean','okay','hard'].includes(r.rating)&&(r.completed===true||r.rating==='hard'));
- return prior?nextTempo(prior,prior.rating):exercise.bpm;
+ if(!prior)return exercise.bpm;
+ if(prior.lessonVersion>=3&&prior.rating==='clean'&&!prior.stageEvidence)return prior.bpm;
+ if(prior.stageEvidence){const bpm=prior.stageEvidence.bpm;return nextTempo({...prior,initialBpm:bpm,bpm,points:[],seconds:prior.stageEvidence.seconds},prior.rating);}
+ return nextTempo(prior,prior.rating);
 }
 
 

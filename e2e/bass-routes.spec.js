@@ -120,3 +120,12 @@ test('short guided attempt shows its count and a hard rating retries at a lower 
  await page.locator('#retry').click();await expect(page.locator('#patternText')).toHaveText('Четверти');await expect(page.locator('#bpm')).toHaveValue('235');
  await expect(page.locator('#stagePrep')).toContainText('Подход 1 /');await page.reload();await page.locator('#welcomeStart').click();await expect(page.locator('#bpm')).toHaveValue('235');
 });
+
+test('new musical transfer exercises expose the intended backing and grid',async({page})=>{
+ await page.goto('/bass.html?instrument=bass4&lang=ru');
+ await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=metal]').click();
+ await page.locator('[data-exercise=gallop-crossing]').click();await expect(page.locator('#setupTab .cell b')).toHaveCount(12);await expect(page.locator('#setupTab .rest').filter({hasText:'—'})).toHaveCount(4);
+ await page.locator('#trainingBtn').click();await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=groove]').click();
+ await page.locator('[data-exercise=kick-complement]').click();await expect(page.locator('#setupTab .cell b')).toHaveCount(8);await expect(page.locator('#setupTab')).toContainText('BD');
+ await expect(page.locator('#exerciseHint')).toContainText('первой и третьей');
+});
