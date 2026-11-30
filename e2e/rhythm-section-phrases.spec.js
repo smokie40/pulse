@@ -24,9 +24,25 @@ for(const [i,name] of ids.entries())test('RC36 matching multi-bar score '+name,a
 test('four-bar reference plays through the final bar and returns to setup',async({page})=>{
  test.skip(!process.env.PULSE_SOUND_BANKS,'Requires real recordings');
  await page.goto('/?instrument=drums&lang=ru');await page.locator('#trainingBtn').click();await page.locator('#drumBrowseExercises').click();await page.locator('[data-ensemble=section-prog-shift]').click();
- await page.locator('#bpm').fill('240');await page.locator('#bpm').press('Tab');
+ test.setTimeout(90000);
+ await page.locator('#bpm').fill('180');await page.locator('#bpm').press('Tab');
+ // Observe only the live score (the setup score contains all four bars).
+ // Record transitions even if the assertions poll between frames.
+ await page.evaluate(()=>{
+  const staff=document.querySelector('#staff');
+  window.__rc36PlayedBars=[];
+  const observer=new MutationObserver(()=>{
+   const live=staff.querySelector('.ensemble-score[data-bar-key]');
+   if(!live||live.querySelectorAll('.ensemble-bar').length!==1)return;
+   const bar=Number(live.dataset.barKey.split(':').at(-1))+1;
+   if(window.__rc36PlayedBars.at(-1)!==bar)window.__rc36PlayedBars.push(bar);
+  });
+  observer.observe(staff,{childList:true,subtree:true,attributes:true,attributeFilter:['data-bar-key']});
+ });
  await page.locator('#previewDrum').click();
  await expect(page.locator('#previewDrum')).toHaveText('Остановить образец',{timeout:60000});
- await expect(page.locator('#staff .ensemble-bar p')).toHaveText('Такт 4 / 4',{timeout:15000});
- await expect(page.locator('#staff .ensemble-bar')).toHaveCount(4,{timeout:15000});
+ await expect.poll(()=>page.evaluate(()=>window.__rc36PlayedBars),{timeout:15000}).toEqual([1,2,3,4]);
+ await expect(page.locator('#previewDrum')).toHaveText('Прослушать',{timeout:15000});
+ await expect(page.locator('#staff .ensemble-bar')).toHaveCount(4);
+ await expect(page.locator('#staff .ensemble-score[data-bar-key]')).toHaveCount(0);
 });
