@@ -1,5 +1,6 @@
 import {routeProgress} from './routes.js';
 import {learningTask} from './curriculum.js';
+import {gallopProgress} from './learning-blocks.js';
 import {lessonLengths,techniques,makeLesson,lessonCriterion,lessonOptions,currentApproach,suggestedPrerequisites} from './lesson.js';
 import {groups,getExercise} from './catalog.js';
 import {barTicks} from '../music/timing';
@@ -35,7 +36,7 @@ export function renderLesson({$,draft,checkpoint,history=[],lang,onChange,onStar
  $('focusDesc').textContent=done?l('Занятие завершено','Lesson completed'):locked?l('Продолжение занятия','Resume lesson'):l('Выбери упражнение, с которого начнёшь.','Choose your starting exercise.');
  let blockChoice=$('gallopBlockChoice');if(!blockChoice){blockChoice=document.createElement('button');blockChoice.id='gallopBlockChoice';blockChoice.type='button';blockChoice.className='text-action';$('focusDesc').after(blockChoice);}
  blockChoice.hidden=locked||draft.route!=='metal';blockChoice.textContent=plan.block==='gallop'?l('К общему маршруту металла','Back to metal route'):l('Учебный блок: галоп','Learning block: gallop');blockChoice.onclick=()=>onChange('block',plan.block==='gallop'?null:'gallop');
- if(plan.block==='gallop'&&!locked)$('focusDesc').textContent=l('От ритмического рисунка до риффа под двойную педаль.','From the rhythmic pattern to a riff over double kick.');
+ if(plan.block==='gallop'&&!locked){const progress=gallopProgress(plan.strings,plan.bank,history);$('focusDesc').textContent=l('От ритмического рисунка до риффа под двойную педаль. ','From the rhythmic pattern to a riff over double kick. ')+l('Чисто по самооценке: ','Clean by self-rating: ')+progress.passed+' / '+progress.total+'.';}
  $('planLengthLabel').textContent=plan.block==='gallop'?l('Объём','Volume'):plan.version>=4?l('До','Up to'):l('Длительность','Duration');$('starterTempoLabel').textContent=l('Темп первого этапа','First stage tempo');
  $('planLength').setAttribute('aria-label',l('Продолжительность тренировки','Training duration'));$('starterTempo').setAttribute('aria-label',l('Исходный темп','Starting tempo'));
  $('planLength').innerHTML=plan.block==='gallop'?[5,10].map(n=>'<option value="'+n+'">'+(n===5?l('Основной','Core'):l('Два подхода','Two sets'))+'</option>').join(''):lessonLengths.map(n=>'<option value="'+n+'">'+n+' '+l('мин','min')+'</option>').join('');

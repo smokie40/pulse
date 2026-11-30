@@ -33,3 +33,10 @@ export function difficultyAction(item,reason,lang){
  return difficultyOptions(item,lang).find(c=>c.id===reason)??null;
 }
 export function blockRetryTempo(bpm,reason){return Math.max(30,bpm-(reason==='speed'?5:0));}
+
+// A clean rating belongs to a specific task, instrument and playing technique.
+export function gallopProgress(strings,bank,history){
+ const stages=blockStages(strings);
+ const clean=stages.map(s=>history.find(r=>r.lessonBlock==='gallop'&&r.route==='metal'&&r.routeStage===s.id&&r.exercise===s.exercise&&r.mode===s.mode&&r.accompaniment===s.accompaniment&&r.strings===strings&&r.technique===bank&&r.completed===true&&r.rating==='clean'&&r.reference===false&&!r.paused&&!r.audioMuted&&r.initialBpm===r.bpm&&Number.isFinite(r.bpm)&&r.bpm>=30&&r.bpm<=300&&!r.points?.some(p=>p.bpm!==r.bpm)&&r.stageEvidence?.seconds>=s.seconds));
+ return {passed:clean.filter(Boolean).length,total:stages.length,done:clean.map(Boolean)};
+}

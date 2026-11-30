@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {gallopItems,blockStages,difficultyOptions,blockRetryTempo} from './learning-blocks.js';
+import {gallopItems,blockStages,difficultyOptions,blockRetryTempo,gallopProgress} from './learning-blocks.js';
 import {makeLesson,lessonOptions,restoreLesson,currentApproach,advanceLesson,retryLesson,deferLesson} from './lesson.js';
 import {bassMaterial} from './material.js';
 import {getExercise} from './catalog.js';
@@ -33,4 +33,12 @@ describe('gallop learning block',()=>{
   while(p.index<p.items.length){expect(currentApproach(p).bpm).toBe(75);expect(restoreLesson(p,4)).toEqual(p);p=advanceLesson(p,result(p));}
   expect(p.results).toHaveLength(5);expect(p.results.every(r=>r.rating==='clean')).toBe(true);
  });
+});
+
+it('block progress requires the exact condition, technique and independent completed evidence',()=>{
+ const p=make(),r={...result(p),lessonBlock:'gallop',route:'metal',routeStage:'gallop',stageEvidence:{seconds:30,bpm:80}};
+ expect(gallopProgress(4,'bass-pick',[r]).passed).toBe(1);
+ for(const changes of [{lessonBlock:null},{technique:'bass-finger'},{reference:true},{accompaniment:'groove'},{stageEvidence:null},{rating:'hard'}])expect(gallopProgress(4,'bass-pick',[{...r,...changes}]).passed).toBe(0);
+ const solo={...r,routeStage:'gallop-riff-solo',exercise:'gallop-riff',seconds:60,stageEvidence:{seconds:60,bpm:80}};
+ expect(gallopProgress(4,'bass-pick',[solo]).done).toEqual([false,false,false,true,false]);
 });
