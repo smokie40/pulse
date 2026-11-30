@@ -121,6 +121,9 @@ export function lessonDraft(route,strings,history,bank='bass-pick'){
  return {route,strings,minutes:10,focus:progress.index,bpm:progress.bpm,bank,version:4};
 }
 export function lessonCriterion(item,lang){
+ if(item.exercise==='metal-accent-riff'&&item.accompaniment==='double-kick')return lang==='ru'?'Сохраняй группировку 3+3+2 поверх ровных шестнадцатых бочки.':'Keep the 3+3+2 accents over even sixteenth-note kicks.';
+ if(item.exercise==='half-time-pocket'&&item.accompaniment==='half-time')return lang==='ru'?'Первый такт совпадает с бочкой, во втором две дополнительные атаки.':'Match the kick in bar one; keep two additional attacks in bar two.';
+ if(['chord-tones-am','chord-bass-line'].includes(item.exercise)&&item.accompaniment==='groove')return lang==='ru'?'Слушай смену трезвучия на первой доле каждого такта.':'Listen to the triad change on each downbeat.';
  if(item.exercise==='kick-complement'&&item.accompaniment==='groove')return lang==='ru'?'Совпадение с бочкой на первой и третьей долях, независимые атаки между ними.':'Align with the kick on beats one and three; independent attacks in between.';
  if(item.exercise==='root-motion'&&item.accompaniment==='groove')return lang==='ru'?'Меняй опорную ноту на первой доле такта.':'Change the root on each downbeat.';
  if(item.accompaniment==='lock')return lang==='ru'?'Совпадение каждой атаки с бочкой.':'Match each attack to the kick.';

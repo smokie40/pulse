@@ -22,6 +22,8 @@ test('RC34 musical phrases show the exact written accents and intended accompani
   await open('groove','chord-bass-line');
   await expect(page.locator('#setupTab .cell b')).toHaveCount(24);
   await expect(page.locator('#exerciseHint')).toContainText('Am–F–C–G');
+  await expect(page.locator('#setupTab .chord-label').filter({hasText:/\S/})).toHaveText(['Am','F','C','G']);
+  await expect(page.locator('#setupMix')).toContainText('Барабаны + аккорды');
   await expect(page.locator('#previewBass')).toBeEnabled();
   await open('metal','metal-accent-riff');
   await expect(page.locator('[data-backing=double-kick]')).toHaveAttribute('aria-pressed','true');
@@ -37,4 +39,21 @@ test('new harmonic material is available in the existing training plan',async({p
  await page.locator('#beginPlan').click();await expect(page.locator('#patternText')).toHaveText('Аккордовые тоны Am–F–C–G');
  await expect(page.locator('#setupTab .cell b')).toHaveCount(16);
  await page.reload();await page.locator('#welcomeStart').click();await expect(page.locator('#patternText')).toHaveText('Аккордовые тоны Am–F–C–G');
+});
+
+test('harmonic guide plays triads through the existing audio transport',async({page})=>{
+ test.skip(!process.env.PULSE_SOUND_BANKS,'Run with real recordings');
+ await page.addInitScript(()=>{
+  window.__chordStarts=[];
+  const proto=OscillatorNode.prototype,original=proto.start;
+  proto.start=function(...args){if(this.type==='triangle')window.__chordStarts.push({hz:this.frequency.value,at:args[0]});return original.apply(this,args);};
+ });
+ await page.goto('/bass.html?instrument=bass4&lang=ru');
+ await page.locator('#browseExercises').click();await page.locator('[data-catalog-group=groove]').click();await page.locator('[data-exercise=chord-bass-line]').click();
+ await page.locator('#bpm').fill('240');await page.locator('#bpm').press('Tab');
+ await page.locator('#previewBass').click();
+ await expect(page.locator('#previewBass')).toHaveText('Остановить образец',{timeout:60000});
+ await expect.poll(()=>page.evaluate(()=>window.__chordStarts.length),{timeout:15000}).toBeGreaterThanOrEqual(12);
+ const midi=await page.evaluate(()=>window.__chordStarts.slice(0,12).map(n=>Math.round(69+12*Math.log2(n.hz/440))));
+ expect(midi).toEqual([57,60,64,57,60,65,55,60,64,55,59,62]);
 });

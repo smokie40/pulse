@@ -65,3 +65,12 @@ test('RC34 musical phrases encode harmony, approach notes, accents and drum plac
   for(const exercise of musicalExercises){expect(supportsPreview(getExercise(exercise.id,strings),strings)).toBe(true);}
  }
 });
+
+test('chord accompaniment contains the prescribed chord tones in a higher register',()=>{
+ for(const strings of [4,5])for(const id of ['chord-tones-am','chord-bass-line']){
+  const e=getExercise(id,strings),p=bassMaterial(e,strings).part;
+  expect(e.chords.map(c=>c.name)).toEqual(['Am','F','C','G']);expect(e.chords.length).toBe(p.bars);
+  expect(e.chords.map(c=>c.midi.map(n=>n%12).sort((a,b)=>a-b))).toEqual([[0,4,9],[0,5,9],[0,4,7],[2,7,11]]);
+  expect(Math.min(...e.chords.flatMap(c=>c.midi))).toBeGreaterThan(Math.max(...p.events.map(e=>e.midi)));
+ }
+});

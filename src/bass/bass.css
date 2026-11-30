@@ -493,3 +493,7 @@
 
 
 #gallopBlockChoice{margin-top:8px;min-height:44px;text-align:left}
+
+/* One chord label per bar, aligned to its existing tablature columns. */
+.bass-tab>span.chord-label{justify-items:start;padding-inline-start:4px;font-size:13px;font-weight:650;color:var(--ink);border-bottom:1px solid var(--line)}
+.bass-workspace #playing #liveTab .bass-tab>span.chord-label{font-size:16px;min-height:24px}
