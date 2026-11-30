@@ -89,7 +89,7 @@ export function restoreLesson(raw,strings){
 export function lessonDecision(plan,record){
  const item=plan?.items[plan.index],approach=currentApproach(plan);
  if(!item||!record||record.lessonId!==plan.id||record.lessonIndex!==plan.index||plan.version>=3&&(record.lessonApproach!==approach.index||record.strings!==plan.strings||record.technique!==plan.bank)||record.exercise!==item.exercise||record.mode!==item.mode||record.accompaniment!==item.accompaniment)return 'mismatch';
- if(!record.rating)return 'unrated';
+ if(!['clean','okay','hard'].includes(record.rating))return 'unrated';
  if(record.rating==='hard')return plan.version>=4?'diagnose':'slow';
  if(!record.completed||record.seconds<approach.seconds)return 'incomplete';
  if(record.rating!=='clean')return 'repeat';
@@ -116,7 +116,7 @@ export function advanceLesson(plan,record){
 }
 // Deliberate navigation is not evidence of successful execution.
 export function deferLesson(plan,record){
- if(!plan||!record?.rating||lessonDecision(plan,record)==='mismatch'||lessonDecision(plan,record)==='advance')return null;
+ if(!plan||!['clean','okay','hard'].includes(record?.rating)||lessonDecision(plan,record)==='mismatch'||lessonDecision(plan,record)==='advance')return null;
  const item=plan.items[plan.index],attempts=plan.approachResults??[];
  const result={stage:item.id,rating:record.rating,seconds:attempts.reduce((sum,r)=>sum+r.seconds,0)+Math.min(currentApproach(plan).seconds,Math.max(0,record.seconds)),bpm:record.bpm,deferred:true};
  return {...plan,index:plan.index+1,results:[...plan.results,result],...(plan.version>=3?{approachIndex:0,approachResults:[],retryBpm:null}:{})};

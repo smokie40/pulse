@@ -6,7 +6,7 @@ import {getExercise} from './catalog.js';
 import {modeLabel,noteLabel} from '../studio/music-labels.js';
 
 export function createBassProgress({$,getState,t,name,accompanimentName,renderSkillProgress}){
- let days=30,expanded=false;
+ let days=30,expanded=false,skillBank=null;
  const filter=createHistoryFilter({$,getLang:()=>getState().lang,onChange:()=>{expanded=false;render();}});
  const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;};
  function render(){
@@ -26,8 +26,11 @@ export function createBassProgress({$,getState,t,name,accompanimentName,renderSk
   $('activitySection').querySelector('h2').textContent=l('Практика по дням','Practice by day');
   $('activitySection').hidden=!p.exercises;
   $('activityGraph').innerHTML=p.exercises?renderActivityChart(t,d=>new Date(d+'T12:00:00').toLocaleDateString(locale,{day:'numeric',month:'short'}),p.activity):'';
-  renderSkillProgress({$,strings,history,lang,bank});
-  $('progressSkillSection').querySelector('h2').textContent=l('Навыки · ','Skills · ')+(bank==='bass-finger'?l('пальцы','fingers'):l('медиатор','pick'))+l(' · самооценка',' · self-ratings');
+  const selectedBank=skillBank??bank??'bass-pick';
+  let skillSwitch=$('bassSkillTechnique');if(!skillSwitch){skillSwitch=el('div',undefined,'ensemble-options');skillSwitch.id='bassSkillTechnique';$('progressSkills').before(skillSwitch);}
+  skillSwitch.replaceChildren();for(const [id,label] of [['bass-pick',l('Медиатор','Pick')],['bass-finger',l('Пальцы','Fingers')]]){const button=el('button',label,'ensemble-option');button.type='button';button.setAttribute('aria-pressed',String(selectedBank===id));button.onclick=()=>{skillBank=id;render();};skillSwitch.append(button);}
+  renderSkillProgress({$,strings,history,lang,bank:selectedBank});
+  $('progressSkillSection').querySelector('h2').textContent=l('Навыки · ','Skills · ')+(selectedBank==='bass-finger'?l('пальцы','fingers'):l('медиатор','pick'))+l(' · самооценка',' · self-ratings');
   $('progressSkillSection').querySelector('p').textContent=l('Отмечены успешно выполненные этапы, а не измеренный уровень владения.','Completed self-rated stages, not measured mastery.');
   filter.render(rows,all);const visible=filter.apply(rows,all),root=$('historyRows');root.replaceChildren();
   if(!visible.length)root.append(el('p',l('Нет записей по выбранному фильтру.','No sessions match this filter.'),'history-empty'));

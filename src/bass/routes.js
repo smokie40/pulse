@@ -50,7 +50,8 @@ export function routeStages(id,strings,version=4){
  });
 }
 function matches(record,s,id,strings){
- return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&(record.lessonVersion>=3?record.stageEvidence?.seconds>=(record.lessonVersion>=4?Math.min(s.seconds,record.stageEvidence?.targetSeconds??s.seconds):s.seconds)&&Number.isInteger(record.stageEvidence.bpm)&&record.stageEvidence.bpm>=30&&record.stageEvidence.bpm<=300:record.seconds>=s.seconds)&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
+ const old=record.lessonVersion>=4?null:routeStages(id,strings,3).find(t=>t.id===s.id&&t.exercise===s.exercise&&t.mode===s.mode&&t.accompaniment===s.accompaniment),required=old?.seconds??s.seconds;
+ return record.route===id&&record.routeStage===s.id&&record.strings===strings&&record.exercise===s.exercise&&record.mode===s.mode&&record.accompaniment===s.accompaniment&&record.reference===false&&record.completed===true&&(record.lessonVersion>=3?record.stageEvidence?.seconds>=required&&Number.isInteger(record.stageEvidence.bpm)&&record.stageEvidence.bpm>=30&&record.stageEvidence.bpm<=300:record.seconds>=required)&&record.initialBpm===record.bpm&&record.bpm>=30&&!record.points?.some(p=>p.bpm!==record.bpm)&&!record.paused&&!record.audioMuted;
 }
 export function routeProgress(id,strings,history,{version=4,bank=null}={}){
  const stages=routeStages(id,strings,version),relevant=history.filter(r=>!bank||r.technique===bank);

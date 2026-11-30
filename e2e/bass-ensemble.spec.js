@@ -51,7 +51,7 @@ test('musical tasks are discoverable and score takes visual priority over accomp
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
   await page.screenshot({path:'test-results/bass-ensemble-'+width+'.png',fullPage:true});
   await page.locator('#trainingBtn').click();await page.locator('[data-route=hands]').click();
-  await expect(page.locator('#dailySteps .step-score svg')).toHaveCount(4);
+  await expect(page.locator('#dailySteps .step-score svg')).toHaveCount(11);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
   await page.screenshot({path:'test-results/bass-plan-'+width+'.png',fullPage:true});
  }
